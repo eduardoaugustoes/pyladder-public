@@ -1,0 +1,27 @@
+{
+  "deck": "beta-deck",
+  "title": "Beta-Deck fixture deck",
+  "sources": [
+    "test fixture"
+  ],
+  "cards": [
+    {
+      "id": "beta-deck-card-1",
+      "shape": "term",
+      "front": "beta-deck front 1",
+      "back": "beta-deck back 1",
+      "tags": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "beta-deck-card-2",
+      "shape": "term",
+      "front": "beta-deck front 2",
+      "back": "beta-deck back 2",
+      "tags": [
+        "fixture"
+      ]
+    }
+  ]
+}

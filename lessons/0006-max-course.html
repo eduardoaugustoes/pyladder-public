@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>max, step by step</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/story.css">
+<link rel="stylesheet" href="../assets/pyrun.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Lesson 06 · Python fluency · a progressive course</p>
+<h1>max, step by step</h1>
+<p class="standfirst">One tool, from the first idea to the last detail. Every part uses only what
+the parts before it explained.</p>
+
+<nav class="toc">
+  <strong>The course, in 12 steps</strong>
+  <ul>
+    <li><a href="#p0">Before you start</a></li>
+    <li><a href="#p1">Part 1. Finding the largest value by hand</a></li>
+    <li><a href="#p2">Part 2. max is that loop, built in</a></li>
+    <li><a href="#p3">Part 3. What "bigger" means</a></li>
+    <li><a href="#p4">Part 4. When something else should decide</a></li>
+    <li><a href="#p5">Part 5. Writing your own key function</a></li>
+    <li><a href="#p6">Part 6. Ready-made key functions</a></li>
+    <li><a href="#p7">Part 7. When the deciding value is also the answer</a></li>
+    <li><a href="#p8">Part 8. Two questions that choose the call</a></li>
+    <li><a href="#p9">Part 9. Deciding a tie yourself</a></li>
+    <li><a href="#p10">Part 10. The tools around max</a></li>
+    <li><a href="#p11">Part 11. Reading the error messages</a></li>
+  </ul>
+</nav>
+
+<h2 id="p0">Before you start</h2>
+<p>This course teaches one Python tool, <code>max</code>, from the first idea to the last detail. Each part uses only what the parts before it have explained. After each new idea there is a short check: a question, or a box where you write code and real Python runs it. The checks are placed right after the idea, so that you test each idea right after you read it, one at a time. If you stop in the middle, you can start again at the beginning of any part.</p>
+<p>The course expects that you already know some basic Python. Here is the full list, so that you can compare it with what you know:</p>
+<ul>
+<li>You know what a number, a string, a list, a dict and a tuple are.</li>
+<li>You can store a value in a variable with <code>=</code>.</li>
+<li>You can read one element of a list, a tuple or a string with an index, such as <code>t[0]</code> or <code>"Porto"[1]</code>, which is <code>"o"</code>. You can read the value of a dict key with square brackets, such as <code>d["age"]</code>.</li>
+<li>You can compare two numbers with <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> (bigger or equal) and <code>==</code>.</li>
+<li>You can show a value with <code>print</code>.</li>
+<li>You can write a <code>for</code> loop and an <code>if</code>. You can combine conditions with <code>or</code> and <code>not</code>. You know the values <code>True</code> and <code>False</code>.</li>
+<li>You can define a function with <code>def</code>, call it as <code>f(x)</code>, and use <code>return</code>.</li>
+<li>You know that <code>len</code> counts the elements of a list or the characters of a string.</li>
+<li>You know that <code>None</code> means "no value".</li>
+<li>You know that <code>#</code> starts a comment.</li>
+<li>You can write <code>for k, v in d.items():</code> to loop over a dict. This splits each pair into the two names <code>k</code> and <code>v</code>.</li>
+</ul>
+<p>You have already used all of these, for example when you wrote a loop that found the dict key with the largest value.</p>
+<h2 id="p1">Part 1. Finding the largest value by hand</h2>
+<p>This part is about a small question: how do you find the largest number in a list? The answer is a short loop. The rest of the course is built on this loop, so it is worth looking at slowly.</p>
+<p>Imagine that someone reads a list of numbers to you, one at a time, and you may only remember one number. The natural thing to do is to remember the largest number you have heard so far. When a new number arrives, you compare it with the number you remember. If the new number is bigger, you forget the old one and remember the new one. When the list ends, the number you remember is the largest.</p>
+<p>There is one small problem at the start. When the first number arrives, you do not remember any number yet, so there is nothing to compare with. You simply remember the first number. From the second number on, you compare. The Python code below uses a variable named <code>found</code> for exactly this reason: <code>found</code> says whether you have heard the first number yet.</p>
+<pre><code>def largest(nums):
+    found = False
+    best = None
+    for n in nums:
+        if not found or n &gt; best:
+            best = n
+            found = True
+    return best</code></pre>
+<p>The loop does three things for every number. First, it <strong>walks</strong>: it takes the next number, <code>n</code>. Second, it <strong>compares</strong>: it asks whether <code>n</code> is bigger than <code>best</code>. The first number is the exception described above, because it is kept without a comparison. Third, it <strong>keeps</strong>: if the answer is yes, <code>n</code> becomes the new <code>best</code>. We will use these three words, walk, compare and keep, for the rest of the course.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>largest([3, 8, 5])</code> runs. What is <code>best</code> just after the loop has handled the number <code>5</code>?</p>
+  <button class="opt" data-why="No. 3 was kept first, but 8 &gt; 3, so 8 replaced it.">3</button>
+  <button class="opt" data-correct data-why="Right. 3 is kept first. 8 &gt; 3, so 8 is kept. 5 &gt; 8 is False, so 5 is not kept, and best stays 8.">8</button>
+  <button class="opt" data-why="No. 5 &gt; 8 is False, so the loop does not keep 5.">5</button>
+  <button class="opt" data-why="No. best is None only before the first number.">None</button>
+  <p class="feedback"></p>
+</div>
+<p>Look at how the condition <code>not found or n &gt; best</code> handles the first number. Python reads an <code>or</code> from left to right. If the left side is <code>True</code>, Python does not run the right side at all. For the first number, <code>found</code> is <code>False</code>, so <code>not found</code> is <code>True</code>. So <code>n &gt; best</code> is never run while <code>best</code> is still <code>None</code>. That is important, because Python cannot use <code>&gt;</code> on a number and <code>None</code>. Part 3 shows what happens if you try.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. For the <strong>second</strong> number, <code>found</code> is <code>True</code>. Does Python run <code>n &gt; best</code> then?</p>
+  <button class="opt" data-why="No. Python skips the right side only when the left side is True. Here the left side, not found, is False.">no, because found is True now</button>
+  <button class="opt" data-correct data-why="Right. not found is now False. When the left side of an or is False, Python must run the right side to get the answer.">yes, because the left side is False</button>
+  <button class="opt" data-why="No. Python always reads an or from left to right.">yes, but it runs the right side first</button>
+  <button class="opt" data-why="No. The loop compares every number after the first one.">no, the loop compares only once</button>
+  <p class="feedback"></p>
+</div>
+<p>You might ask why the loop does not simply start with <code>best = 0</code>. Starting with 0 is wrong when every number is negative. For <code>[-5, -2]</code>, such a loop returns 0. But 0 is not in the list. You might also ask why it does not start with <code>best = nums[0]</code>. That does not work for an empty list, because an empty list has no element 0. The <code>found</code> variable avoids the wrong 0, and it also works on an empty list without an error. (Part 2 explains errors.) What it returns for an empty list is discussed at the end of this part.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. A loop starts with <code>best = 0</code> and then keeps every bigger number. What does it return for <code>[-5, -2]</code>?</p>
+  <button class="opt" data-why="No. -5 &gt; 0 is False, so -5 is never kept.">-5</button>
+  <button class="opt" data-why="No. best starts as 0 here, not None.">None</button>
+  <button class="opt" data-correct data-why="Right. No number in the list is bigger than 0, so best stays 0, which is not even in the list.">0</button>
+  <button class="opt" data-why="No. -2 &gt; 0 is False too. -2 is the largest number in the list, but this loop does not find it.">-2</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Why is <code>best = nums[0]</code> a bad way to start the loop?</p>
+  <button class="opt" data-why="No. That is the problem with best = 0. nums[0] is a real number from the list.">it gives 0 for negative lists</button>
+  <button class="opt" data-why="No. Starting with nums[0] keeps the first number. The problem is the empty list.">the first number is skipped</button>
+  <button class="opt" data-correct data-why="Right. For an empty list, nums[0] does not exist, so the function fails before the loop starts.">an empty list has no element 0</button>
+  <button class="opt" data-why="No. nums[0] can be any number. The problem is the empty list.">nums[0] is always the smallest</button>
+  <p class="feedback"></p>
+</div>
+<p>Now look closely at the comparison: it uses <code>&gt;</code>, which means "strictly bigger". This matters when two numbers are equal. When two values are equal, we call it a <strong>tie</strong>. In the list <code>[4, 9, 2, 9, 1]</code>, the first <code>9</code> becomes <code>best</code>. When the second <code>9</code> arrives, <code>9 &gt; 9</code> is <code>False</code>, so the second <code>9</code> is not kept. The rule is: <strong>on a tie, the first one stays.</strong> For plain numbers you cannot see the difference, because both 9s look the same. Later in the course, <code>max</code> will compare values by only one element of them, for example the second element of a tuple. Then two values can be equal in that element but different in the rest, and the tie rule decides which one <code>max</code> returns.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. If the loop used <code>&gt;=</code> instead of <code>&gt;</code>, which 9 of <code>[4, 9, 2, 9, 1]</code> would it keep at the end?</p>
+  <button class="opt" data-correct data-why="Right. 9 &gt;= 9 is True, so the later 9 replaces the earlier one. With &gt;= the LAST of a tie stays. With &gt; the first one stays.">the 9 at index 3</button>
+  <button class="opt" data-why="No. 9 is still the largest number.">neither of the 9s</button>
+  <button class="opt" data-why="No. With &gt;=, the second 9 passes the test 9 &gt;= 9, so it replaces the first one.">the 9 at index 1</button>
+  <button class="opt" data-why="No. The loop keeps only one number.">both of the 9s</button>
+  <p class="feedback"></p>
+</div>
+<p>Finally, think about an empty list. The loop runs zero times, <code>found</code> stays <code>False</code>, and the function returns <code>None</code>. But <code>None</code> is not really the largest number of an empty list. The correct answer is that there is no largest number. Part 2 shows how Python handles this case.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What does <code>largest([])</code> return?</p>
+  <button class="opt" data-why="No. largest does not compare anything for an empty list, so nothing fails.">an error</button>
+  <button class="opt" data-why="No. largest never starts with 0. best starts as None.">0</button>
+  <button class="opt" data-why="No. largest returns best, which is None here, not the list.">[]</button>
+  <button class="opt" data-correct data-why="Right. The loop runs zero times, found stays False, and best is still None.">None</button>
+  <p class="feedback"></p>
+</div>
+<p>So, to summarise Part 1: to find the largest value, walk through the values once. Compare each one with the best so far. Keep it only if it is strictly bigger, so that on a tie the first one stays.</p>
+<h2 id="p2">Part 2. max is that loop, built in</h2>
+<p>Python already contains the loop from Part 1. It is the function <code>max</code>. It is a <strong>built-in</strong> function, which means that Python provides it in every program, and you do not need to define it. You give <code>max</code> a list, and it walks, compares and keeps, as <code>largest</code> did. In the examples of this course, <code># →</code> shows the value that the line produces.</p>
+<pre><code>max([4, 9, 2, 9, 1])      # → 9</code></pre>
+<div class="pyrun" data-pyrun data-answer="max(nums)" data-wrong='nums[0] || nums[-1] || len(nums)'>
+  <p class="task">Exercise 2.1. In each box you write one <strong>expression</strong>: a piece of code that produces a value, such as <code>len(nums)</code>. Do not write <code>def</code> or <code>return</code>. The input variables, such as <code>nums</code>, already exist in the box. When you press Run, real Python runs your expression on several inputs and shows ✓ or ✗ for each. The first run takes a few seconds, because Python has to load into the page. Now: <code>nums</code> is a list of numbers that is not empty. Write an expression whose value is the largest number.</p>
+  <script type="text/plain" data-tests>
+nums = [4, 9, 2, 9, 1]    ||| 9
+nums = [-5, -2]           ||| -2
+nums = [7]                ||| 7
+  </script>
+</div>
+<p>The real <code>max</code> is written in the language C, not in Python, so you cannot read its code in the same way as <code>largest</code>. But on lists of numbers it behaves the same way. Both walk the list once, and both replace the best value only when a new value is strictly bigger. I also tested this by running <code>largest</code> and the real <code>max</code> on 20,000 random non-empty lists of numbers. They always gave the same answer. The tie rule is also the same. The Python documentation says: <em>"If multiple items are maximal, the function returns the first one encountered."</em><a href="#src1"><sup>1</sup></a> In plain words: if several values are equally large, <code>max</code> returns the first of them.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>max</code> keeps the first of several equal values. <code>n</code> is the value just walked, as in <code>largest</code>. Which comparison must <code>max</code> use to decide whether to keep <code>n</code>?</p>
+  <button class="opt" data-why="No. With &gt;=, every equal value replaces best, so the last one would stay.">n &gt;= best</button>
+  <button class="opt" data-correct data-why="Right. With a strict &gt;, an equal value does not replace best, so the first one stays.">n &gt; best</button>
+  <button class="opt" data-why="No. That only finds equal values. It cannot find the largest one.">n == best</button>
+  <button class="opt" data-why="No. That would keep smaller values and find the smallest.">n &lt; best</button>
+  <p class="feedback"></p>
+</div>
+<p>The empty list is where <code>max</code> and <code>largest</code> differ. <code>largest</code> returns <code>None</code>. <code>max</code> does not return a value at all, not even <code>None</code>. Instead it stops the program with an <strong>error</strong>:</p>
+<pre><code>max([])                   # ValueError: max() iterable argument is empty</code></pre>
+<p>An error stops the program at that line. Handling errors is not part of this course. The first word of the message, <code>ValueError</code>, is the name of the error. A <code>ValueError</code> means that the value has the right kind, a list, but this particular list cannot be used, because it is empty. The word "iterable" in the message is explained soon. The exact words of an error message can change between Python versions, but the name at the start, such as <code>ValueError</code>, does not.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What happens when Python runs <code>max([])</code>?</p>
+  <button class="opt" data-why="No. max never invents a number like 0.">it returns 0</button>
+  <button class="opt" data-why="No. It returns nothing at all: the program stops.">it returns an empty list</button>
+  <button class="opt" data-correct data-why="Right. There is no largest value of an empty list, so max stops the program with a ValueError.">it stops with a ValueError</button>
+  <button class="opt" data-why="No. That is what largest returns. max does not return a value for an empty list.">it returns None</button>
+  <p class="feedback"></p>
+</div>
+<p>Sometimes an error is what you want, because an empty list means that something went wrong earlier. At other times an empty list is normal, and you want a fixed answer instead. For that case, <code>max</code> accepts an extra argument. (The values that you put inside the parentheses of a call are called <strong>arguments</strong>. In <code>f(x)</code>, <code>x</code> is the argument.) The extra argument is named <code>default</code>. Its value is returned only when the list is empty. When the list has values, <code>default</code> changes nothing. You must write the name, as <code>default=0</code>. An argument given with its name like this is called a <strong>keyword argument</strong>. A later paragraph in this part shows why the name is required.</p>
+<pre><code>max([], default=0)        # → 0
+max([3, 5], default=0)    # → 5</code></pre>
+<div class="pyrun" data-pyrun data-answer="max(nums, default=0)" data-wrong='max(nums) || max(nums, default=None)'>
+  <p class="task">Exercise 2.2. <code>nums</code> is a list of numbers and may be empty. Write an expression whose value is the largest number, or <code>0</code> if the list is empty.</p>
+  <script type="text/plain" data-tests>
+nums = [4, 9, 2, 9, 1]    ||| 9
+nums = []                 ||| 0
+nums = [-5, -2]           ||| -2
+  </script>
+</div>
+<p><code>max</code> can also be called in a second way. Instead of one list, you can give it two or more separate values:</p>
+<pre><code>max(3, 8)                 # → 8
+max(3, 8, 5)              # → 8</code></pre>
+<p>The documentation lists both forms.<a href="#src1"><sup>1</sup></a> Arguments given without a name, only by their position, like <code>3, 8</code>, are called <strong>positional arguments</strong>. When you give <code>max</code> two or more positional arguments, it compares them with each other. This is why <code>default</code> needs its name. <code>max([], 0)</code> would be two positional arguments, so <code>max</code> would try to compare the list <code>[]</code> with the number <code>0</code>. Python cannot use <code>&gt;</code> on a list and a number, so it stops with an error.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What does <code>max([], 0)</code> do?</p>
+  <button class="opt" data-why="No. With two positional arguments, max compares them, and a list cannot be compared with a number.">returns [], the first value</button>
+  <button class="opt" data-correct data-why="Right. Two positional arguments mean the second form, so max compares [] with 0 and stops with an error.">stops: it compares [] with 0</button>
+  <button class="opt" data-why="No. Here the list is not walked at all. It is one of two values being compared.">stops: the list is empty</button>
+  <button class="opt" data-why="No. Without the name default=, the 0 is a second positional argument, not a default.">returns 0, used as a default</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(a, b)" data-wrong='min(a, b) || a'>
+  <p class="task">Exercise 2.3. <code>a</code> and <code>b</code> are two numbers, not in a list. Write an expression whose value is the larger one. Give <code>a</code> and <code>b</code> to <code>max</code> as two separate values. The box checks only the result, so <code>max([a, b])</code> would also pass. Do not use a list here: write <code>a</code> and <code>b</code> as two separate values.</p>
+  <script type="text/plain" data-tests>
+a = 3; b = 8     ||| 8
+a = 7; b = -1    ||| 7
+a = 4; b = 4     ||| 4
+  </script>
+</div>
+<p>When you give <code>max</code> exactly one positional argument, as in <code>max(nums)</code>, that argument must be something that a <code>for</code> loop can walk. Examples are a list, a tuple and a string. Python's word for such a value is <strong>iterable</strong>, the word from the error message above. One number is not something a loop can walk. So <code>max(5)</code> stops with <code>TypeError: 'int' object is not iterable</code>. ("'int' object" simply means a value of type <code>int</code>.) A <code>TypeError</code> is a different error from a <code>ValueError</code>. A <code>TypeError</code> means that a value, or the way you called the function, is wrong for this use. Here it is a value: a number where an iterable is needed. A <code>ValueError</code> means that the kind is right, but this particular value cannot be used, like the empty list.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What happens when Python runs <code>max(7)</code>?</p>
+  <button class="opt" data-why="No. max does not turn a number into a list.">no error: it returns the list [7]</button>
+  <button class="opt" data-correct data-why="Right. With one positional argument, max needs an iterable. A number is the wrong kind of value, so it is a TypeError.">TypeError: a number is not iterable</button>
+  <button class="opt" data-why="No. With exactly one positional argument, max does not return it. It tries to walk it.">no error: it returns the number 7</button>
+  <button class="opt" data-why="No. A ValueError is for a value of the right kind that cannot be used, like an empty list. A number is the wrong kind.">ValueError: a number is not iterable</button>
+  <p class="feedback"></p>
+</div>
+<p>The second form has one restriction. It does not accept <code>default</code>. In the second form you always give at least two values, so there is always something to compare, and a <code>default</code> could never be used. So a <code>default</code> there is almost certainly a mistake, and Python reports the mistake instead of ignoring it. <code>max(1, 2, default=0)</code> gives <code>TypeError: Cannot specify a default for max() with multiple positional arguments</code>. It is a <code>TypeError</code> because this time the way you called <code>max</code> is wrong: this combination of arguments is not allowed.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What does <code>max(4, 9, default=0)</code> do?</p>
+  <button class="opt" data-why="No. default is never used in the second form, so Python refuses it.">returns 9 and ignores the default</button>
+  <button class="opt" data-correct data-why="Right. With two positional arguments, default can never be used, so Python reports a TypeError.">stops with a TypeError, no result</button>
+  <button class="opt" data-why="No. default is used only when the iterable is empty. Here there is no iterable, only two numbers.">returns 0, because of the default</button>
+  <button class="opt" data-why="No. The problem is the combination of arguments, which is a TypeError.">stops with a ValueError, no result</button>
+  <p class="feedback"></p>
+</div>
+<p>So, to summarise Part 2. <code>max</code> is the walk-compare-keep loop, and on a tie it keeps the first value. On an empty list it stops with a <code>ValueError</code>, unless you give it <code>default</code>. It also accepts two or more separate values instead of one iterable. In that second form, <code>default</code> is not allowed.</p>
+<h2 id="p3">Part 3. What "bigger" means</h2>
+<p>The loop inside <code>max</code> asks one question again and again: is this value bigger than the best one so far? It asks that question with <code>&gt;</code>. So <code>max</code> works on any values that <code>&gt;</code> can compare, and it gives exactly the answer that <code>&gt;</code> gives. For numbers you already know what <code>&gt;</code> means. This part explains what <code>&gt;</code> means for strings and for tuples, and when it cannot give an answer.</p>
+<p>Start with strings. Inside the computer, every character is stored as a number. That number is called the character's <strong>code point</strong>. The built-in function <code>ord</code> shows it:</p>
+<pre><code>ord("A")    # → 65
+ord("B")    # → 66
+ord("Z")    # → 90
+ord("a")    # → 97
+ord("b")    # → 98
+ord("z")    # → 122</code></pre>
+<p>The uppercase letters are numbered in alphabet order, from 65 to 90. The lowercase letters are also numbered in alphabet order, from 97 to 122.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What is <code>ord("c")</code>?</p>
+  <button class="opt" data-why="No. The lowercase letters start at 97, not at 1.">3</button>
+  <button class="opt" data-why="No. 67 is ord('C'), the uppercase letter.">67</button>
+  <button class="opt" data-correct data-why="Right. 'a' is 97 and the lowercase letters count up in alphabet order: 'b' is 98, 'c' is 99.">99</button>
+  <button class="opt" data-why="No. 98 is ord('b').">98</button>
+  <p class="feedback"></p>
+</div>
+<p>Python compares two strings by these numbers, one character at a time, from the left. It looks at the first character of each string. If the first characters are different, they decide, and Python looks at nothing else. If they are the same, Python moves to the second characters, and so on. If all characters are equal until one string ends, the shorter string is the smaller one. The documentation calls this comparing <em>"lexicographically using the numerical Unicode code points"</em>.<a href="#src3"><sup>3</sup></a> "Lexicographically" means in dictionary order, one character at a time. "Unicode" is the name of the standard that gives every character its code point.</p>
+<pre><code>"dog" &gt; "cat"      # True: 'd' (100) &gt; 'c' (99)
+"apple" &gt; "app"    # True: the first three characters are equal, and "app" ends first</code></pre>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Is <code>"car" &gt; "cat"</code> True or False?</p>
+  <button class="opt" data-why="No. Python compares strings character by character.">error, strings cannot be compared</button>
+  <button class="opt" data-why="No. The first two characters are equal. The third decides: 'r' (114) against 't' (116).">True, because r is bigger than t</button>
+  <button class="opt" data-correct data-why="Right. 'c' = 'c' and 'a' = 'a', so the third characters decide. 'r' is 114 and 't' is 116, so 'car' is smaller.">False, because r is smaller than t</button>
+  <button class="opt" data-why="No. The length is only used when one string ends and all earlier characters were equal.">False, because both have three letters</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Is <code>"app" &gt; "apple"</code> True or False?</p>
+  <button class="opt" data-why="No. An equal first character does not decide. Python moves on to the next characters.">False, because a equals a</button>
+  <button class="opt" data-why="No. The strings never reach a different character. &quot;app&quot; ends first.">True, because p comes after l</button>
+  <button class="opt" data-correct data-why="Right. 'a', 'p', 'p' are equal, then &quot;app&quot; ends. The shorter string is the smaller one.">False, because it is shorter</button>
+  <button class="opt" data-why="No. When all characters are equal until one string ends, the shorter string is the SMALLER one.">True, because it is shorter</button>
+  <p class="feedback"></p>
+</div>
+<p>The code point numbers have one consequence that surprises many people. Every uppercase letter (65 to 90) has a smaller number than every lowercase letter (97 to 122). So <code>"apple" &gt; "Zebra"</code> is <code>True</code>, because 97 is bigger than 90. And that is why <code>max</code> gives this answer:</p>
+<pre><code>max(["apple", "Zebra", "mango"])    # → 'mango'   ('m' is 109, the biggest first character)</code></pre>
+<p>Notice that the answer is shown with single quotes, <code>'mango'</code>, although the list was written with double quotes. Python usually shows strings with single quotes. <code>'mango'</code> and <code>"mango"</code> are the same string. Part 6 shows how to compare words while ignoring uppercase and lowercase.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Python shows a result as <code>'tea'</code>. Is it equal to <code>"tea"</code>?</p>
+  <button class="opt" data-why="No. The quotes are not part of the string. 'tea' == &quot;tea&quot; is True.">no, the quotes are different</button>
+  <button class="opt" data-correct data-why="Right. Single and double quotes write the same string. Python usually shows single quotes.">yes, it is the same string</button>
+  <button class="opt" data-why="No. They are the same string everywhere.">only when printed with print</button>
+  <button class="opt" data-why="No. Both are strings. Quotes never make a tuple.">no, one of them is a tuple</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(words)" data-wrong='max(words, key=str.lower) || min(words) || words[-1]'>
+  <p class="task">Exercise 3.1. <code>words</code> is a non-empty list of strings. Write an expression whose value is the word that comes last in Python's string order. (Remember: uppercase letters are smaller than lowercase letters.)</p>
+  <script type="text/plain" data-tests>
+words = ["apple", "Zebra", "mango"]     ||| "mango"
+words = ["banana", "Cherry", "apple"]   ||| "banana"
+words = ["B", "A"]                      ||| "B"
+  </script>
+</div>
+<p>Tuples are compared in the same way as strings: from the left, one position at a time. The first positions decide. The second positions are looked at only when the first positions are equal. Lists are compared in the same way: <code>[1, 2] &lt; [1, 3]</code> is <code>True</code>. The documentation says that collections such as tuples and lists <em>"are ordered the same as their first unequal elements"</em>.<a href="#src3"><sup>3</sup></a></p>
+<pre><code>(2, 99) &gt; (1, 100)     # True: 2 &gt; 1 decides; the 99 is never looked at
+(95, 30) &gt; (95, 22)    # True: the first positions tie at 95, so 30 &gt; 22 decides</code></pre>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What is <code>max([(1, 50), (3, 0), (3, 2)])</code>?</p>
+  <button class="opt" data-why="No. Tuples of numbers can always be compared.">error</button>
+  <button class="opt" data-why="No. The first positions decide first, and 1 is the smallest of them.">(1, 50)</button>
+  <button class="opt" data-why="No. (3, 0) and (3, 2) tie in the first position, so the second decides: 2 &gt; 0.">(3, 0)</button>
+  <button class="opt" data-correct data-why="Right. 3 beats 1 in the first position. Between the two 3s, the second position decides, and 2 &gt; 0.">(3, 2)</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Is <code>[2, 1] &gt; [1, 9]</code> True or False?</p>
+  <button class="opt" data-why="No. The second elements are looked at only when the first elements are equal.">False: 1 &lt; 9 decides</button>
+  <button class="opt" data-why="No. Lists of numbers compare like tuples, from the left.">error: lists cannot compare</button>
+  <button class="opt" data-correct data-why="Right. Lists compare like tuples. The first elements differ, 2 &gt; 1, and the 9 is never looked at.">True: 2 &gt; 1 decides</button>
+  <button class="opt" data-why="No. Python never adds the elements. It compares them from the left.">False: the sums decide</button>
+  <p class="feedback"></p>
+</div>
+<p>To understand the next error messages, you need one more idea. Every value in Python has a <strong>type</strong>, which says what kind of value it is. The type of <code>3</code> is <code>int</code> (integer, a whole number). The type of <code>"a"</code> is <code>str</code> (string). The type of <code>None</code> is <code>NoneType</code>. The types <code>list</code>, <code>dict</code> and <code>tuple</code> have the names you already know. Error messages name the types involved, as in <code>'int' object is not iterable</code> in Part 2. They sometimes say "instances of <code>int</code>", which simply means "values of type <code>int</code>".</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Which type name would an error message use for the value <code>"Porto"</code>?</p>
+  <button class="opt" data-why="No. NoneType is the type of None only.">NoneType</button>
+  <button class="opt" data-why="No. A string is not a list, although you can index both.">list</button>
+  <button class="opt" data-correct data-why="Right. str is the type of every string.">str</button>
+  <button class="opt" data-why="No. int is the type of whole numbers such as 3.">int</button>
+  <p class="feedback"></p>
+</div>
+<p>Some pairs of values have no order at all. Python does not define an order between <code>None</code> and a number, or between a string and a number. When <code>max</code> meets such a pair, the comparison fails and <code>max</code> stops with an error:</p>
+<pre><code>max([1, None])     # TypeError: '&gt;' not supported between instances of 'NoneType' and 'int'
+max([1, "a"])      # TypeError: '&gt;' not supported between instances of 'str' and 'int'
+max([None])        # → None</code></pre>
+<p>This is a <code>TypeError</code> because the problem is the types of the two values. A message like this names the left side of <code>&gt;</code> first, then the right side. Notice that the value just walked (<code>n</code> in <code>largest</code>) comes first in the messages. So the real <code>max</code> asks <code>new &gt; best</code>, just as <code>largest</code> asks <code>n &gt; best</code>. The last line works because a list with one value needs no comparison: the first value is kept without comparing it.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What does <code>max(["b", 2])</code> do?</p>
+  <button class="opt" data-why="No. The list is not empty. The problem is the types of the values, which is a TypeError.">stops with a ValueError</button>
+  <button class="opt" data-why="No. Python does not define an order between a string and a number.">returns "b"</button>
+  <button class="opt" data-why="No. Python does not define an order between a string and a number.">returns 2</button>
+  <button class="opt" data-correct data-why="Right. The pair str and int has no order, so the comparison fails with a TypeError.">stops with a TypeError</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What does <code>max([None])</code> do?</p>
+  <button class="opt" data-why="No. This TypeError comes from a failed comparison, and one value is never compared.">stops with a TypeError</button>
+  <button class="opt" data-why="No. max returns one of the values it walked, here None.">returns an empty list</button>
+  <button class="opt" data-why="No. The list is not empty. It holds one value, None.">stops with a ValueError</button>
+  <button class="opt" data-correct data-why="Right. A list with one value needs no comparison. The first value is kept, even when it is None.">returns None</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>max([2, None])</code> stops with a <code>TypeError</code>. Which type does the message name first?</p>
+  <button class="opt" data-why="No. The order is fixed: the left side of &gt; first.">no fixed order: either one</button>
+  <button class="opt" data-why="No. The message names the two values that were compared, not the list.">'list': the whole list</button>
+  <button class="opt" data-correct data-why="Right. max asks None &gt; 2. The message names the left side first, and None is the value just walked.">'NoneType': the new value</button>
+  <button class="opt" data-why="No. The best so far, 2, is on the right side of &gt;, so it is named second.">'int': the best value so far</button>
+  <p class="feedback"></p>
+</div>
+<p><code>max</code> can also walk a dict, because a dict is an iterable too. For that you need two facts about dicts. First, when you walk a dict with <code>for</code>, you get its <strong>keys</strong>, not its values. Second, a dict remembers the order in which its keys were added, and <code>for</code> walks the keys in that order. <code>max</code> walks in the same way, so <code>max</code> of a dict compares the keys:</p>
+<pre><code>prices = {"tea": 3, "cake": 5}
+for k in prices:   # k is "tea", then "cake"
+    print(k)
+max(prices)        # → 'tea'   ('t' comes after 'c')</code></pre>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>d = {"b": 1, "a": 2}</code>. Which dict key does <code>for k in d:</code> give first?</p>
+  <button class="opt" data-correct data-why="Right. A dict walks its keys in the order they were added, and &quot;b&quot; was added first.">"b", added first</button>
+  <button class="opt" data-why="No. Walking a dict gives its keys, not its values.">2, the bigger value</button>
+  <button class="opt" data-why="No. A dict does not sort its keys. It keeps the order they were added.">"a", first in alphabet order</button>
+  <button class="opt" data-why="No. Pairs come from d.items(). A plain for loop gives the keys.">("b", 1), a pair</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(d)" data-wrong='max(d.values()) || min(d)'>
+  <p class="task">Exercise 3.2. <code>d</code> is a non-empty dict whose dict keys are strings. Write an expression whose value is the key that comes last in string order. The values do not matter in this exercise.</p>
+  <script type="text/plain" data-tests>
+d = {"tea": 3, "cake": 5}         ||| "tea"
+d = {"b": 1, "z": 0, "a": 9}      ||| "z"
+  </script>
+</div>
+<p>You also need one more idea: methods. A <strong>method</strong> is a function that belongs to a value. You call it with a dot after the value, as in <code>prices.items()</code>. You have already used the dict method <code>items</code>: <code>prices.items()</code> gives one <code>(key, value)</code> tuple for each entry, in the same order as the keys. There is also the method <code>values</code>: <code>prices.values()</code> gives only the values, <code>3</code> and then <code>5</code>. Both results are iterables, so you can give them to <code>max</code> as its one argument. For example, <code>max(prices.values())</code> is <code>5</code>.</p>
+<div class="pyrun" data-pyrun data-answer="max(prices.values())" data-wrong='max(prices) || max(prices.items())'>
+  <p class="task">Exercise 3.3. <code>prices</code> is a non-empty dict. Each key is the name of a thing, and each value is its price. Write an expression whose value is the highest price, as a number.</p>
+  <script type="text/plain" data-tests>
+prices = {"tea": 3, "cake": 5, "pie": 5}       ||| 5
+prices = {"b": 2, "a": 9, "c": 4}              ||| 9
+  </script>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>prices = {"tea": 3, "cake": 5}</code>. What is <code>max(prices.items())</code>?</p>
+  <button class="opt" data-why="No. The tuples are compared by their first position first: 'tea' &gt; 'cake'. The prices are never reached.">('cake', 5)</button>
+  <button class="opt" data-why="No. max returns one of the values it walks, and here each value is a whole tuple.">5, the price</button>
+  <button class="opt" data-correct data-why="Right. items() gives the tuples ('tea', 3) and ('cake', 5). Tuples compare the first position first, and 'tea' &gt; 'cake'.">('tea', 3)</button>
+  <button class="opt" data-why="No. items() gives tuples, so max returns a whole tuple.">'tea', a key</button>
+  <p class="feedback"></p>
+</div>
+<p>So, to summarise Part 3. <code>max</code> uses <code>&gt;</code>. For strings, <code>&gt;</code> compares one character at a time by code point, and uppercase letters are smaller than lowercase letters. For tuples, it compares one position at a time. Two values whose types have no order between them, such as <code>None</code> and an <code>int</code>, cause a <code>TypeError</code>. A dict is walked by its keys, in the order they were added, and its methods <code>items</code> and <code>values</code> give the pairs and the values.</p>
+<h2 id="p4">Part 4. When something else should decide</h2>
+<p>Until now, the value that <code>max</code> compared was also the value it gave back. This part is about problems where those two are different. Here is the first example. You want the longest word in <code>["pear", "banana", "kiwi"]</code>. But Part 3 showed that <code>max</code> compares strings by their characters, so <code>max(["pear", "banana", "kiwi"])</code> returns <code>'pear'</code>, the word that comes last in string order. The lengths were never compared.</p>
+<p>So what should happen instead? Go back to the loop from Part 1. The loop should <em>compare</em> the lengths, but <em>keep</em> the words. That needs two variables instead of one, one for the best length and one for the best word:</p>
+<pre><code>def longest(words):
+    found = False
+    best_word = None
+    best_len = None
+    for w in words:
+        length = len(w)                  # what decides
+        if not found or length &gt; best_len:
+            best_word = w                # what we keep and give back
+            best_len = length
+            found = True
+    return best_word</code></pre>
+<p>The loop now holds two things: the length that decides (<code>best_len</code>) and the word that comes back (<code>best_word</code>). This separation is the central idea of the rest of the course.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What does <code>longest(["pear", "banana", "kiwi"])</code> return?</p>
+  <button class="opt" data-why="No. The function returns one word.">['banana']</button>
+  <button class="opt" data-why="No. 6 is best_len, which only decides. The function returns best_word.">6</button>
+  <button class="opt" data-correct data-why="Right. The lengths 4, 6, 4 decide, and the word with the biggest length, banana, is returned.">'banana'</button>
+  <button class="opt" data-why="No. That is what plain max returns, because it compares the characters.">'pear'</button>
+  <p class="feedback"></p>
+</div>
+<p>Only one line of <code>longest</code> is specific to lengths: <code>length = len(w)</code>. Every other line would be the same for "the word with the most vowels" or "the person with the highest age". So it would be useful to give <code>max</code> that one line, and let <code>max</code> do the rest. Python allows this. But first you need one fact about functions.</p>
+<p>In Python, a function is itself a value, like a number or a string. You can store it in a variable, or pass it to another function as an argument, without running it. The parentheses <code>( )</code> after its name are what run it. So <code>len</code> and <code>len("kiwi")</code> are two different things. <code>len</code> is the function. <code>len("kiwi")</code> is the result of running the function once, which is the number <code>4</code>. Think of <code>len</code> as a machine. You put <code>"kiwi"</code> into it, and <code>4</code> comes out.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Which of these is a function, and not the result of running one?</p>
+  <button class="opt" data-why="No. This is a string, the input you would put into the machine.">"kiwi"</button>
+  <button class="opt" data-why="No. The parentheses run len, so this is its result, the number 4.">len("kiwi")</button>
+  <button class="opt" data-correct data-why="Right. Without parentheses, len is the machine itself.">len</button>
+  <button class="opt" data-why="No. 4 is a number: what came out of the machine.">4</button>
+  <p class="feedback"></p>
+</div>
+<p>Now the useful step is possible. <code>max</code> accepts a function in a keyword argument named <code>key</code>. This <code>key</code> has nothing to do with the keys of a dict. It is only the name of the argument. The function that you give in <code>key</code> is called the <strong>key function</strong>. For each value it walks, <code>max</code> runs the key function once and compares the results. Then it gives back the value it walked, not the result:</p>
+<pre><code>max(["pear", "banana", "kiwi"], key=len)    # → 'banana'</code></pre>
+<div class="pyrun" data-pyrun data-answer="max(words, key=len)" data-wrong='max(words) || max(len(w) for w in words) || max(words, key=lambda w: len)'>
+  <p class="task">Exercise 4.1. <code>words</code> is a non-empty list of strings. Write an expression whose value is the longest word. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+words = ["pear", "banana", "kiwi"]       ||| "banana"
+words = ["pear", "banana", "cherry"]     ||| "banana"
+words = ["zz", "a"]                      ||| "zz"
+  </script>
+</div>
+<p>Inside <code>max</code>, the loop now looks like <code>longest</code>, with <code>len(w)</code> replaced by <code>key_function(item)</code>. To keep the two roles apart, the course uses two names from now on. An <strong>item</strong> is one value that <code>max</code> walks. (This is not the dict method <code>items</code>.) A <strong>key result</strong> is what the key function returns for one item.</p>
+<pre><code>def my_max(values, key_function):
+    found = False
+    best_item = None
+    best_result = None
+    for item in values:
+        result = key_function(item)               # max runs your key function here
+        if not found or result &gt; best_result:
+            best_item = item
+            best_result = result
+            found = True
+    return best_item</code></pre>
+<p>In <code>my_max</code>, <code>key_function</code> is the function that you give in <code>key</code>. I ran <code>my_max</code> and the real <code>max(words, key=len)</code> on 20,000 random non-empty lists. They always gave the same answer, ties included.</p>
+<p>Three facts come directly from the line <code>result = key_function(item)</code>, and most mistakes with <code>max</code> break one of these three facts. First, <code>max</code> runs your key function, so you give it the machine, <code>len</code>, and not a result such as <code>len(w)</code>. Second, the key function receives exactly one argument: the item. Third, the key result is only used to compare. It is never returned. <code>max</code> returns <code>best_item</code>.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>max</code> runs the line <code>result = key_function(item)</code>. How many arguments does the key function receive each time?</p>
+  <button class="opt" data-why="No. key_function(item) passes only the item. max never passes an index.">two: the item and its index</button>
+  <button class="opt" data-why="No. The key function runs once per item, with that one item.">all the items at once</button>
+  <button class="opt" data-correct data-why="Right. key_function(item) passes exactly one argument, the item.">one: the current item</button>
+  <button class="opt" data-why="No. key_function(item) passes the item inside the parentheses.">none: it runs by itself</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Which of these calls is correct?</p>
+  <button class="opt" data-why="No. Without key=, len is a second positional argument, so max compares a list with a function.">max(words, len)</button>
+  <button class="opt" data-correct data-why="Right. You give max the machine len, and max runs it on each word.">max(words, key=len)</button>
+  <button class="opt" data-why="No. len(w) is a result, and there is no w here. Give the machine, len.">max(words, key=len(w))</button>
+  <button class="opt" data-why="No. len() runs len at once with no argument, and that fails before max starts.">max(words, key=len())</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What kind of value does <code>max(words, key=len)</code> give back?</p>
+  <button class="opt" data-why="No. max returns one item.">a list: all the longest words</button>
+  <button class="opt" data-correct data-why="Right. max returns best_item, and the items are the words.">a string: one of the words</button>
+  <button class="opt" data-why="No. max runs len, it does not give it back.">a function: the len machine</button>
+  <button class="opt" data-why="No. The length is the key result. It only decides, and it is never returned.">a number: the biggest length</button>
+  <p class="feedback"></p>
+</div>
+<p>The tie rule from Part 1 still holds, and now you can see it. In <code>["pear", "banana", "cherry"]</code>, both <code>"banana"</code> and <code>"cherry"</code> have 6 characters. Their key results tie at 6. <code>"banana"</code> comes first, so it stays. Exercise 4.1 already tested this with its second input.</p>
+<p>Any function that takes one value can be a key function, as long as its results can be compared with <code>&gt;</code>. Another built-in example is <code>abs</code>. <code>abs(x)</code> is the distance of <code>x</code> from zero, without the sign: <code>abs(-8)</code> is <code>8</code>, and <code>abs(8)</code> is also <code>8</code>. With <code>key=abs</code>, <code>max</code> compares the distances from zero, but gives back the original number, with its sign:</p>
+<pre><code>max([3, -8, 5], key=abs)    # → -8</code></pre>
+<div class="pyrun" data-pyrun data-answer="max(nums, key=abs)" data-wrong='max(nums) || max(abs(n) for n in nums)'>
+  <p class="task">Exercise 4.2. <code>nums</code> is a non-empty list of numbers. Write an expression whose value is the number that is furthest from zero, with its sign. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+nums = [3, -8, 5, 8]      ||| -8
+nums = [1, 2, -3]         ||| -3
+nums = [-1, 1]            ||| -1
+nums = [2, -1, 5]         ||| 5
+  </script>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. A key function returns <code>None</code> for one item and <code>3</code> for another item. What does <code>max</code> do?</p>
+  <button class="opt" data-why="No. max must compare the two key results first, and that comparison fails.">returns the item with 3</button>
+  <button class="opt" data-why="No. max never skips an item. It compares every key result.">skips the None item</button>
+  <button class="opt" data-correct data-why="Right. max compares the key results with &gt;, and &gt; does not work on None and a number.">stops with a TypeError</button>
+  <button class="opt" data-why="No. The comparison of None and 3 fails before max can return anything.">returns None at the end</button>
+  <p class="feedback"></p>
+</div>
+<p>So, to summarise Part 4. Sometimes the value that decides is not the value you want back. Then give <code>max</code> a key function in <code>key</code>. <code>max</code> runs it once for each item and compares the key results. It returns the item, never the key result.</p>
+<h2 id="p5">Part 5. Writing your own key function</h2>
+<p>Part 4 used functions that already exist, <code>len</code> and <code>abs</code>. Sometimes no existing function gives the value that you want to compare. For example, you want the word that contains the letter <code>"a"</code> the most times. The string method <code>count</code> gives that number: <code>"banana".count("a")</code> is <code>3</code>. But <code>count</code> cannot be the key function by itself, for two reasons. First, <code>count</code> is a method, so you reach it with a dot, as in <code>"banana".count</code>. The name <code>count</code> alone, without a dot, is not a name Python knows. Second, <code>count</code> needs the letter as an extra argument, and <code>max</code> gives the key function only one argument, the item.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Why can <code>key=len</code> work, when <code>key=count</code> cannot?</p>
+  <button class="opt" data-why="No. Both return numbers. The problem is how count is reached and how many arguments it needs.">len returns a number; count returns a string</button>
+  <button class="opt" data-correct data-why="Right. len is a built-in function with one argument. count is a method, so the name alone is unknown, and it would also need the letter.">len works alone; count needs a string and a dot</button>
+  <button class="opt" data-why="No. Speed has nothing to do with it.">len is fast; count is too slow for max to use</button>
+  <button class="opt" data-why="No. max accepts any one-argument function, not only built-ins. The problem is specific to count.">max only accepts functions that are built in</button>
+  <p class="feedback"></p>
+</div>
+<p>One solution is to define a small function with <code>def</code>, and give its name to <code>key</code>:</p>
+<pre><code>def count_a(w):
+    return w.count("a")
+
+max(["kiwi", "banana", "avocado"], key=count_a)    # → 'banana'</code></pre>
+<p>The counts are 0, 3 and 2, so <code>'banana'</code> wins. This works because <code>count_a</code> is a function of one argument. Note again that you write <code>key=count_a</code>, without parentheses, because <code>max</code> will run it.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. You defined <code>count_a</code> with <code>def</code>. Which call gives it to <code>max</code> correctly?</p>
+  <button class="opt" data-correct data-why="Right. The machine itself, without parentheses. max runs it on each word.">max(words, key=count_a)</button>
+  <button class="opt" data-why="No. count_a(w) is a result, and there is no w here.">max(words, key=count_a(w))</button>
+  <button class="opt" data-why="No. That is a string, not a function. max cannot run a string.">max(words, key="count_a")</button>
+  <button class="opt" data-why="No. count_a() runs at once with no word, and that fails before max starts.">max(words, key=count_a())</button>
+  <p class="feedback"></p>
+</div>
+<p>Defining a named function for one use is a lot of writing. Python has a shorter way to write a small function directly where it is needed: <code>lambda</code>. The expression <code>lambda w: w.count("a")</code> makes a function that does the same work as <code>count_a</code>. The name before the colon, <code>w</code>, is the <strong>parameter</strong>: the name inside the function that receives the argument. (In <code>def count_a(w)</code>, <code>w</code> is the parameter. In <code>count_a("kiwi")</code>, <code>"kiwi"</code> is the argument.) After the colon you write one expression, without <code>return</code>. Python returns the value of that expression for you. The Python reference says that a lambda expression produces a function.<a href="#src4"><sup>4</sup></a> So a lambda is a machine, not a result.</p>
+<pre><code>max(["kiwi", "banana", "avocado"], key=lambda w: w.count("a"))    # → 'banana'</code></pre>
+<div class="quiz" data-quiz>
+  <p class="q">Check. In <code>lambda w: w.count("a")</code>, what is <code>w</code>?</p>
+  <button class="opt" data-why="No. There is no dict here. w receives one word.">the dict key</button>
+  <button class="opt" data-why="No. The key result is what the lambda returns, w.count(&quot;a&quot;).">the key result</button>
+  <button class="opt" data-why="No. The argument is the value passed in, such as &quot;kiwi&quot;. w is the name that receives it.">the argument</button>
+  <button class="opt" data-correct data-why="Right. w is the name inside the function that receives the argument.">the parameter</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer='max(words, key=lambda w: w.count("a"))' data-wrong='max(words, key=lambda w: "a") || max(words, key=len) || max(words)'>
+  <p class="task">Exercise 5.1. <code>words</code> is a non-empty list of strings. Write an expression whose value is the word that contains the letter <code>"a"</code> the most times. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+words = ["kiwi", "banana", "avocado"]    ||| "banana"
+words = ["sky", "tree"]                  ||| "sky"
+words = ["strawberry", "banana"]         ||| "banana"
+  </script>
+</div>
+<p><code>max</code> compares the key results with <code>&gt;</code>, as Part 4 showed. So the expression after the colon must produce the value that you want to compare. A common mistake is <code>lambda w: len</code>. That lambda returns the machine <code>len</code> for every word, instead of running it. <code>max</code> then tries to compare two machines, and it fails:</p>
+<pre><code>max(["ab", "c"], key=lambda w: len)
+# TypeError: '&gt;' not supported between instances of 'builtin_function_or_method' and 'builtin_function_or_method'</code></pre>
+<p><code>builtin_function_or_method</code> is the type of a built-in function such as <code>len</code>. If the machine is a function that you wrote yourself, the type in the message is <code>function</code> instead. The fix is <code>lambda w: len(w)</code>, or simply <code>key=len</code>.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>words</code> has two or more words. <code>max(words, key=lambda w: count_a)</code> stops with a <code>TypeError</code>. Which types does the message name?</p>
+  <button class="opt" data-why="No. count_a was written with def, so its type is function, not builtin_function_or_method.">'builtin_function_or_method' twice</button>
+  <button class="opt" data-why="No. The words are never compared directly; the key results are.">'str' and 'str'</button>
+  <button class="opt" data-why="No. The lambda never runs count_a, so no number is produced.">'int' and 'int'</button>
+  <button class="opt" data-correct data-why="Right. The lambda returns the function count_a itself. count_a was written with def, so its type is function, and max tries to compare two functions.">'function' and 'function'</button>
+  <p class="feedback"></p>
+</div>
+<p>Now use a lambda on tuples. Here each item is a tuple of a name and an age:</p>
+<pre><code>people = [("Ana", 31), ("Bo", 45), ("Cy", 28)]</code></pre>
+<p>You want the oldest person. Remember the line <code>result = key_function(item)</code> from Part 4. The key function receives one item. Here one item is a whole tuple, such as <code>("Ana", 31)</code>. So the lambda has one parameter for the whole tuple, and it takes the age out with an index:</p>
+<pre><code>max(people, key=lambda p: p[1])    # → ('Bo', 45)</code></pre>
+<div class="pyrun" data-pyrun data-answer="max(people, key=lambda p: p[1])" data-wrong='max(people, key=lambda name, age, city: age) || max(p[1] for p in people) || max(people)'>
+  <p class="task">Exercise 5.2. <code>people</code> is a non-empty list of <code>(name, age, city)</code> tuples. Write an expression whose value is the whole tuple of the oldest person.</p>
+  <script type="text/plain" data-tests>
+people = [("Ana", 31, "Porto"), ("Bo", 45, "Faro"), ("Cy", 28, "Braga")]   ||| ("Bo", 45, "Faro")
+people = [("Zed", 20, "Oslo"), ("Amy", 60, "Rome")]                       ||| ("Amy", 60, "Rome")
+  </script>
+</div>
+<p>It is natural to want to write <code>lambda name, age: age</code> instead. That lambda has two parameters, but <code>max</code> passes only one positional argument, the whole tuple. The tuple goes into <code>name</code>, and <code>age</code> receives nothing. Python stops with this error:</p>
+<pre><code>TypeError: &lt;lambda&gt;() missing 1 required positional argument: 'age'</code></pre>
+<p>A function made with <code>lambda</code> has no name, so Python shows it as <code>&lt;lambda&gt;</code> in messages. A lambda cannot split a tuple into several parameters. Use one parameter and an index instead.<a href="#src5"><sup>5</sup></a> This is different from a <code>for</code> loop: <code>for k, v in d.items()</code> does split each pair into two names. That splitting is a feature of the <code>for</code> loop, not of function parameters.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. The items are <code>(title, year)</code> tuples. Which key function decides by the year?</p>
+  <button class="opt" data-correct data-why="Right. t is the whole tuple, and index 1 is the year.">lambda t: t[1]</button>
+  <button class="opt" data-why="No. Index 0 is the title, not the year.">lambda t: t[0]</button>
+  <button class="opt" data-why="No. max passes one argument, the whole tuple, so year receives nothing: TypeError, missing 1 required positional argument.">lambda title, year: year</button>
+  <button class="opt" data-why="No. This returns the whole tuple, so the title would decide first.">lambda t: t</button>
+  <p class="feedback"></p>
+</div>
+<p>The result of <code>max(people, key=lambda p: p[1])</code> is the whole winning tuple, <code>('Bo', 45)</code>, because <code>max</code> returns the item. If you want only the name, take it from the result with an index. Python first runs <code>max(...)</code>, and then takes <code>[0]</code> from its result. So the <code>[0]</code> goes after the closing parenthesis of <code>max</code>:</p>
+<pre><code>max(people, key=lambda p: p[1])[0]    # → 'Bo'</code></pre>
+<p>If each item is a dict instead of a tuple, use dict keys in square brackets in both places. For items such as <code>{"name": "Ana", "age": 31}</code>, the call is <code>max(people, key=lambda p: p["age"])["name"]</code>.</p>
+<div class="pyrun" data-pyrun data-answer="max(temps, key=lambda ct: ct[1])[0]" data-wrong='max(temps, key=lambda ct: ct[1]) || max(t for c, t in temps) || max(temps)[0]'>
+  <p class="task">Exercise 5.3. <code>temps</code> is a non-empty list of <code>(city, temperature)</code> tuples. Write an expression whose value is only the name of the city with the highest temperature. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+temps = [("Porto", 21), ("Faro", 27), ("Braga", 18)]   ||| "Faro"
+temps = [("Athens", 30), ("Lagos", 30)]                ||| "Athens"
+  </script>
+</div>
+<div class="pyrun" data-pyrun data-answer='max(people, key=lambda p: p["age"])["name"]' data-wrong='max(people, key=lambda p: p["name"])["name"] || max(p["age"] for p in people)'>
+  <p class="task">Exercise 5.4. <code>people</code> is a non-empty list of dicts such as <code>{"name": "Ana", "age": 31}</code>. Write an expression whose value is only the name of the oldest person.</p>
+  <script type="text/plain" data-tests>
+people = [{"name": "Ana", "age": 31}, {"name": "Bo", "age": 45}, {"name": "Cy", "age": 28}]   ||| "Bo"
+people = [{"name": "Zed", "age": 20}, {"name": "Amy", "age": 60}]                             ||| "Amy"
+  </script>
+</div>
+<p>So, to summarise Part 5. <code>lambda x: expression</code> writes a function with one parameter inside the call. When the item is a tuple, that one parameter receives the whole tuple, and you take a piece of it with an index. To get only a piece of the winning item, put the index after <code>max(...)</code>, as in <code>max(...)[0]</code>.</p>
+<h2 id="p6">Part 6. Ready-made key functions</h2>
+<p>A lambda can express any key function. But for some common key functions, Python already has a ready-made one. They are shorter than the lambda, and you will often see them in other people's code. This part shows three of them. Each one does the same work as a lambda that you could write yourself. Remember from Part 4 that "key" has two meanings. A dict key is what you look up in a dict. The key function is what you give to <code>key=</code>. Both meanings appear in this part, so the text always says which one it means.</p>
+<p>The first shortcut is for comparing words while ignoring uppercase and lowercase. Part 3 showed that <code>max</code> treats every uppercase letter as smaller than every lowercase letter. To ignore that, compare lowercase copies of the words, but give back the original words. Every string has the method <code>lower</code>: <code>"Zebra".lower()</code> is <code>'zebra'</code>. So one correct key function is <code>lambda w: w.lower()</code>.</p>
+<p>Part 3 said that a method belongs to a value. Here is what that means. When you write <code>w.lower()</code>, Python passes <code>w</code> to the method <code>lower</code> as its first argument. The method is defined on the type of <code>w</code>, which is <code>str</code>. And <code>str</code> is not only a word in error messages: it is also a name you can use in code. <code>str.lower</code> means "the method <code>lower</code> of the type <code>str</code>". With a type before the dot, no string is passed yet, so you pass the string yourself: <code>str.lower("Zebra")</code> is <code>'zebra'</code>. So <code>str.lower</code>, without parentheses, is a function of one argument, and <code>key=str.lower</code> does the same as <code>key=lambda w: w.lower()</code>:</p>
+<pre><code>max(["apple", "Zebra", "mango"], key=str.lower)     # → 'Zebra'</code></pre>
+<p>So a method can be reached through a value, as in <code>w.lower</code>, or through its type, as in <code>str.lower</code>. The type name is necessary. The name <code>lower</code> alone is not a name that Python knows, so <code>key=lower</code> stops with <code>NameError: name 'lower' is not defined</code>. A <code>NameError</code> means that Python does not know a name.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Which of these works as <code>key=</code> to ignore uppercase and lowercase?</p>
+  <button class="opt" data-why="No. The parentheses run it at once with no string: TypeError, it needs an argument.">key=str.lower()</button>
+  <button class="opt" data-why="No. The name lower alone is not a name Python knows: NameError: name 'lower' is not defined.">key=lower</button>
+  <button class="opt" data-why="No. This is a string, not a function. max cannot run it: 'str' object is not callable, which means it cannot be run.">key="lower"</button>
+  <button class="opt" data-correct data-why="Right. The type str before the dot, and no parentheses: a function of one argument.">key=str.lower</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(words, key=str.lower)" data-wrong='max(words) || max(words, key=len)'>
+  <p class="task">Exercise 6.1. <code>words</code> is a non-empty list of strings. Write an expression whose value is the word that comes last in alphabet order, ignoring uppercase and lowercase. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+words = ["apple", "Zebra", "mango"]      ||| "Zebra"
+words = ["b", "A", "C"]                  ||| "C"
+words = ["Kiwi", "kiwi"]                 ||| "Kiwi"
+  </script>
+</div>
+<p>The second shortcut is for dicts. Often you want the dict key whose value is the largest. For example, take <code>prices = {"tea": 3, "cake": 5, "pie": 5}</code>. You want the name of the most expensive thing. Walking a dict gives its dict keys, so here each item is a name, and what decides is the price of that name. The dict method <code>get</code> looks up a value: <code>prices.get("cake")</code> is <code>5</code>, the same as <code>prices["cake"]</code>. (They differ only for a dict key that is not in the dict: <code>get</code> returns <code>None</code>, and the square brackets stop with an error.) The square brackets cannot be given to <code>key=</code>, because they are not a function. <code>get</code> is a method, and after a dict and a dot it becomes a function that needs one argument, the dict key. (It also accepts an optional second argument, which this course does not use.) Look back at <code>str.lower</code>. There, a type was before the dot, so no value was passed yet. Here, a value, the dict <code>prices</code>, is before the dot. So <code>prices.get</code> without parentheses is the <code>get</code> method with its first argument, <code>prices</code>, already passed. It still needs one argument: the dict key to look up. So <code>prices.get</code> is a function of one argument, the same as <code>lambda name: prices.get(name)</code>:</p>
+<pre><code>max(prices, key=prices.get)    # → 'cake'</code></pre>
+<p>Follow the loop to see why the answer is a name. <code>max</code> walks the dict keys in the order they were added: <code>'tea'</code>, <code>'cake'</code>, <code>'pie'</code>. For each name it runs <code>prices.get(name)</code>, and the key results are <code>3</code>, <code>5</code> and <code>5</code>. The biggest key result is <code>5</code>. It is first reached at <code>'cake'</code>, and <code>'pie'</code> only ties, so <code>'cake'</code> stays. <code>max</code> returns the item, and the item was a name from the start.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. You write <code>prices.get</code>, without parentheses. How many more arguments does it need before it can look up a price?</p>
+  <button class="opt" data-correct data-why="Right. prices is already passed because it is before the dot. get still needs the dict key.">one: the dict key</button>
+  <button class="opt" data-why="No. A value before the dot is passed already. Only the dict key is still needed.">two: prices and the dict key</button>
+  <button class="opt" data-why="No. It is a function of one argument, and max runs it with each dict key.">it cannot run at all</button>
+  <button class="opt" data-why="No. prices is already passed, but get still needs to know which dict key to look up.">none, prices is enough</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(stock, key=stock.get)" data-wrong='max(stock) || max(stock.values())'>
+  <p class="task">Exercise 6.2. <code>stock</code> is a non-empty dict. Each dict key is a fruit, and its value is how many of that fruit are left. Write an expression whose value is the fruit with the largest number left. On a tie, the one added to the dict first.</p>
+  <script type="text/plain" data-tests>
+stock = {"apple": 4, "pear": 10, "fig": 2}      ||| "pear"
+stock = {"kiwi": 3, "lime": 3}                  ||| "kiwi"
+  </script>
+</div>
+<p>The third shortcut is <code>itemgetter</code>. It is defined in a <strong>module</strong>, which is a file of ready-made Python code that is not loaded automatically. The module is named <code>operator</code>. The line <code>from operator import itemgetter</code> loads it and makes the name <code>itemgetter</code> available in your code. <code>itemgetter(1)</code> builds something that can be run like a function. It takes one value and returns its element at index 1:</p>
+<pre><code>from operator import itemgetter
+get_second = itemgetter(1)
+get_second(("Bo", 45))                     # → 45
+people = [("Ana", 31), ("Bo", 45), ("Cy", 28)]
+max(people, key=itemgetter(1))             # → ('Bo', 45)</code></pre>
+<p>Notice the parentheses in <code>itemgetter(1)</code>. They seem to break the rule "give the machine, not a result". They do not break it, because the result of <code>itemgetter(1)</code> is itself a machine, as <code>get_second</code> shows. The parentheses <em>build</em> the key function. <code>max</code> then runs it on each item. In the name <code>itemgetter</code>, "item" means one element inside a value, not an item that <code>max</code> walks. <code>itemgetter(1)</code> takes one item and gives back its element at index 1.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What is <code>itemgetter(0)(("Bo", 45))</code>?</p>
+  <button class="opt" data-why="No. itemgetter(0) alone is a function, but the second parentheses run it.">a function</button>
+  <button class="opt" data-correct data-why="Right. itemgetter(0) builds a machine. The second pair of parentheses runs it on the tuple, and it returns the element at index 0.">'Bo'</button>
+  <button class="opt" data-why="No. 45 is at index 1. itemgetter(0) gets index 0.">45</button>
+  <button class="opt" data-why="No. itemgetter(0) builds a function of one argument, and the tuple is that argument.">an error</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. You forget the line <code>from operator import itemgetter</code> and write <code>max(people, key=itemgetter(1))</code>. What happens?</p>
+  <button class="opt" data-correct data-why="Right. Without the import line, itemgetter is not a name that Python knows.">it stops with a NameError</button>
+  <button class="opt" data-why="No. Python never guesses a replacement function.">it uses the key function len</button>
+  <button class="opt" data-why="No. The problem is an unknown name, and that is a NameError.">it stops with a TypeError</button>
+  <button class="opt" data-why="No. itemgetter is defined in the module operator, which is not loaded automatically.">it works: it is built in</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(people, key=itemgetter(2))" data-wrong='max(people, key=itemgetter(1)) || max(people)'>
+  <p class="task">Exercise 6.3. <code>people</code> is a non-empty list of <code>(name, city, age)</code> tuples. Use <code>itemgetter</code> (already imported in this box) to write an expression whose value is the whole tuple of the oldest person. The box checks only the value, so a lambda also passes. Write it with <code>itemgetter</code>, because that is what you are practising.</p>
+  <script type="text/plain" data-tests>
+people = [("Ana", "Porto", 31), ("Bo", "Faro", 45)]    ||| ("Bo", "Faro", 45)
+people = [("Amy", "Rome", 70), ("Zed", "Oslo", 60)]    ||| ("Amy", "Rome", 70)
+  </script>
+</div>
+<p>Here are all three shortcuts next to the lambdas they replace. If a shortcut ever confuses you, write the lambda instead. It always works.</p>
+<table>
+<thead><tr><th>Shortcut</th><th>Same as</th><th>Where the item goes</th></tr></thead>
+<tbody>
+<tr><td><code>key=str.lower</code></td><td><code>key=lambda word: word.lower()</code></td><td>the item is a string; a lowercase copy of it is compared</td></tr>
+<tr><td><code>key=prices.get</code></td><td><code>key=lambda name: prices.get(name)</code></td><td>the item is the dict key that is looked up</td></tr>
+<tr><td><code>key=itemgetter(1)</code></td><td><code>key=lambda t: t[1]</code></td><td>the item is the tuple that is indexed</td></tr>
+</tbody>
+</table>
+<p>Not every key function has a shortcut. For the length of the first element of each tuple, for example, you still write a lambda.</p>
+<div class="pyrun" data-pyrun data-answer="max(d.items(), key=lambda pair: len(pair[0]))" data-wrong='max(d.items(), key=itemgetter(0)) || max(d, key=len) || max(d.items(), key=lambda pair: pair[0])'>
+  <p class="task">Exercise 6.4. No shortcut from this part does this on its own, so use a lambda. <code>d</code> is a non-empty dict whose dict keys are strings. Write an expression whose value is the <code>(dict key, value)</code> tuple whose dict key is the longest string. On a tie, the first one. Hint: give <code>max</code> the iterable <code>d.items()</code>, so that <code>max</code> walks one tuple for each entry.</p>
+  <script type="text/plain" data-tests>
+d = {"a": 3, "banana": 1, "kiwi": 7}       ||| ("banana", 1)
+d = {"aa": 2, "zz": 1}                     ||| ("aa", 2)
+  </script>
+</div>
+<p>So, to summarise Part 6. <code>str.lower</code>, <code>prices.get</code> and <code>itemgetter(1)</code> are ready-made functions of one argument. Each one does the same work as a short lambda. <code>itemgetter</code> needs <code>from operator import itemgetter</code> first. <code>max(d, key=d.get)</code> returns a dict key, because walking a dict gives its dict keys.</p>
+<h2 id="p7">Part 7. When the deciding value is also the answer</h2>
+<p>Part 4 started a separation between the value that decides and the value that comes back. This part is about the opposite case, where you want back exactly the value that decides. For example, you want the highest temperature in this list, as a number:</p>
+<pre><code>temps = [("Porto", 21), ("Faro", 27), ("Braga", 18)]</code></pre>
+<p>Each item is a tuple, but the answer should be just the number <code>27</code>.</p>
+<p>The tools from Part 5 can already do it. <code>max(temps, key=lambda ct: ct[1])</code> returns the tuple <code>('Faro', 27)</code>, and <code>[1]</code> after it takes the number. But this does extra work: it keeps the city at every step, and then removes it at the end. It is simpler to give <code>max</code> the temperatures themselves. Then the temperature is the only thing to compare, so no key function is needed.</p>
+<p>Python can produce those temperatures directly inside the call, with a <strong>generator expression</strong>:</p>
+<pre><code>max(t for city, t in temps)    # → 27</code></pre>
+<p>Read the part inside the parentheses like a <code>for</code> loop. A generator expression is usually written inside its own parentheses. When it is the only argument of <code>max</code>, the parentheses of <code>max</code> are enough. (The exact rule comes below.) For each tuple, <code>for city, t in temps</code> splits it into <code>city</code> and <code>t</code>, as in <code>for k, v in d.items()</code>. The <code>t</code> at the front says what to produce: one temperature for each tuple. A generator expression is an iterable, so <code>max</code> can walk it like a list.</p>
+<div class="pyrun" data-pyrun data-answer="max(t for city, t in temps)" data-wrong='max(temps) || max(temps, key=lambda ct: ct[1])'>
+  <p class="task">Exercise 7.1. <code>temps</code> is a non-empty list of <code>(city, temperature)</code> tuples. Write an expression whose value is the highest temperature, as a number. Use a generator expression. The box checks only the value, so other answers can also pass. Write the generator expression, because that is what you are practising.</p>
+  <script type="text/plain" data-tests>
+temps = [("Porto", 21), ("Faro", 27), ("Braga", 18)]   ||| 27
+temps = [("Oslo", -3)]                                 ||| -3
+  </script>
+</div>
+<p>The name <code>city</code> is never used here. Python programmers often write <code>_</code> for a value that they do not need. <code>_</code> is a normal variable name, and Python treats it like <code>city</code>. The name only tells the reader that the value is not used. So <code>max(t for _, t in temps)</code> means the same thing.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What does <code>_</code> do in <code>max(t for _, t in temps)</code>?</p>
+  <button class="opt" data-correct data-why="Right. _ is a normal name. It only tells the reader that the value is not used.">it holds the city like any name</button>
+  <button class="opt" data-why="No. _ receives the first element of each tuple, the city.">it holds the temperature instead</button>
+  <button class="opt" data-why="No. _ is a valid name, so the code runs.">it causes a NameError here</button>
+  <button class="opt" data-why="No. Python keeps the value in _, like any other name.">Python deletes the value at once</button>
+  <p class="feedback"></p>
+</div>
+<p>Now the exact rule for the parentheses. When the generator expression is the only argument, as in <code>max(t for _, t in temps)</code>, the parentheses of <code>max</code> are enough. When there is another argument, such as <code>key</code> or <code>default</code>, the generator expression needs its own parentheses. Without them, Python cannot see where the generator expression ends:</p>
+<pre><code>max(len(w) for w in words, default=0)      # SyntaxError: Generator expression must be parenthesized
+max((len(w) for w in words), default=0)    # works: → 0 when words is empty</code></pre>
+<p>A <code>SyntaxError</code> is found before anything runs, because Python cannot read the code at all. You have seen three other errors: <code>ValueError</code>, <code>TypeError</code> and <code>NameError</code>. They happen while the code runs. Python has read the code, but a value or a name cannot be used.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. A program has 5 lines. Line 5 has a <code>SyntaxError</code>. What happens when you run the program?</p>
+  <button class="opt" data-why="No. Python cannot read line 5, so it cannot run the program.">all 5 lines run</button>
+  <button class="opt" data-correct data-why="Right. Python reads the whole program before it runs anything, and it cannot read line 5.">no line runs at all</button>
+  <button class="opt" data-why="No. Python does not skip code it cannot read. It stops before it starts.">only line 5 is skipped</button>
+  <button class="opt" data-why="No. That is how TypeError, ValueError and NameError behave. A SyntaxError is found before anything runs.">lines 1 to 4 run, then it stops</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max((len(w) for w in words), default=0)" data-wrong='max(words, key=len) || max(len(w) for w in words)'>
+  <p class="task">Exercise 7.2. <code>words</code> is a list of strings and may be empty. Write an expression whose value is the length of the longest word, as a number, or <code>0</code> if the list is empty.</p>
+  <script type="text/plain" data-tests>
+words = ["pear", "banana", "kiwi"]     ||| 6
+words = []                             ||| 0
+words = ["a"]                          ||| 1
+  </script>
+</div>
+<p>A generator expression has an important limit. <code>max</code> and the key function see only the values that the generator expression produces. Suppose you want the <em>city</em> with the highest temperature, and you try this:</p>
+<pre><code>max((city for city, t in temps), key=lambda p: p[1])    # → 'Braga'   (wrong)</code></pre>
+<p>The generator expression produces only the names <code>'Porto'</code>, <code>'Faro'</code> and <code>'Braga'</code>. So the parameter <code>p</code> receives a city name, such as <code>'Porto'</code>, and <code>p[1]</code> is its <em>second character</em>: <code>'o'</code>, <code>'a'</code> and <code>'r'</code>. The biggest of these is <code>'r'</code>, so the result is <code>'Braga'</code>. The correct answer is <code>'Faro'</code>. The key function receives only a city name, so <code>p[1]</code> is a letter, not a temperature. For this question, walk the whole tuples and take the name at the end, as in Exercise 5.3.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Why does <code>max((city for city, t in temps), key=lambda p: p[1])</code> give the wrong city?</p>
+  <button class="opt" data-why="No. Names can be compared. The problem is that p[1] is a letter.">city names cannot be compared at all</button>
+  <button class="opt" data-why="No. A generator expression can be used with a key function, if it has its own parentheses.">a generator cannot be used with a key</button>
+  <button class="opt" data-why="No. The parentheses are correct here. The problem is what p receives.">the parentheses around it are wrong</button>
+  <button class="opt" data-correct data-why="Right. The generator expression produces only names, so p is a name, and p[1] is its second character.">p is a city name, so p[1] is a letter</button>
+  <p class="feedback"></p>
+</div>
+<p>So, to summarise Part 7. When the value that decides is also the value you want back, produce those values with a generator expression, and give them to <code>max</code> without a key function. The key function can only see what the generator expression produces. A generator expression next to another argument needs its own parentheses.</p>
+<h2 id="p8">Part 8. Two questions that choose the call</h2>
+<p>Parts 2 to 7 showed four basic shapes of a <code>max</code> call with one iterable. (The form with separate values, <code>max(a, b)</code>, is a separate case from Part 2.) This part shows the four shapes together in one table and gives you a way to choose between them before you write any code. The choice depends on two questions. <strong>What do I want back?</strong> And <strong>what decides who wins?</strong></p>
+<p>The answers tell you what <code>max</code> must walk. <code>max</code> returns one of the items it walks. (The only exception is <code>default</code>, which is returned when there is nothing to walk.) So each item must be either the answer itself, or a value, such as a tuple, that contains the answer. And the key function must be able to compute "what decides" from each item. So each item must also contain what decides. Or the key function must be able to look it up from the item, as <code>prices.get</code> looks up a name in a dict. When the answer and what decides are the same thing, walk exactly those values, and no key function is needed.</p>
+<div class="table-scroll">
+<table class="checks">
+<thead><tr><th>Shape</th><th class="tick">Answer is what decides</th><th class="tick">Answer is computed from each element</th><th class="tick">Answer is one piece of an item</th><th>Call</th><th>Taught in</th></tr></thead>
+<tbody>
+<tr><td>A</td><td class="tick">✓</td><td class="tick no">—</td><td class="tick no">—</td><td><code>max(items)</code></td><td>Parts 2, 3</td></tr>
+<tr><td>B</td><td class="tick">✓</td><td class="tick">✓</td><td class="tick no">—</td><td><code>max(f(x) for x in data)</code></td><td>Part 7</td></tr>
+<tr><td>C</td><td class="tick no">—</td><td class="tick no">—</td><td class="tick no">—</td><td><code>max(items, key=f)</code></td><td>Parts 4, 5, 6</td></tr>
+<tr><td>D</td><td class="tick no">—</td><td class="tick no">—</td><td class="tick">✓</td><td><code>max(items, key=f)[i]</code></td><td>Part 5</td></tr>
+</tbody>
+</table>
+</div>
+<p>In the table, <code>f</code> stands for any function of one argument, and <code>[i]</code> for an index or a dict key in square brackets. For shape A, choose the iterable that already holds the answer. For a dict, that can be the dict itself (its keys) or <code>d.values()</code>. <code>max(d, key=d.get)</code> from Part 6 is shape C: each item is a dict key, and the key function looks up what decides in the dict. The Part 7 example <code>max(t for city, t in temps)</code> is shape B: what it computes from each tuple of <code>temps</code> is the temperature at index 1. You can add <code>default</code> to all four shapes. In shape B, the generator expression then needs its own parentheses, as Part 7 showed: <code>max((f(x) for x in data), default=0)</code>. In shape D, <code>[i]</code> is also applied to the default, so the default must be something that has that index, such as a tuple.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>temps</code> is empty. What does <code>max(temps, key=lambda ct: ct[1], default=None)[0]</code> do?</p>
+  <button class="opt" data-correct data-why="Right. max returns the default, None, and then [0] runs on None: TypeError.">stops: [0] fails on None</button>
+  <button class="opt" data-why="No. max returns None, but then [0] runs on it, and None cannot be indexed.">returns None, the default</button>
+  <button class="opt" data-why="No. There are no cities: temps is empty.">returns the first city</button>
+  <button class="opt" data-why="No. default prevents that error. The problem comes after, from [0].">stops: the list is empty</button>
+  <p class="feedback"></p>
+</div>
+<p>Here are the two questions applied to a new problem. "<code>rooms</code> is a list of <code>(name, seats)</code> tuples. Find the name of the room with the most seats." What do I want back? A name. What decides? The seats. These are different things, so the shape is C or D. The name is only one element of each tuple, so the shape is D. Walk the whole tuples, so that the key function can see the seats. Then take the name after the call. The call is <code>max(rooms, key=lambda r: r[1])[0]</code>.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>temps</code> holds <code>(city, temperature)</code> tuples. You want the <strong>city</strong> with the highest temperature. Which shape?</p>
+  <button class="opt" data-why="No. The answer (a city) and what decides (a temperature) are different, so a plain max cannot work.">A</button>
+  <button class="opt" data-correct data-why="Right. Walk the whole tuples so the key function can see the temperature, then take the city with [0].">D</button>
+  <button class="opt" data-why="No. With shape C you get the whole tuple back, and you want only the city.">C</button>
+  <button class="opt" data-why="No. Shape B is for when the answer and what decides are the same. Here the answer is a city, and a temperature decides.">B</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer='max(rooms, key=lambda r: r["seats"])' data-wrong='max(r["seats"] for r in rooms) || max(rooms, key=lambda r: r["seats"])["name"] || max(rooms, key=lambda r: r["name"])'>
+  <p class="task">Exercise 8.1. <code>rooms</code> is a non-empty list of dicts such as <code>{"name": "A1", "seats": 40}</code>. Write an expression whose value is the whole dict of the room with the most seats. On a tie, the first one. First answer the two questions.</p>
+  <script type="text/plain" data-tests>
+rooms = [{"name": "B2", "seats": 40}, {"name": "A1", "seats": 90}]                                  ||| {"name": "A1", "seats": 90}
+rooms = [{"name": "Z9", "seats": 12}, {"name": "C3", "seats": 12}, {"name": "D4", "seats": 5}]   ||| {"name": "Z9", "seats": 12}
+  </script>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(len(w) for w in words)" data-wrong='max(words, key=len) || len(max(words))'>
+  <p class="task">Exercise 8.2. <code>words</code> is a non-empty list of strings. Write an expression whose value is the length of the longest word, as a number. First answer the two questions.</p>
+  <script type="text/plain" data-tests>
+words = ["pear", "banana", "kiwi"]     ||| 6
+words = ["a", "bb"]                    ||| 2
+  </script>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(books, key=lambda b: b[2])[0]" data-wrong='max(books, key=lambda b: b[2]) || max(b[2] for b in books) || max(books)[0]'>
+  <p class="task">Exercise 8.3. <code>books</code> is a non-empty list of <code>(title, author, pages)</code> tuples. Write an expression whose value is only the title of the book with the most pages. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+books = [("Dune", "Herbert", 412), ("Emma", "Austen", 474)]     ||| "Emma"
+books = [("A", "x", 10), ("B", "y", 10)]                        ||| "A"
+  </script>
+</div>
+<p>So, to summarise Part 8. Before you write <code>max</code>, answer two questions: what do I want back, and what decides? Walk items that contain the answer, and from which the key function can get what decides. If the two answers are the same, no key function is needed. If you want back only a piece of the winning item, take that piece after the call.</p>
+<h2 id="p9">Part 9. Deciding a tie yourself</h2>
+<p>Since Part 1, a tie has always been decided in the same way: the first item stays. This part shows how to decide a tie by a rule of your own. The tool is the tuple comparison from Part 3, which looks at a second position only when the first positions are equal.</p>
+<p>Here is an example. <code>players</code> is a list of <code>(name, score, age)</code> tuples, and you want the player with the highest score. If two players have the same score, you want the younger player. That is two rules: a main rule, and a <strong>tie-breaker</strong>, your own rule for ties. A key function can hold both rules if it returns a tuple. Put the main rule in the first position. Put the tie-breaker in the second position. This works because <code>max</code> compares the key results with <code>&gt;</code>. And Part 3 showed that <code>&gt;</code> on tuples looks at the second position only when the first positions are equal.</p>
+<p>There is one problem with the tie-breaker. <code>max</code> always keeps the <em>bigger</em> key result, but for the age you want the <em>smaller</em> value. The solution is a minus sign. A minus sign reverses the order of numbers: <code>22 &lt; 40</code>, but <code>-22 &gt; -40</code>. So the negative age is biggest for the youngest player. The minus sign is put only on the age, so the score keeps its normal direction:</p>
+<pre><code>players = [("Ana", 90, 30), ("Bo", 95, 40), ("Cy", 95, 22)]
+max(players, key=lambda p: p[1])              # → ('Bo', 95, 40)   score only: the first of the tie
+max(players, key=lambda p: (p[1], -p[2]))     # → ('Cy', 95, 22)   score, then the youngest</code></pre>
+<p>In the second call, <code>p</code> is one player tuple, and <code>-p[2]</code> is that player's age with its sign changed. Python takes <code>p[2]</code> first, and then puts the minus on that number. Follow the comparison. Bo's key result is <code>(95, -40)</code> and Cy's key result is <code>(95, -22)</code>. The first positions tie at 95, so the second positions decide, and <code>-22 &gt; -40</code>. So Cy wins.</p>
+<div class="pyrun" data-pyrun data-answer="max(students, key=lambda s: (s[1], -s[2]))" data-wrong='max(students, key=lambda s: s[1]) || max(students, key=lambda s: (s[1], s[2])) || max(students, key=lambda s: (-s[1], s[2]))'>
+  <p class="task">Exercise 9.1. <code>students</code> is a non-empty list of <code>(name, grade, absences)</code> tuples. Write an expression whose value is the whole tuple of the student with the highest grade. On a tie, the one with the fewest absences. If that also ties, the first one.</p>
+  <script type="text/plain" data-tests>
+students = [("Ana", 18, 4), ("Bo", 19, 6), ("Cy", 19, 2)]    ||| ("Cy", 19, 2)
+students = [("Dee", 20, 9), ("Eli", 12, 0)]                  ||| ("Dee", 20, 9)
+students = [("Fay", 15, 3), ("Gus", 15, 1), ("Hal", 15, 1)]  ||| ("Gus", 15, 1)
+  </script>
+</div>
+<p>A minus sign only works on numbers. A minus sign in front of one value, as in <code>-x</code>, is called a <strong>unary minus</strong>. Error messages call that one value the "operand". A unary minus on a string fails: <code>-"Ana"</code> gives <code>TypeError: bad operand type for unary -: 'str'</code>. A unary minus on a function also fails, because a function is a machine, not a number. <code>key=-prices.get</code> gives <code>TypeError: bad operand type for unary -: 'builtin_function_or_method'</code>. Put the minus on what comes out of the machine, inside a lambda: <code>key=lambda name: -prices.get(name)</code>. (When the minus is on the whole key result like this, Part 10 shows a simpler tool for the same job.) This course does not cover the case where the tie-breaker is a string that should be reversed.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>prices</code> is a dict. Its dict keys are names, and its values are numbers. Which key function lets <code>max(prices, key=...)</code> run without an error?</p>
+  <button class="opt" data-why="No. n is a name, a string, and a unary minus on a string is a TypeError.">key=lambda n: (-n, prices[n])</button>
+  <button class="opt" data-why="No. The minus is on the function prices.get, not on a number: bad operand type for unary -.">key=lambda n: -prices.get</button>
+  <button class="opt" data-why="No. The minus is on the function str.lower: bad operand type for unary -.">key=lambda n: -str.lower</button>
+  <button class="opt" data-correct data-why="Right. The minus is on the number that comes out of prices.get(n).">key=lambda n: -prices.get(n)</button>
+  <p class="feedback"></p>
+</div>
+<p>The same tuple idea can also choose the <em>last</em> item of a tie instead of the first. To see it, we first need a problem where the position matters: the <em>index</em> of the largest number in <code>nums = [4, 9, 2, 9, 1]</code>. What do you want back? An index. What decides? The number at that index. So walk the indexes. An index does not contain the number, but the key function can look it up with <code>nums[i]</code>, as Part 8 allows. The built-in <code>range(n)</code> produces the numbers <code>0, 1, …, n-1</code>, one at a time, and it is an iterable, so <code>max</code> can walk it. <code>range(len(nums))</code> therefore produces the indexes <code>0, 1, 2, 3, 4</code>. The key function looks up the number at each index:</p>
+<pre><code>max(range(len(nums)), key=lambda i: nums[i])           # → 1   the first 9</code></pre>
+<div class="quiz" data-quiz>
+  <p class="q">Check. What numbers does <code>range(3)</code> produce?</p>
+  <button class="opt" data-why="No. range(n) stops before n, so 3 is not produced.">0, 1, 2, 3</button>
+  <button class="opt" data-correct data-why="Right. range(n) starts at 0 and stops before n.">0, 1, 2</button>
+  <button class="opt" data-why="No. range(3) produces three numbers, starting at 0.">3 only</button>
+  <button class="opt" data-why="No. range starts at 0, not at 1.">1, 2, 3</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(range(len(nums)), key=lambda i: nums[i])" data-wrong='max(nums) || max(range(len(nums)), key=lambda i: i)'>
+  <p class="task">Exercise 9.2. <code>nums</code> is a non-empty list of numbers. Write an expression whose value is the index of the largest number. If it appears more than once, the index of the first one.</p>
+  <script type="text/plain" data-tests>
+nums = [3, 8, 1, 8]         ||| 1
+nums = [7, 1, 3]            ||| 0
+nums = [1, 2, 3]            ||| 2
+  </script>
+</div>
+<p>To get the index of the <em>last</em> 9 instead, add the index as the tie-breaker. On a tie of numbers, the bigger index wins, and the bigger index is the later place in the list:</p>
+<pre><code>max(range(len(nums)), key=lambda i: (nums[i], i))      # → 3   the last 9
+max(range(len(nums)), key=lambda i: i)                 # → 4   wrong: the numbers are never looked at</code></pre>
+<p>The last line is a common mistake. With the index alone as the key result, <code>max</code> simply finds the biggest index, which is always the last place in the list. The index must be the tie-breaker, in the second position of the key result, not the main rule.</p>
+<div class="pyrun" data-pyrun data-answer="max(range(len(nums)), key=lambda i: (nums[i], i))" data-wrong='max(range(len(nums)), key=lambda i: nums[i]) || max(range(len(nums)), key=lambda i: i)'>
+  <p class="task">Exercise 9.3. <code>nums</code> is a non-empty list of numbers. Write an expression whose value is the index of the largest number. If the largest number appears more than once, the index of the last one.</p>
+  <script type="text/plain" data-tests>
+nums = [6, 2, 6, 5]         ||| 2
+nums = [7, 1, 3]            ||| 0
+nums = [5, 5, 5]            ||| 2
+  </script>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(tasks, key=lambda t: (t[1], -t[2]))[0]" data-wrong='max(tasks, key=lambda t: t[1])[0] || max(tasks, key=lambda t: (t[1], -t[2]))'>
+  <p class="task">Exercise 9.4. This one mixes Parts 5 and 9. <code>tasks</code> is a non-empty list of <code>(title, priority, minutes)</code> tuples. Write an expression whose value is only the title of the task with the biggest priority number. On a tie, the task with the fewest minutes. If that also ties, the first one.</p>
+  <script type="text/plain" data-tests>
+tasks = [("email", 2, 10), ("report", 3, 90), ("call", 3, 15)]   ||| "call"
+tasks = [("a", 5, 30), ("b", 4, 1)]                              ||| "a"
+tasks = [("x", 3, 15), ("y", 3, 15)]                             ||| "x"
+  </script>
+</div>
+<p>So, to summarise Part 9. To decide a tie yourself, make the key function return a tuple, with the main rule first and the tie-breaker second. Put a minus sign on a number to prefer its smaller values. Use the index as the tie-breaker to prefer the last item.</p>
+<h2 id="p10">Part 10. The tools around max</h2>
+<p>Some questions look like <code>max</code> questions, but they ask for something slightly different. There are four such questions. The first asks for the smallest value. The second asks for the three largest values. The third asks for the largest of a list and some separate values. The fourth asks for a number kept between two limits. This part shows the tool for each of them. Each tool reuses what you already know about <code>max</code>.</p>
+<p>For the smallest value, use <code>min</code>. <code>min</code> is the loop from Part 1 with <code>&lt;</code> instead of <code>&gt;</code>. It accepts the same <code>key</code> and the same <code>default</code>, and on a tie it also keeps the first item.<a href="#src1"><sup>1</sup></a> Like <code>max</code>, it also accepts separate values: <code>min(3, 8)</code> is <code>3</code>. Its error messages say <code>'&lt;'</code> where the messages of <code>max</code> say <code>'&gt;'</code>. Use <code>min</code> when you want the smallest. Use a minus sign only when one position of a tuple needs the other direction.</p>
+<div class="pyrun" data-pyrun data-answer="min(prices, key=prices.get)" data-wrong='max(prices, key=prices.get) || min(prices) || min(prices.values())'>
+  <p class="task">Exercise 10.1. <code>prices</code> is a non-empty dict. Each dict key is a name, and its value is a price. Write an expression whose value is the name of the cheapest thing. On a tie, the one added first.</p>
+  <script type="text/plain" data-tests>
+prices = {"tea": 3, "cake": 5, "water": 1}      ||| "water"
+prices = {"a": 2, "b": 2}                       ||| "a"
+  </script>
+</div>
+<p>Now combine Part 9 with <code>min</code>. You want the index of the smallest number. If the smallest number appears more than once, you want the last index. <code>min</code> keeps the smaller key result. A later index is bigger, so <code>-i</code> is smaller, so <code>min</code> prefers the later index on a tie:</p>
+<pre><code>nums = [5, 1, 8, 1, 3]
+min(range(len(nums)), key=lambda i: (nums[i], -i))    # → 3</code></pre>
+<div class="pyrun" data-pyrun data-answer="min(range(len(nums)), key=lambda i: (nums[i], -i))" data-wrong='min(range(len(nums)), key=lambda i: nums[i]) || min(range(len(nums)), key=lambda i: (nums[i], i))'>
+  <p class="task">Exercise 10.2. <code>nums</code> is a non-empty list of numbers. Write an expression whose value is the index of the smallest number. If the smallest number appears more than once, the index of the last one.</p>
+  <script type="text/plain" data-tests>
+nums = [4, 0, 6, 0, 0, 9]  ||| 4
+nums = [2, 7]              ||| 0
+nums = [4, 4, 4]           ||| 2
+  </script>
+</div>
+<p>For the three largest values, <code>max</code> is the wrong tool, because <code>max</code> always returns one item. The module <code>heapq</code> has the function <code>nlargest</code>. <code>heapq.nlargest(n, items)</code> takes the number of items first and the iterable second. It returns a list of the <code>n</code> largest items, largest first. The line <code>import heapq</code> loads the whole module. Then you reach its functions with a dot, as in <code>heapq.nlargest</code>. <code>nlargest</code> accepts the same <code>key</code>, and on a tie it puts the earlier item first. <code>nsmallest</code> does the same for the smallest items.</p>
+<pre><code>import heapq
+heapq.nlargest(3, [70, 95, 88, 60, 91])                                  # → [95, 91, 88]
+heapq.nsmallest(2, [70, 95, 88, 60, 91])                                 # → [60, 70]
+heapq.nlargest(2, [("a", 5), ("b", 9), ("c", 9)], key=lambda p: p[1])    # → [('b', 9), ('c', 9)]</code></pre>
+<p>When you want only one item, use <code>min</code> or <code>max</code> instead, as the documentation recommends.<a href="#src6"><sup>6</sup></a> They return the item itself, not a list with one item in it.</p>
+<div class="quiz" data-quiz>
+    <p class="q">Check. What is <code>heapq.nlargest(2, [("x", 3), ("y", 7), ("z", 7), ("w", 1)], key=lambda p: p[1])</code>?</p>
+  <button class="opt" data-why="No. Like max, nlargest returns items, not key results.">[7, 7], the key results</button>
+  <button class="opt" data-correct data-why="Right. The two biggest key results are 7 and 7. On a tie, the earlier item comes first.">[('y', 7), ('z', 7)]</button>
+  <button class="opt" data-why="No. nlargest always returns a list.">('y', 7), one tuple</button>
+  <button class="opt" data-why="No. On a tie, nlargest puts the earlier item first, and ('y', 7) comes earlier.">[('z', 7), ('y', 7)]</button>
+  <p class="feedback"></p>
+</div>
+<div class="quiz" data-quiz>
+  <p class="q">Check. Your code starts with <code>import heapq</code>, and <code>nums</code> is a list of numbers. Which call works?</p>
+  <button class="opt" data-why="No. import is not a value. After import heapq, the name to use is heapq.">import.nlargest(2, nums)</button>
+  <button class="opt" data-correct data-why="Right. import heapq loads the module, and you reach its functions with a dot.">heapq.nlargest(2, nums)</button>
+  <button class="opt" data-why="No. heapq is a module, not a function. You call a function inside it.">heapq(2, nums)</button>
+  <button class="opt" data-why="No. import heapq makes only the name heapq known. nlargest alone gives a NameError.">nlargest(2, nums)</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="heapq.nsmallest(2, times)" data-wrong='min(times) || heapq.nlargest(2, times)'>
+  <p class="task">Exercise 10.3. <code>times</code> is a list of at least two race times in seconds. Write an expression whose value is a list of the two fastest times (the smallest numbers), fastest first. <code>heapq</code> is already imported in this box.</p>
+  <script type="text/plain" data-tests>
+times = [12.4, 11.9, 13.0, 12.1]     ||| [11.9, 12.1]
+times = [9.8, 9.8, 10.0]             ||| [9.8, 9.8]
+  </script>
+</div>
+<p>Part 2 showed that <code>max</code> accepts separate values, such as <code>max(a, b)</code>. Sometimes you have two fixed values and also a list, and you want the largest of all of them. The star <code>*</code> in front of a list gives the elements of the list as separate positional arguments. This is called <strong>unpacking</strong>:</p>
+<pre><code>max(3, 8, *[5, 12])    # → 12, the same as max(3, 8, 5, 12)
+max(3, 8, *[])         # → 8, because 3 and 8 are still there</code></pre>
+<p>Unpacking is safe only when there are at least two values in total. <code>max(*[])</code> gives <code>max</code> no arguments at all, and it fails with <code>TypeError: max expected at least 1 argument, got 0</code>. <code>max(*[5])</code> is the same as <code>max(5)</code>, so it fails with the error from Part 2, <code>'int' object is not iterable</code>.</p>
+<div class="quiz" data-quiz>
+  <p class="q">Check. <code>nums = [5]</code>. What does <code>max(*nums)</code> do?</p>
+  <button class="opt" data-why="No. The problem is a number where an iterable is needed: a TypeError.">stops with a ValueError</button>
+  <button class="opt" data-correct data-why="Right. max(*nums) is max(5): one positional argument that is not iterable.">stops with a TypeError</button>
+  <button class="opt" data-why="No. One positional argument must be iterable, and 5 is a number.">returns 5, the only value</button>
+  <button class="opt" data-why="No. The star takes the 5 out of the list, so max never sees the list.">returns [5], the list</button>
+  <p class="feedback"></p>
+</div>
+<div class="pyrun" data-pyrun data-answer="max(a, b, *extras)" data-wrong='max(extras) || max(a, b) || max(*extras)'>
+  <p class="task">Exercise 10.4. <code>a</code> and <code>b</code> are numbers, and <code>extras</code> is a list of numbers that may be empty. Write one call to <code>max</code> whose value is the largest of <code>a</code>, <code>b</code> and all the numbers in <code>extras</code>. Use <code>*</code>. The box checks only the value, so other answers can also pass. Write the <code>*</code> form, because that is what you are practising.</p>
+  <script type="text/plain" data-tests>
+a = 3; b = 8; extras = [5, 12]     ||| 12
+a = 3; b = 8; extras = []          ||| 8
+a = 9; b = 1; extras = [4]         ||| 9
+  </script>
+</div>
+<p>The last tool uses <code>min</code> and <code>max</code> together. To keep a number <code>x</code> between a lower limit <code>lo</code> and an upper limit <code>hi</code>, write <code>max(lo, min(x, hi))</code>. Python runs the inner call first. <code>min(x, hi)</code> gives <code>hi</code> when <code>x</code> is too big, so its result is never above <code>hi</code>. Then <code>max</code> compares <code>lo</code> with that result, and gives <code>lo</code> when the result is too small, so the final result is never below <code>lo</code>. When <code>lo</code> is 0 and <code>hi</code> is 10, the number <code>-5</code> becomes <code>0</code>, <code>15</code> becomes <code>10</code>, and <code>7</code> stays <code>7</code>. This is called <strong>clamping</strong>. It can look reversed: <code>min</code> sets the upper limit, and <code>max</code> sets the lower limit.</p>
+<div class="pyrun" data-pyrun data-answer="max(0, min(volume, 100))" data-wrong='min(0, max(volume, 100)) || max(volume, 100) || min(volume, 100)'>
+  <p class="task">Exercise 10.5. <code>volume</code> is a number. Write an expression whose value is <code>volume</code>, but never below <code>0</code> and never above <code>100</code>. The values <code>0</code> and <code>100</code> themselves are allowed.</p>
+  <script type="text/plain" data-tests>
+volume = 140      ||| 100
+volume = -20      ||| 0
+volume = 55       ||| 55
+volume = 0        ||| 0
+volume = 100      ||| 100
+  </script>
+</div>
+<p>So, to summarise Part 10. <code>min</code> is <code>max</code> with <code>&lt;</code> instead of <code>&gt;</code>, and on a tie it also keeps the first item. <code>heapq.nlargest</code> and <code>heapq.nsmallest</code> return the top or bottom <code>n</code> items as a list. <code>*</code> unpacks a list into separate values. <code>max(lo, min(x, hi))</code> keeps a number between two limits.</p>
+<h2 id="p11">Part 11. Reading the error messages</h2>
+<p>Most parts of this course showed an error message. This last part collects them, because each message points to one specific idea. When you see a message, you can go back to the part that explains its idea. So the table below maps a message to a part. In the table, "…" marks words that change from case to case. The messages of <code>min</code> say <code>'&lt;'</code> where the messages of <code>max</code> say <code>'&gt;'</code>.</p>
+<table>
+<thead><tr><th>The message contains</th><th>What went wrong</th><th>Part</th></tr></thead>
+<tbody>
+<tr><td><code>iterable argument is empty</code></td><td>an empty iterable without <code>default</code></td><td>2</td></tr>
+<tr><td><code>is not iterable</code></td><td>one positional argument that a loop cannot walk, including <code>max(*[5])</code></td><td>2, 10</td></tr>
+<tr><td><code>Cannot specify a default</code></td><td><code>default</code> with separate values</td><td>2</td></tr>
+<tr><td><code>'&gt;' not supported between instances of …</code> with two types such as <code>'NoneType'</code> and <code>'int'</code></td><td>two values whose types have no order between them</td><td>3</td></tr>
+<tr><td><code>'&gt;' not supported … 'builtin_function_or_method'</code> or <code>'function'</code></td><td>functions are being compared, for example with <code>lambda w: len</code></td><td>5</td></tr>
+<tr><td><code>missing … required positional argument</code></td><td>a lambda with more than one parameter</td><td>5</td></tr>
+<tr><td><code>NameError: name '…' is not defined</code></td><td>a name Python does not know: a method without its type (use <code>str.lower</code>), or a missing import (<code>itemgetter</code>, <code>nlargest</code>)</td><td>6, 10</td></tr>
+<tr><td><code>Generator expression must be parenthesized</code></td><td>a generator expression next to another argument</td><td>7</td></tr>
+<tr><td><code>bad operand type for unary -</code></td><td>a minus sign on a string or on a function</td><td>9</td></tr>
+<tr><td><code>expected at least 1 argument, got 0</code></td><td><code>*</code> unpacked an empty list, and there were no other values</td><td>10</td></tr>
+</tbody>
+</table>
+<div class="quiz" data-quiz>
+  <p class="q">Check. You see <code>TypeError: &lt;lambda&gt;() missing 1 required positional argument: 'score'</code>. What is the most likely cause?</p>
+  <button class="opt" data-why="No. An empty list without default gives: iterable argument is empty.">an empty list given without a default</button>
+  <button class="opt" data-why="No. That gives a SyntaxError: Generator expression must be parenthesized.">a generator next to key without parentheses</button>
+  <button class="opt" data-correct data-why="Right. max passes one item to the key function. A lambda with two parameters leaves the second one empty.">a lambda with two parameters as the key</button>
+  <button class="opt" data-why="No. That gives: bad operand type for unary -.">a minus sign placed on a function name</button>
+  <p class="feedback"></p>
+</div>
+<p>One kind of mistake gives no error message at all: a call that runs and returns a wrong answer. Part 7 showed one, the generator expression that returned <code>'Braga'</code>. Part 9 showed another, the index alone as the key result. Two habits protect you against this kind of mistake. The first habit is the two questions from Part 8. In the Braga case, what decides is the temperature. So each item must contain the temperature, and a generator expression that produces only names cannot work. The answer is only the city, so the right call is shape D: walk the whole tuples, and take <code>[0]</code> after the call. The second habit is to run the call on a small example whose answer you already know, as the exercises in this course do.</p>
+
+<div class="next-step">
+  <p><strong>After the course.</strong> Keep the <a href="../reference/max-and-key.html">reference
+  sheet</a> open for a day or two. Then say that you are ready, and we will do the next blind
+  assessment on questions and data that you have not seen.</p>
+</div>
+
+<div class="foot">
+
+<h3>Read this first</h3>
+<p>The official entry for <code>max</code> is short. After Part 2, read it once, slowly: <a
+href="https://docs.python.org/3/library/functions.html#max">docs.python.org — max()</a>.</p>
+
+<h3>Sources</h3>
+<ol class="src">
+<li id="src1"><strong>Built-in functions: max() and min().</strong>
+<a href="https://docs.python.org/3/library/functions.html#max">docs.python.org/3/library/functions.html#max</a>.
+Both call forms, <code>key</code>, <code>default</code>, and the tie rule.</li>
+<li id="src2"><strong>Sorting Techniques — Key Functions.</strong>
+<a href="https://docs.python.org/3/howto/sorting.html#key-functions">docs.python.org/3/howto/sorting.html</a>.
+The key is "a function (or other callable) that takes a single argument", called "exactly once for
+each input record". Further reading for Parts 4 to 6.</li>
+<li id="src3"><strong>Language reference 6.10.1 — Value comparisons.</strong>
+<a href="https://docs.python.org/3/reference/expressions.html#value-comparisons">docs.python.org/3/reference/expressions.html#value-comparisons</a>.
+Strings by code point, collections by their first unequal elements.</li>
+<li id="src4"><strong>Language reference 6.14 — Lambdas.</strong>
+<a href="https://docs.python.org/3/reference/expressions.html#lambda">docs.python.org/3/reference/expressions.html#lambda</a>.</li>
+<li id="src5"><strong>PEP 3113 — Removal of Tuple Parameter Unpacking.</strong>
+<a href="https://peps.python.org/pep-3113/">peps.python.org/pep-3113</a>.</li>
+<li id="src6"><strong>heapq — nlargest and nsmallest.</strong>
+<a href="https://docs.python.org/3/library/heapq.html#heapq.nlargest">docs.python.org/3/library/heapq.html#heapq.nlargest</a>.</li>
+<li><strong>Every output in this course was produced by running it</strong>
+(<code>lessons/checks/max_and_key.py</code>). Every exercise accepts its model answer and rejects
+known wrong answers (<code>lessons/checks/pyrun_models.py</code>). Every paragraph was audited top
+to bottom by a reader who could not see the paragraphs below it
+(<code>lessons/checks/prefix.py</code>).</li>
+</ol>
+
+<div class="ask">
+<strong>I am your teacher here. Ask me anything.</strong> If a paragraph uses an idea you do not
+recognise, tell me the part and the paragraph. That is a defect in the course, and I will fix it.
+</div>
+
+</div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/pyrun.js"></script>
+</body>
+</html>

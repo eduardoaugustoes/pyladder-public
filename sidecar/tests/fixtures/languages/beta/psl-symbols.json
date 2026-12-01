@@ -1,0 +1,37 @@
+{
+  "gate_defaults": {
+    "min_wpm_equiv": 35,
+    "max_interkey_ms": 343,
+    "min_accuracy": 0.95,
+    "sustain_sessions": 2
+  },
+  "symbols": [
+    {
+      "glyph": "[",
+      "finger": "right-pinky",
+      "tier": 2,
+      "needs_shift": false,
+      "py_frequency": 0.012
+    },
+    {
+      "glyph": "]",
+      "finger": "right-pinky",
+      "tier": 2,
+      "needs_shift": false,
+      "py_frequency": 0.012
+    }
+  ],
+  "stages": [
+    {
+      "index": 1,
+      "name": "Fixture stage",
+      "symbols": [
+        "[",
+        "]"
+      ]
+    }
+  ],
+  "bigrams": [
+    "=="
+  ]
+}

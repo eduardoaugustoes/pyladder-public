@@ -1,0 +1,110 @@
+{
+  "schema_note": "PHP fixture curricula for the ordering safety net (plan S4.2). `sound` passes every check; each other entry is `sound` with one deliberate defect and is the red proof of one check. Paths resolve against this folder; no test opens a DB.",
+  "languages": [
+    {
+      "id": "php-sound",
+      "title": "sound",
+      "icon": "x.circle",
+      "curriculum_root": "sound",
+      "database": "sound.sqlite3",
+      "plugin": "php",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "php.net"
+      ]
+    },
+    {
+      "id": "php-atom-outside-closure",
+      "title": "atom-outside-closure",
+      "icon": "x.circle",
+      "curriculum_root": "atom-outside-closure",
+      "database": "atom-outside-closure.sqlite3",
+      "plugin": "php",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "php.net"
+      ]
+    },
+    {
+      "id": "php-concept-without-prerequisites",
+      "title": "concept-without-prerequisites",
+      "icon": "x.circle",
+      "curriculum_root": "concept-without-prerequisites",
+      "database": "concept-without-prerequisites.sqlite3",
+      "plugin": "php",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "php.net"
+      ]
+    },
+    {
+      "id": "php-pattern-before-taught",
+      "title": "pattern-before-taught",
+      "icon": "x.circle",
+      "curriculum_root": "pattern-before-taught",
+      "database": "pattern-before-taught.sqlite3",
+      "plugin": "php",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "php.net"
+      ]
+    },
+    {
+      "id": "php-inert-briefing",
+      "title": "inert-briefing",
+      "icon": "x.circle",
+      "curriculum_root": "inert-briefing",
+      "database": "inert-briefing.sqlite3",
+      "plugin": "php",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "php.net"
+      ]
+    },
+    {
+      "id": "php-twin-other-concept",
+      "title": "twin-other-concept",
+      "icon": "x.circle",
+      "curriculum_root": "twin-other-concept",
+      "database": "twin-other-concept.sqlite3",
+      "plugin": "php",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "php.net"
+      ]
+    },
+    {
+      "id": "php-contrast-names-later-concept",
+      "title": "contrast-names-later-concept",
+      "icon": "x.circle",
+      "curriculum_root": "contrast-names-later-concept",
+      "database": "contrast-names-later-concept.sqlite3",
+      "plugin": "php",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "php.net"
+      ]
+    }
+  ]
+}

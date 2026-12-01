@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>            <string>PyLadder</string>
+    <key>CFBundleDisplayName</key>     <string>PyLadder</string>
+    <key>CFBundleIdentifier</key>      <string>com.eduardoaugustoes.pyladder</string>
+    <key>CFBundleVersion</key>         <string>1.0</string>
+    <key>CFBundleShortVersionString</key> <string>1.0</string>
+    <key>CFBundlePackageType</key>     <string>APPL</string>
+    <key>CFBundleExecutable</key>      <string>PyLadder</string>
+    <key>CFBundleIconFile</key>        <string>PyLadder.icns</string>
+    <key>LSMinimumSystemVersion</key>  <string>14.0</string>
+    <key>NSHighResolutionCapable</key> <true/>
+    <key>LSApplicationCategoryType</key> <string>public.app-category.education</string>
+    <!-- Without these Launch Services never offers PyLadder for a file, so it
+         cannot be made the default reader for Markdown or Python from Finder. -->
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>     <string>Markdown</string>
+            <key>CFBundleTypeRole</key>     <string>Editor</string>
+            <key>LSHandlerRank</key>        <string>Owner</string>
+            <key>LSItemContentTypes</key>   <array><string>net.daringfireball.markdown</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>     <string>Python Source</string>
+            <key>CFBundleTypeRole</key>     <string>Editor</string>
+            <key>LSHandlerRank</key>        <string>Owner</string>
+            <key>LSItemContentTypes</key>   <array><string>public.python-script</string></array>
+        </dict>
+    </array>
+</dict>
+</plist>

@@ -1,0 +1,556 @@
+/* Shared stylesheet for every lesson and reference sheet in this workspace.
+   Tufte-influenced: generous measure, sidenotes rather than footnotes, restrained
+   colour used only where it carries meaning (pass/fail, the moving parts of an
+   algorithm). Prints cleanly — reference sheets are meant to end up on paper. */
+
+:root {
+  --ink: #1a1a1a;
+  --ink-soft: #5a5a5a;
+  --ink-faint: #8a8a8a;
+  --paper: #fdfcfa;
+  --rule: #e0ddd7;
+  --accent: #7a2f2f;      /* the one warm colour; used for emphasis, never decoration */
+  --good: #2d6a3f;
+  --bad: #a33232;
+  --code-bg: #f5f3ef;
+  --highlight: #fdf3d3;
+  /* 34rem (~60 characters) is the classic book measure, and on a wide display
+     it reads as a thin ribbon with the page mostly empty. 44rem is ~78
+     characters: still inside the comfortable 45-85 range typography research
+     gives for line length, but it uses the screen the reader actually has. */
+  --measure: 44rem;
+  --wide: 68rem;   /* figures may use this; prose never does */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e8e6e1;
+    --ink-soft: #b0aca4;
+    --ink-faint: #85817a;
+    --paper: #1c1b19;
+    --rule: #3a3833;
+    --accent: #d99a9a;
+    --good: #7fc498;
+    --bad: #e08585;
+    --code-bg: #262521;
+    --highlight: #3a3520;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ink: #e8e6e1;
+  --ink-soft: #b0aca4;
+  --ink-faint: #85817a;
+  --paper: #1c1b19;
+  --rule: #3a3833;
+  --accent: #d99a9a;
+  --good: #7fc498;
+  --bad: #e08585;
+  --code-bg: #262521;
+  --highlight: #3a3520;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: et-book, Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.62;
+  margin: 0;
+  padding: 3rem 1.5rem 6rem;
+}
+
+/* Prose keeps a narrow, readable measure; figures and other wide blocks are
+   allowed to break out of it. A line of text and a diagram want different
+   widths, and forcing both into one column shortchanges the diagram. */
+
+.wrap {
+  max-width: var(--wide);
+  margin: 0 auto;
+  display: grid;
+  /* Prose is centred on the page; wide blocks break out symmetrically around
+     that same centre line. The earlier version centred a 44rem text column
+     inside a 68rem wrap, which left a 12rem gutter on each side -- so figures
+     using the full width started left of the body text and ended right of it,
+     reading as loose objects beside the page rather than blocks within it.
+     Sharing one centre keeps every element visually anchored to the column. */
+  grid-template-columns:
+    [wide-start] minmax(0, 1fr)
+    [text-start] minmax(0, var(--measure)) [text-end]
+    minmax(0, 1fr) [wide-end];
+}
+
+.wrap > * { grid-column: text; }
+.wrap > figure,
+.wrap > .frames,
+.wrap > .fork,
+.wrap > .compare { grid-column: wide; }
+
+@media (max-width: 72rem) {
+  .wrap { display: block; max-width: var(--measure); }
+}
+
+/* ---- Masthead ---------------------------------------------------------- */
+
+.eyebrow {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 0.6rem;
+}
+
+h1 {
+  font-size: 2.1rem;
+  line-height: 1.15;
+  font-weight: 400;
+  margin: 0 0 0.4rem;
+  letter-spacing: -0.01em;
+}
+
+.standfirst {
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  font-style: italic;
+  margin: 0 0 2.4rem;
+  line-height: 1.5;
+}
+
+h2 {
+  font-size: 1.32rem;
+  font-weight: 400;
+  margin: 3rem 0 0.9rem;
+  letter-spacing: -0.005em;
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 2rem 0 0.6rem;
+}
+
+p { margin: 0 0 1.1rem; }
+
+a { color: var(--accent); text-decoration-thickness: 0.5px; text-underline-offset: 2px; }
+
+strong { font-weight: 600; }
+
+/* ---- Code -------------------------------------------------------------- */
+
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 0.1em 0.34em;
+  border-radius: 3px;
+}
+
+pre {
+  background: var(--code-bg);
+  border-left: 2px solid var(--rule);
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border-radius: 0 4px 4px 0;
+  line-height: 1.5;
+  margin: 0 0 1.2rem;
+}
+
+pre code { background: none; padding: 0; font-size: 0.82rem; }
+
+.tok-key { color: var(--accent); }
+.tok-com { color: var(--ink-faint); font-style: italic; }
+
+/* A line worth pointing at inside a code block. */
+.line-note { background: var(--highlight); display: inline-block; width: 100%; }
+
+/* ---- Callouts ---------------------------------------------------------- */
+
+.callout {
+  border-left: 3px solid var(--accent);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  margin: 1.6rem 0;
+  color: var(--ink-soft);
+}
+
+.callout strong { color: var(--ink); }
+
+.verdict {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.pass { color: var(--good); }
+.fail { color: var(--bad); }
+
+/* ---- Tables ------------------------------------------------------------ */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  margin: 0 0 1.4rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.45rem 0.7rem 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+th {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+td.mono, th.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.82rem; }
+
+/* A long reference table (the ladder) needs banding to stay navigable, and a
+   column that carries prose rather than code needs to be visibly quieter. */
+
+table.ladder { font-size: 0.85rem; }
+
+table.ladder tr.band td {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+table.ladder tr:first-child td { padding-top: 0.45rem; }
+
+td.small { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.45; }
+
+/* A table of yes/no characteristics: one column per question, a tick or a
+   dash per row, so the reader compares rows by scanning down a column
+   instead of reading a sentence in each cell. */
+table.checks th.tick { text-align: center; padding-right: 0.7rem; line-height: 1.4; vertical-align: bottom; }
+table.checks td.tick { text-align: center; color: var(--good); font-weight: 600; }
+table.checks td.tick.no { color: var(--ink-faint); font-weight: 400; }
+table.checks th.tick { width: 6.5rem; }
+table.checks td code { white-space: nowrap; }
+
+/* A table too wide for a phone scrolls inside its own box, so the page
+   itself never scrolls sideways. */
+.table-scroll { overflow-x: auto; margin: 0 0 1.4rem; }
+.table-scroll > table { margin: 0; }
+
+/* ---- Quiz / retrieval widgets ------------------------------------------ */
+
+.quiz {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 1.2rem 1.3rem;
+  margin: 1.6rem 0;
+  background: var(--paper);
+}
+
+.quiz .q { font-weight: 600; margin: 0 0 0.9rem; }
+
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  padding: 0.55rem 0.75rem;
+  margin: 0 0 0.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.opt:hover { border-color: var(--ink-faint); }
+.opt.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.opt:disabled { cursor: default; }
+
+.feedback {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  margin: 0.8rem 0 0;
+  line-height: 1.5;
+}
+
+.feedback:empty { margin: 0; }
+
+/* ---- Type-it-from-memory box ------------------------------------------- */
+
+.recall textarea {
+  width: 100%;
+  min-height: 9rem;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  padding: 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--ink);
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.btn {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ink-faint);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  margin: 0.8rem 0.4rem 0 0;
+}
+
+.btn:hover { border-color: var(--ink); }
+
+/* ---- Footer ------------------------------------------------------------ */
+
+.foot {
+  margin-top: 4rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.foot h3 { margin-top: 0; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+           color: var(--ink-faint); font-weight: 400; font-family: ui-monospace, Menlo, monospace; }
+
+.foot ul { padding-left: 1.1rem; margin: 0 0 1.2rem; }
+.foot li { margin-bottom: 0.35rem; }
+
+.ask {
+  background: var(--highlight);
+  border-radius: 4px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+/* ---- Print ------------------------------------------------------------- */
+
+@media print {
+  :root { --paper: #fff; --ink: #000; --code-bg: #f4f4f4; }
+  body { padding: 0; font-size: 11pt; }
+  .wrap { max-width: none; }
+  .quiz, .recall, .btn { display: none; }
+  a { color: #000; text-decoration: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: #555; }
+  h2 { page-break-after: avoid; }
+  pre, table { page-break-inside: avoid; }
+}
+
+
+/* ---- Optional depth ------------------------------------------------------
+   Evidence and formal names live behind a summary: available on demand,
+   never in the way of the story. */
+
+details {
+  margin: 1.6rem 0;
+  border-left: 2px solid var(--rule);
+  padding: 0 0 0 1.1rem;
+}
+
+details summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+details[open] summary { margin-bottom: 0.7rem; }
+details p:last-child { margin-bottom: 0; }
+
+/* ---- Signposts -----------------------------------------------------------
+   Every section says, in plain words, what it is about to teach BEFORE it
+   teaches it — and what you should now know once it is done. A reader who
+   loses the thread mid-section can look up and find out where they are
+   without re-reading the whole page. */
+
+.aim {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1.6rem;
+  font-size: 0.94rem;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.aim .aim-label {
+  display: block;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.63rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.35rem;
+}
+
+.aim p { margin: 0 0 0.5rem; }
+.aim p:last-child { margin-bottom: 0; }
+
+/* What you should be able to say now. Closes a section. */
+.gotit {
+  border-top: 1px solid var(--rule);
+  margin: 2rem 0 0;
+  padding-top: 0.9rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.gotit strong { color: var(--ink); }
+
+.gotit .gotit-label {
+  display: block;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.63rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.4rem;
+}
+
+/* ---- Two languages side by side ------------------------------------------
+   The same algorithm in Python and Java. Both are compiled/run before
+   shipping, so neither can drift from the other. */
+
+.langs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+  margin: 1.6rem 0;
+}
+
+@media (max-width: 56rem) {
+  .langs { grid-template-columns: 1fr; }
+}
+
+.lang-head {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.langs pre { margin: 0; }
+.langs pre code { font-size: 0.74rem; line-height: 1.55; }
+
+/* ---- A stated, checkable proof -------------------------------------------
+   Set apart from the prose because it is a different kind of reading: you
+   follow it line by line rather than at speed. */
+
+.proof {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 1.1rem 1.3rem;
+  margin: 1.7rem 0;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.proof-label {
+  display: block;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.63rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.6rem;
+}
+
+.proof p { margin: 0 0 0.75rem; }
+.proof p:last-child { margin-bottom: 0; }
+
+.eq {
+  display: block;
+  text-align: center;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  margin: 0.9rem 0;
+  color: var(--ink);
+}
+
+.qed { text-align: right; color: var(--ink-faint); }
+
+/* Big-O reference row */
+table.bigo td.mono, table.bigo th.mono { white-space: nowrap; }
+
+/* Fourth-level headings: steps inside a method, below the h3 that names it. */
+h4 {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 2rem 0 0.7rem;
+  font-weight: 600;
+}
+
+/* ---- Line-by-line code tables --------------------------------------------
+   A two-column table pairing one line of code with what it says in ordinary
+   words. Used where a short block is dense enough that reading it top to
+   bottom is not enough — the reader needs each line named separately. */
+
+table.lines {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4rem 0;
+  font-size: 0.92rem;
+}
+
+table.lines th {
+  text-align: left;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 600;
+  padding: 0 0.9rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+table.lines td {
+  vertical-align: top;
+  padding: 0.65rem 0.9rem 0.65rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+  line-height: 1.55;
+}
+
+/* The code column stays narrow and does not wrap mid-token; the prose column
+   takes whatever is left. */
+table.lines td.mono, table.lines th.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  color: var(--ink);
+  white-space: nowrap;
+  width: 1%;
+  padding-right: 1.4rem;
+}
+
+table.lines tr:last-child td { border-bottom: none; }
+
+@media (max-width: 42rem) {
+  /* Stack on narrow screens: a nowrap code column plus prose cannot both fit,
+     and shrinking the code to fit makes it unreadable. */
+  table.lines td, table.lines th { display: block; width: auto; }
+  table.lines td.mono { padding-bottom: 0.2rem; border-bottom: none; }
+}

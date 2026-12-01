@@ -1,0 +1,87 @@
+{
+  "schema_note": "Fixture atom-outside-closure (plan S4.2).",
+  "concepts": [
+    {
+      "key": "variables",
+      "title": "Variables",
+      "atoms": [
+        1,
+        2
+      ],
+      "prerequisite_concepts": [],
+      "entry": {
+        "headline": "A name holds a value",
+        "why": "w",
+        "sections": [
+          {
+            "heading": "Assign",
+            "code": "$total = 7;\nassert($total === 7);"
+          }
+        ]
+      },
+      "mastery": {
+        "headline": "m",
+        "earned": "e"
+      },
+      "python_contrast": {
+        "python": "total = 7",
+        "false_friend": "A PHP variable always carries its $ sigil."
+      },
+      "patterns": [
+        "$N = INT;",
+        "echo $N;"
+      ],
+      "patterns_shown": [
+        "$N = INT;",
+        "assert($N === INT);"
+      ]
+    },
+    {
+      "key": "string-interpolation",
+      "title": "String interpolation",
+      "atoms": [
+        3
+      ],
+      "prerequisite_concepts": [
+        "variables"
+      ],
+      "entry": {
+        "headline": "Double quotes interpolate",
+        "why": "w",
+        "sections": [
+          {
+            "heading": "Interpolate",
+            "code": "$name = \"Ada\";\nassert(\"Hi {$name}\" === \"Hi Ada\");"
+          }
+        ]
+      },
+      "mastery": {
+        "headline": "m",
+        "earned": "e"
+      },
+      "python_contrast": {
+        "python": "f\"Hi {name}\"",
+        "false_friend": "Single quotes never interpolate; it builds on variables."
+      },
+      "habits": [
+        {
+          "id": "single-quoted-interpolation",
+          "matcher": {
+            "kind": "node",
+            "node": "string",
+            "constraints": []
+          },
+          "note": "Single quotes print {$name} literally, unlike variables in double quotes."
+        }
+      ],
+      "patterns": [
+        "$N = STR;",
+        "echo STR;"
+      ],
+      "patterns_shown": [
+        "$N = STR;",
+        "assert(STR === STR);"
+      ]
+    }
+  ]
+}

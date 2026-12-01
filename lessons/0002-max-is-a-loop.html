@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>max is a loop</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/story.css">
+<link rel="stylesheet" href="../assets/pyrun.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Lesson 02 · Python fluency · max and key, part 1 of 4</p>
+<h1>max is a loop you already wrote</h1>
+<p class="standfirst">Earlier today you wrote a loop by hand. It walked through a dictionary,
+remembered the best key so far, and returned it. That loop was correct. <code>max</code> is that
+same loop, already written for you. This page shows the loop inside <code>max</code>, and the two
+questions that tell you how to call it.</p>
+
+<nav class="toc">
+  <strong>The whole idea, in four steps</strong>
+  <ol>
+    <li><a href="#one">The loop inside max</a></li>
+    <li><a href="#two">Two questions before you write anything</a></li>
+    <li><a href="#three">Four shapes of a max call</a></li>
+    <li><a href="#four">Practice: run it for real</a></li>
+  </ol>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="one">1. The loop inside max</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This section shows what <code>max</code> does, step by step.</p>
+<p>There is no magic inside <code>max</code>. It is a short loop. When you can see the loop, you
+can predict what <code>max</code> will return.</p>
+</div>
+
+<p>Here is the loop that <code>max(items, key=...)</code> runs. The real <code>max</code> is
+written in C, not Python. But it behaves the same way. I checked this: the loop below and the
+real <code>max</code> gave the same answer on 20,000 random inputs, including ties.</p>
+
+<pre><code><span class="tok-key">def</span> my_max(items, key):
+    best_item = <span class="tok-key">None</span>
+    best_value = <span class="tok-key">None</span>
+    seen_any = <span class="tok-key">False</span>
+    <span class="tok-key">for</span> item <span class="tok-key">in</span> items:                 <span class="tok-com"># 1. walk: one item at a time</span>
+        value = key(item)              <span class="tok-com"># 2. ask: what decides for THIS item?</span>
+        <span class="tok-key">if not</span> seen_any <span class="tok-key">or</span> value &gt; best_value:
+            best_item = item           <span class="tok-com"># 3. keep: remember the ITEM</span>
+            best_value = value         <span class="tok-com">#    and the value that won</span>
+            seen_any = <span class="tok-key">True</span>
+    <span class="tok-key">return</span> best_item                   <span class="tok-com"># give back the ITEM, not the value</span></code></pre>
+
+<p>Read it as three verbs: <strong>walk</strong>, <strong>ask</strong>, <strong>keep</strong>.
+Three facts come directly from these lines. Almost every mistake with <code>max</code> breaks one
+of them.</p>
+
+<p class="callout"><strong>Fact 1. The key is called with one item.</strong> Look at
+<code>key(item)</code>. It passes exactly one thing. If the item is a tuple such as
+<code>("Ana", 31)</code>, the key receives the whole tuple as that one thing.</p>
+
+<p class="callout"><strong>Fact 2. The value only decides. It is not returned.</strong>
+<code>best_value</code> is used for comparing. The function returns <code>best_item</code>. So
+<code>max(words, key=len)</code> returns a word, never a length.</p>
+
+<p class="callout"><strong>Fact 3. On a tie, the first item stays.</strong> The test is
+<code>&gt;</code>, not <code>&gt;=</code>. A later item with an equal value is not bigger, so it
+does not replace the first one. The Python documentation says the same thing: <em>"If multiple
+items are maximal, the function returns the first one encountered."</em><a href="#src1"><sup>1</sup></a></p>
+
+<p>When you call <code>max</code> without a key, step 2 simply uses the item itself as the value.
+So <code>max(nums)</code> compares the numbers directly.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p><code>max</code> is a loop. It walks the items one at a time. For each item it asks the key
+what decides. It keeps the best item. It gives back the item, not the value that decided. On a
+tie, the first item stays.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="two">2. Two questions before you write anything</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This section gives you two questions to ask before you type <code>max</code>.</p>
+<p>The answers tell you what to put in the brackets. You do not have to invent the call each
+time.</p>
+</div>
+
+<p>Fact 2 says that <code>max</code> has two separate jobs. One thing decides who wins. Another
+thing is given back. So ask two questions, and answer them separately:</p>
+
+<table>
+<thead><tr><th>Question</th><th>It tells you</th></tr></thead>
+<tbody>
+<tr><td><strong>What do I want back?</strong></td><td>what must be in the list that <code>max</code> walks</td></tr>
+<tr><td><strong>What decides who wins?</strong></td><td>what the key must return</td></tr>
+</tbody>
+</table>
+
+<p>Now compare the two answers. There are only two cases.</p>
+
+<ul>
+<li><strong>The answers are the same thing.</strong> Then no key is needed. Give <code>max</code>
+exactly the things you want back, and it compares them directly.</li>
+<li><strong>The answers are different things.</strong> Then walk the things you want back, and
+put the thing that decides into the key.</li>
+</ul>
+
+<p class="big-idea">Want back decides <em>what you walk</em>. Decides decides <em>what the key
+returns</em>. Answer both before you type.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>Before writing <code>max</code>, I ask: what do I want back, and what decides who wins? If the
+answers are the same, I need no key. If they are different, I walk what I want back and put what
+decides in the key.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="three">3. Four shapes of a max call</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>The two questions lead to only four shapes of code. This section shows all four.</p>
+<p>When you meet a new problem, you pick one of these four shapes. You do not build a new
+one.</p>
+</div>
+
+<p>Every example below was run. The answer after the arrow is the real output.</p>
+
+<h3>Shape A. Same thing, already in the list</h3>
+<p>Want back: a number. Decides: that same number. The numbers are already in the list.</p>
+<pre><code>nums = [4, 9, 2, 9, 1]
+max(nums)                          <span class="tok-com"># → 9</span></code></pre>
+
+<h3>Shape B. Same thing, but you must compute it first</h3>
+<p>Want back: a length. Decides: that same length. But the list holds words, not lengths. So
+make the lengths first, with a <strong>generator expression</strong>. A generator expression is
+the part inside the brackets: <code>len(w) for w in words</code>. It makes one value for each
+word, and it does not build a new list.</p>
+<pre><code>words = ["pear", "banana", "kiwi", "cherry"]
+max(len(w) <span class="tok-key">for</span> w <span class="tok-key">in</span> words)        <span class="tok-com"># → 6</span></code></pre>
+
+<h3>Shape C. Different things</h3>
+<p>Want back: a word. Decides: its length. They are different, so walk the words and put the
+length in the key.</p>
+<pre><code>max(words, key=len)                <span class="tok-com"># → 'banana'</span></code></pre>
+<p><code>"banana"</code> and <code>"cherry"</code> both have 6 letters. <code>"banana"</code>
+comes first, so it stays (fact 3).</p>
+
+<h3>Shape D. Different things, and you want only a part of the winner</h3>
+<p>Want back: a name. Decides: the age. The name and the age live inside the same tuple. So walk
+the tuples, decide by the age, and then take the name out of the winning tuple.</p>
+<pre><code>people = [("Ana", 31), ("Bo", 45), ("Cy", 28)]
+max(people, key=<span class="tok-key">lambda</span> p: p[1])       <span class="tok-com"># → ('Bo', 45)   the whole winner</span>
+max(people, key=<span class="tok-key">lambda</span> p: p[1])[0]    <span class="tok-com"># → 'Bo'         only its name</span></code></pre>
+<p>Here <code>p</code> is the whole tuple, because of fact 1. <code>p[1]</code> is the age inside
+it. The <code>[0]</code> at the end is applied to what <code>max</code> gives back, which is the
+winning tuple.</p>
+
+<table>
+<thead><tr><th>Shape</th><th>Want back = decides?</th><th>Code</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>same, already there</td><td><code>max(things)</code></td></tr>
+<tr><td>B</td><td>same, must be computed</td><td><code>max(f(x) for x in items)</code></td></tr>
+<tr><td>C</td><td>different</td><td><code>max(items, key=f)</code></td></tr>
+<tr><td>D</td><td>different, want a part</td><td><code>max(items, key=f)[part]</code></td></tr>
+</tbody>
+</table>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>There are four shapes. A: the list already holds what I want, so <code>max(things)</code>.
+B: I must compute what I want, so <code>max(f(x) for x in items)</code>. C: I want the item, but
+something else decides, so <code>max(items, key=f)</code>. D: the same as C, then I take a part of
+the winner.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="four">4. Practice: run it for real</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>First, three short questions. Then four exercises that run your code with real Python.</p>
+<p>Answer each question in your head before you click. Trying to remember is what makes an idea
+stay. Reading it again does not.</p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q"><code>prices = {"tea": 3, "cake": 5}</code>. You want the name of the most expensive
+  thing. Which shape?</p>
+  <button class="opt" data-why="No. Shape A would give back the largest thing the loop walks. Walking a dict gives its keys, so max(prices) compares the names alphabetically: 'tea'.">Shape A</button>
+  <button class="opt" data-why="No. Shape B gives back the computed value, here a price. You want a name.">Shape B</button>
+  <button class="opt" data-correct data-why="Right. Want back: a name. Decides: its price. Different things, and the name is the whole item, so max(prices, key=prices.get) → 'cake'.">Shape C</button>
+  <button class="opt" data-why="No. Shape D takes a part of the winner. Here the winner is already the name, so there is no part to take.">Shape D</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q"><code>temps = [("Porto", 21), ("Faro", 27)]</code>. You want the highest temperature,
+  as a number. Which shape?</p>
+  <button class="opt" data-why="No. The list holds tuples, not numbers. max(temps) compares the tuples, starting with the city names, and gives back ('Porto', 21).">Shape A</button>
+  <button class="opt" data-correct data-why="Right. Want back: a temperature. Decides: that same temperature. But you must pull it out of each tuple first: max(t for city, t in temps) → 27.">Shape B</button>
+  <button class="opt" data-why="No. Shape C gives back a whole tuple, ('Faro', 27). You want only the number.">Shape C</button>
+  <button class="opt" data-why="Close, and it would work: max(temps, key=lambda ct: ct[1])[1] → 27. But want back and decides are the same thing, so shape B is shorter and says what you mean.">Shape D</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">What does <code>max(["pear", "banana", "kiwi"], key=len)</code> give back?</p>
+  <button class="opt" data-why="No. 6 is the value that decided. max keeps best_item and returns it, not best_value.">the number 6</button>
+  <button class="opt" data-correct data-why="Right. The length decides, but the item is what comes back (fact 2).">the word banana</button>
+  <button class="opt" data-why="No. The key replaces nothing. It is only used to compare.">the list [4, 6, 4]</button>
+  <button class="opt" data-why="No. 'pear' comes first, but it has 4 letters. It only wins a tie, and there is no tie here.">the word pear</button>
+  <p class="feedback"></p>
+</div>
+
+<h3>Now write the code</h3>
+
+<p>Each box runs your expression with real Python, on several inputs. Some inputs contain a tie.
+The first run downloads Python into the page, so it takes a few seconds. Press
+<kbd>⌘</kbd>+<kbd>Enter</kbd> or click Run.</p>
+
+<div class="pyrun" data-pyrun data-answer="max(prices, key=prices.get)">
+  <p class="task">1. <code>prices</code> is a dict of name → price. Return the <strong>name</strong>
+  of the most expensive thing. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+prices = {"tea": 3, "cake": 5, "pie": 5}       ||| "cake"
+prices = {"water": 1}                          ||| "water"
+prices = {"b": 2, "a": 9, "c": 4}              ||| "a"
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(t for city, t in temps)">
+  <p class="task">2. <code>temps</code> is a list of <code>(city, temperature)</code> tuples.
+  Return the highest <strong>temperature</strong>, as a number.</p>
+  <script type="text/plain" data-tests>
+temps = [("Porto", 21), ("Faro", 27), ("Braga", 18)]   ||| 27
+temps = [("Zurich", 5), ("Athens", 30)]                ||| 30
+temps = [("Oslo", -3)]                                 ||| -3
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(temps, key=lambda ct: ct[1])[0]">
+  <p class="task">3. Same <code>temps</code>. Return the <strong>city</strong> with the highest
+  temperature. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+temps = [("Porto", 21), ("Faro", 27), ("Braga", 18)]   ||| "Faro"
+temps = [("Zurich", 5), ("Athens", 30)]                ||| "Athens"
+temps = [("Lagos", 30), ("Athens", 30)]                ||| "Lagos"
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer='max(words, key=lambda w: w.count("a"))'>
+  <p class="task">4. <code>words</code> is a list of strings. Return the <strong>word</strong> that
+  contains the letter <code>"a"</code> the most times. On a tie, the first one. (Hint:
+  <code>"banana".count("a")</code> is <code>3</code>.)</p>
+  <script type="text/plain" data-tests>
+words = ["kiwi", "banana", "papaya"]     ||| "banana"
+words = ["tree", "sky"]                  ||| "tree"
+words = ["a", "aa", "b"]                 ||| "aa"
+words = ["strawberry", "banana"]         ||| "banana"
+  </script>
+</div>
+
+<div class="next-step">
+  <p><strong>Next: <a href="0003-hand-over-the-function.html">Lesson 03 — hand over the
+  function, do not call it</a>.</strong> Shapes C and D need a key. Lesson 03 is about what you
+  are allowed to put after <code>key=</code>, and why <code>key=len</code> works while
+  <code>key=lambda w: len</code> does not.</p>
+</div>
+
+<div class="foot">
+
+<h3>Read this first</h3>
+<p>The official entry for <code>max</code> is short. Read all of it once, slowly: <a
+href="https://docs.python.org/3/library/functions.html#max">docs.python.org — max()</a>. Every
+sentence in it is one of the facts on this page.</p>
+
+<h3>Sources</h3>
+<ol class="src">
+<li id="src1"><strong>Built-in functions: max() — Python documentation.</strong>
+<a href="https://docs.python.org/3/library/functions.html#max">docs.python.org/3/library/functions.html#max</a>.
+<em>"The key argument specifies a one-argument ordering function"</em> (fact 1), and <em>"If
+multiple items are maximal, the function returns the first one encountered"</em> (fact 3).</li>
+<li id="src2"><strong>Sorting Techniques — Key Functions.</strong>
+<a href="https://docs.python.org/3/howto/sorting.html#key-functions">docs.python.org/3/howto/sorting.html</a>.
+The key is <em>"a function (or other callable) that takes a single argument"</em>, and it is
+<em>"called exactly once for each input record"</em>. I also measured this: on 4 words, the key
+ran 4 times.</li>
+<li><strong>Every output on this page was produced by running it.</strong> The checks are in
+<code>lessons/checks/max_and_key.py</code>. That file also compares <code>my_max</code> with the
+real <code>max</code> on 20,000 random inputs.</li>
+</ol>
+
+<h3>Related</h3>
+<ul>
+<li><a href="../reference/max-and-key.html">Reference sheet: max and key</a> — the four shapes and
+the rules, on one printable page.</li>
+<li><a href="0003-hand-over-the-function.html">Lesson 03</a> ·
+<a href="0004-how-python-compares.html">Lesson 04</a> ·
+<a href="0005-the-max-family.html">Lesson 05</a></li>
+<li><a href="../MISSION.md">Mission</a> — thread 3, Python fluency.</li>
+</ul>
+
+<div class="ask">
+<strong>I am your teacher here. Ask me anything.</strong> If one of the four shapes is not clear,
+give me a problem and I will say which shape it is and why. If an exercise fails and the ✗ line
+does not explain it, paste it to me. Going back to a smaller step is the method. It is not a
+waste of time.
+</div>
+
+</div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/pyrun.js"></script>
+</body>
+</html>

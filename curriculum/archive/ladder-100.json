@@ -1,0 +1,4506 @@
+[
+ {
+  "id": "A001",
+  "rule": "assign-int-literal",
+  "tier": "beginner",
+  "concept": "integer assignment",
+  "prompt_template": "Assign the integer {value} to a variable named {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "age",
+   "count",
+   "score",
+   "quantity",
+   "year",
+   "total",
+   "level"
+  ],
+  "value_pool": [
+   "42",
+   "0",
+   "7",
+   "100",
+   "256",
+   "-3",
+   "1000"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "constant_type_is",
+     "type": "int"
+    }
+   ]
+  },
+  "prerequisite_concepts": [],
+  "difficulty": 1,
+  "why_it_teaches": "The foundational bind-a-name-to-a-value act; everything else builds on assignment.",
+  "ladder_order": 1
+ },
+ {
+  "id": "A002",
+  "rule": "comment-line",
+  "tier": "beginner",
+  "concept": "comments",
+  "prompt_template": "Write a single-line comment that says: {value}",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "note",
+   "todo",
+   "reminder",
+   "explanation",
+   "header",
+   "marker",
+   "hint"
+  ],
+  "value_pool": [
+   "initialize the counter",
+   "TODO: fix later",
+   "this is a comment",
+   "explain the logic here",
+   "configuration section",
+   "do not edit below",
+   "step one"
+  ],
+  "ast_matcher_spec": {
+   "kind": "comment",
+   "says": "{value}"
+  },
+  "prerequisite_concepts": [],
+  "difficulty": 1,
+  "why_it_teaches": "The # comment syntax — how to annotate code that the interpreter ignores.",
+  "ladder_order": 2
+ },
+ {
+  "id": "A003",
+  "rule": "assign-float-literal",
+  "tier": "beginner",
+  "concept": "float assignment",
+  "prompt_template": "Assign the floating-point number {value} to a variable named {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "price",
+   "temperature",
+   "pi",
+   "ratio",
+   "weight",
+   "average",
+   "rate"
+  ],
+  "value_pool": [
+   "3.14",
+   "0.5",
+   "9.81",
+   "-2.5",
+   "100.0",
+   "0.001",
+   "2.718"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "constant_type_is",
+     "type": "float"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 1,
+  "why_it_teaches": "Distinguishes float literals (decimal point) from ints, teaching Python's numeric literal syntax.",
+  "ladder_order": 3
+ },
+ {
+  "id": "A004",
+  "rule": "assign-str-literal",
+  "tier": "beginner",
+  "concept": "string assignment",
+  "prompt_template": "Assign the string {value} to a variable named {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "name",
+   "city",
+   "message",
+   "title",
+   "greeting",
+   "language",
+   "color"
+  ],
+  "value_pool": [
+   "\"Alice\"",
+   "\"hello\"",
+   "\"Python\"",
+   "\"São Paulo\"",
+   "\"OK\"",
+   "\"red\"",
+   "\"welcome\""
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "constant_type_is",
+     "type": "str"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 1,
+  "why_it_teaches": "String literals with quotes; the third core scalar type after int and float.",
+  "ladder_order": 4
+ },
+ {
+  "id": "A005",
+  "rule": "assign-bool-literal",
+  "tier": "beginner",
+  "concept": "boolean assignment",
+  "prompt_template": "Assign the boolean value {value} to a variable named {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "is_active",
+   "is_valid",
+   "done",
+   "found",
+   "enabled",
+   "has_access",
+   "visible"
+  ],
+  "value_pool": [
+   "True",
+   "False"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "constant_type_is",
+     "type": "bool"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 1,
+  "why_it_teaches": "Python's capitalized True/False literals and the boolean type as a distinct scalar.",
+  "ladder_order": 5
+ },
+ {
+  "id": "A006",
+  "rule": "assign-none-literal",
+  "tier": "beginner",
+  "concept": "None assignment",
+  "prompt_template": "Assign the value None to a variable named {name} (a placeholder for 'no value yet').",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "result",
+   "value",
+   "current",
+   "response",
+   "data",
+   "node",
+   "selected"
+  ],
+  "value_pool": [
+   "None"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "constant_type_is",
+     "type": "NoneType"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "boolean assignment"
+  ],
+  "difficulty": 1,
+  "why_it_teaches": "None as Python's null/absence sentinel — a distinct singleton, not zero or empty string.",
+  "ladder_order": 6
+ },
+ {
+  "id": "A007",
+  "rule": "valid-identifier-naming",
+  "tier": "beginner",
+  "concept": "variable naming rules",
+  "prompt_template": "Create a variable using a valid snake_case name and assign it the integer {value}. Use the name {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "user_name",
+   "total_count",
+   "max_value",
+   "first_item",
+   "line_number",
+   "retry_limit",
+   "is_ready_flag"
+  ],
+  "value_pool": [
+   "1",
+   "10",
+   "5",
+   "99",
+   "0",
+   "7",
+   "21"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "target_is_valid_identifier"
+    },
+    {
+     "check": "target_is_snake_case"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 1,
+  "why_it_teaches": "PEP 8 snake_case identifier conventions and what makes a legal Python variable name.",
+  "ladder_order": 7
+ },
+ {
+  "id": "A008",
+  "rule": "constant-upper-snake",
+  "tier": "beginner",
+  "concept": "constants (UPPER_SNAKE_CASE)",
+  "prompt_template": "Define a module-level constant named {name} (UPPER_SNAKE_CASE) equal to {value}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "MAX_SIZE",
+   "PI",
+   "DEFAULT_TIMEOUT",
+   "SPEED_OF_LIGHT",
+   "MAX_RETRIES",
+   "BUFFER_LIMIT",
+   "GRID_WIDTH"
+  ],
+  "value_pool": [
+   "100",
+   "3.14159",
+   "30",
+   "299792458",
+   "5",
+   "1024",
+   "16"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "target_is_upper_snake_case"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "variable naming rules"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "The convention that CONSTANTS are named in UPPER_SNAKE_CASE to signal 'do not reassign'.",
+  "ladder_order": 8
+ },
+ {
+  "id": "A009",
+  "rule": "print-string",
+  "tier": "beginner",
+  "concept": "print output",
+  "prompt_template": "Print the string {value} to the console.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "msg",
+   "line",
+   "output",
+   "text",
+   "banner",
+   "label",
+   "note"
+  ],
+  "value_pool": [
+   "\"Hello, World!\"",
+   "\"done\"",
+   "\"Python is fun\"",
+   "\"Goodbye\"",
+   "\"OK\"",
+   "\"loading...\"",
+   "\"success\""
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Call",
+   "constraints": [
+    {
+     "check": "calls_builtin",
+     "name": "print"
+    },
+    {
+     "check": "call_arg_count",
+     "count": 1
+    },
+    {
+     "check": "call_arg_is_constant",
+     "index": 0
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "string assignment"
+  ],
+  "difficulty": 1,
+  "why_it_teaches": "Calling the print() builtin — the first way a beginner sees program output.",
+  "ladder_order": 9
+ },
+ {
+  "id": "A010",
+  "rule": "print-variable",
+  "tier": "beginner",
+  "concept": "print a variable",
+  "prompt_template": "Print the variable named {name} to the console (no quotes — print its value, not its name).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "result",
+   "total",
+   "name",
+   "count",
+   "message",
+   "answer",
+   "value"
+  ],
+  "value_pool": [
+   "-"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Call",
+   "constraints": [
+    {
+     "check": "calls_builtin",
+     "name": "print"
+    },
+    {
+     "check": "call_arg_count",
+     "count": 1
+    },
+    {
+     "check": "call_arg_is_name",
+     "index": 0,
+     "name": "{name}"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "print output",
+   "integer assignment"
+  ],
+  "difficulty": 1,
+  "why_it_teaches": "The distinction between printing a literal and printing a variable's value (a Name, not a string).",
+  "ladder_order": 10
+ },
+ {
+  "id": "A011",
+  "rule": "import-module",
+  "tier": "beginner",
+  "concept": "importing a module",
+  "prompt_template": "Import the standard-library module named {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "math",
+   "random",
+   "os",
+   "sys",
+   "json",
+   "datetime",
+   "collections"
+  ],
+  "value_pool": [
+   "math",
+   "random",
+   "os",
+   "sys",
+   "json",
+   "datetime",
+   "collections"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Import",
+   "paired": true,
+   "constraints": [
+    {
+     "check": "imports_module",
+     "name": "{name}"
+    }
+   ]
+  },
+  "prerequisite_concepts": [],
+  "difficulty": 1,
+  "why_it_teaches": "The `import module` statement — how to pull in Python's standard library.",
+  "ladder_order": 11
+ },
+ {
+  "id": "A012",
+  "rule": "import-from-module",
+  "tier": "beginner",
+  "concept": "importing a specific name",
+  "prompt_template": "From the module {name}, import just the name {value}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "math",
+   "random",
+   "os",
+   "collections",
+   "itertools",
+   "functools",
+   "datetime"
+  ],
+  "value_pool": [
+   "sqrt",
+   "choice",
+   "getcwd",
+   "deque",
+   "chain",
+   "reduce",
+   "date"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "ImportFrom",
+   "paired": true,
+   "constraints": [
+    {
+     "check": "import_from_module_is",
+     "name": "{name}"
+    },
+    {
+     "check": "imports_name",
+     "name": "{value}"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "importing a module"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "The `from module import name` form — importing a single symbol into the local namespace.",
+  "ladder_order": 12
+ },
+ {
+  "id": "A013",
+  "rule": "fstring-interpolation",
+  "tier": "beginner",
+  "concept": "f-strings",
+  "prompt_template": "Using an f-string, assign to {name} a message that embeds the variable {value} inside the text.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "message",
+   "greeting",
+   "label",
+   "summary",
+   "line",
+   "output",
+   "caption"
+  ],
+  "value_pool": [
+   "name",
+   "count",
+   "score",
+   "city",
+   "total",
+   "user",
+   "age"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "JoinedStr",
+   "constraints": [
+    {
+     "check": "fstring_interpolates_name",
+     "name": "{value}"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "string assignment",
+   "print a variable"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "f-string interpolation — embedding a variable's value into a string with {} placeholders.",
+  "ladder_order": 13
+ },
+ {
+  "id": "A014",
+  "rule": "arithmetic-addition",
+  "tier": "beginner",
+  "concept": "addition operator",
+  "prompt_template": "Assign to {name} the sum of the two variables {value}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "total",
+   "sum_result",
+   "combined",
+   "aggregate",
+   "grand_total",
+   "result",
+   "amount"
+  ],
+  "value_pool": [
+   "a and b",
+   "x and y",
+   "price and tax",
+   "width and height",
+   "left and right",
+   "base and bonus",
+   "first and second"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_is_binop"
+    },
+    {
+     "check": "uses_operator",
+     "operator": "Add"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "The + binary operator combining two operands into a new value bound to a variable.",
+  "ladder_order": 14
+ },
+ {
+  "id": "A015",
+  "rule": "arithmetic-multiplication",
+  "tier": "beginner",
+  "concept": "multiplication operator",
+  "prompt_template": "Assign to {name} the product of the two variables {value}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "product",
+   "area",
+   "total_cost",
+   "scaled",
+   "result",
+   "volume",
+   "gross"
+  ],
+  "value_pool": [
+   "length and width",
+   "price and quantity",
+   "a and b",
+   "rate and hours",
+   "base and factor",
+   "rows and cols",
+   "x and y"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_is_binop"
+    },
+    {
+     "check": "uses_operator",
+     "operator": "Mult"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "addition operator"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "The * operator; reinforces that different arithmetic operators map to distinct AST op nodes.",
+  "ladder_order": 15
+ },
+ {
+  "id": "A016",
+  "rule": "integer-floor-division",
+  "tier": "beginner",
+  "concept": "floor division and modulo",
+  "prompt_template": "Assign to {name} the whole-number quotient of {value} — divide so any fractional part is dropped (7 and 2 give 3, not 3.5). Choose the division operator that floors, not the one that keeps decimals.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "half",
+   "pages",
+   "quotient",
+   "groups",
+   "buckets",
+   "rows",
+   "chunks"
+  ],
+  "value_pool": [
+   "total by 2",
+   "count by size",
+   "n by 10",
+   "items by per_page",
+   "seconds by 60",
+   "length by width",
+   "amount by 4"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_is_binop"
+    },
+    {
+     "check": "uses_operator",
+     "operator": "FloorDiv"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "multiplication operator"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "The // floor-division operator, distinct from / true division — a common LeetCode arithmetic idiom.",
+  "ladder_order": 16
+ },
+ {
+  "id": "A017",
+  "rule": "exponent-power",
+  "tier": "beginner",
+  "concept": "exponentiation operator",
+  "prompt_template": "Assign to {name} the result of raising {value} — the first value to the power of the second (so raising 2 to the 3rd gives 8). Use Python's exponentiation operator, not repeated multiplication or a math-module call.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "squared",
+   "power",
+   "cubed",
+   "result",
+   "area",
+   "magnitude",
+   "growth"
+  ],
+  "value_pool": [
+   "base to 2",
+   "n to 3",
+   "side to 2",
+   "x to y",
+   "radius to 2",
+   "value to exponent",
+   "2 to n"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_is_binop"
+    },
+    {
+     "check": "uses_operator",
+     "operator": "Pow"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "multiplication operator"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "The ** exponent operator — Python's built-in power, no need for a math.pow call.",
+  "ladder_order": 17
+ },
+ {
+  "id": "A018",
+  "rule": "augmented-add-assign",
+  "tier": "beginner",
+  "concept": "augmented assignment",
+  "prompt_template": "Increase {name} by {value} in place — update the variable from its own current value in a single compound statement, not a plain {name} = {name} + ... rebind.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "count",
+   "total",
+   "index",
+   "score",
+   "balance",
+   "accumulator",
+   "offset"
+  ],
+  "value_pool": [
+   "1",
+   "5",
+   "10",
+   "step",
+   "amount",
+   "2",
+   "delta"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "AugAssign",
+   "constraints": [
+    {
+     "check": "uses_operator",
+     "operator": "Add"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "addition operator"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "In-place augmented assignment (+=) — the idiomatic accumulator/counter update pattern.",
+  "ladder_order": 18
+ },
+ {
+  "id": "A019",
+  "rule": "tuple-unpacking",
+  "tier": "beginner",
+  "concept": "tuple unpacking",
+  "prompt_template": "In one statement, unpack two values into the variables {name} (assign them the pair {value}).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "a, b",
+   "x, y",
+   "row, col",
+   "key, value",
+   "first, second",
+   "lo, hi",
+   "width, height"
+  ],
+  "value_pool": [
+   "1, 2",
+   "0, 0",
+   "10, 20",
+   "3, 5",
+   "-1, 1",
+   "100, 200",
+   "left, right"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_is_tuple"
+    },
+    {
+     "check": "unpack_target_count",
+     "count": 2
+    },
+    {
+     "check": "value_is_tuple"
+    },
+    {
+     "check": "value_tuple_len",
+     "count": 2
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "Multiple assignment via tuple unpacking — a single Assign whose target is a Tuple of names.",
+  "ladder_order": 19
+ },
+ {
+  "id": "A020",
+  "rule": "tuple-swap",
+  "tier": "beginner",
+  "concept": "swap via tuple unpacking",
+  "prompt_template": "Swap the values of the two variables {value} in a single line using tuple unpacking.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "a, b",
+   "x, y",
+   "left, right",
+   "i, j",
+   "lo, hi",
+   "first, second",
+   "head, tail"
+  ],
+  "value_pool": [
+   "a and b",
+   "x and y",
+   "left and right",
+   "i and j",
+   "lo and hi",
+   "first and second",
+   "head and tail"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_is_tuple"
+    },
+    {
+     "check": "unpack_target_count",
+     "count": 2
+    },
+    {
+     "check": "value_is_tuple"
+    },
+    {
+     "check": "value_tuple_len",
+     "count": 2
+    },
+    {
+     "check": "value_tuple_elts_are_names"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "tuple unpacking"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "The Pythonic one-line swap a, b = b, a — no temp variable needed; a staple of two-pointer and sorting code.",
+  "ladder_order": 20
+ },
+ {
+  "id": "A021",
+  "rule": "list-literal",
+  "tier": "easy",
+  "concept": "list literal",
+  "prompt_template": "Assign a list containing the elements {value} to a variable named {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "items",
+   "nums",
+   "values",
+   "queue",
+   "results",
+   "data",
+   "stack"
+  ],
+  "value_pool": [
+   "1, 2, 3",
+   "10, 20, 30",
+   "'a', 'b', 'c'",
+   "5",
+   "1, 1, 2, 3, 5",
+   "True, False"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_node_is",
+     "node": "List"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "Constructing the most common Python collection literal, the list.",
+  "ladder_order": 21
+ },
+ {
+  "id": "A022",
+  "rule": "dict-literal",
+  "tier": "easy",
+  "concept": "dict literal",
+  "prompt_template": "Assign a dictionary literal to a variable named {name} (map keys to values, e.g. {value}).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "mapping",
+   "config",
+   "counts",
+   "lookup",
+   "table",
+   "prices",
+   "scores"
+  ],
+  "value_pool": [
+   "'a': 1",
+   "'x': 10, 'y': 20",
+   "1: 'one', 2: 'two'",
+   "'name': 'Ada'",
+   "'r': 255, 'g': 0, 'b': 0"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_node_is",
+     "node": "Dict"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment",
+   "list literal"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "Building key-value mappings, the workhorse Python data structure.",
+  "ladder_order": 22
+ },
+ {
+  "id": "A023",
+  "rule": "set-literal",
+  "tier": "easy",
+  "concept": "set literal",
+  "prompt_template": "Assign a set literal containing {value} to a variable named {name}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "seen",
+   "unique",
+   "visited",
+   "tags",
+   "letters",
+   "distinct",
+   "ids"
+  ],
+  "value_pool": [
+   "1, 2, 3",
+   "'a', 'b'",
+   "10, 20, 30, 40",
+   "0",
+   "'red', 'green', 'blue'"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_node_is",
+     "node": "Set"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list literal"
+  ],
+  "difficulty": 2,
+  "why_it_teaches": "Distinguishing set literals from dict/list for uniqueness-based work.",
+  "ladder_order": 23
+ },
+ {
+  "id": "A024",
+  "rule": "index-access",
+  "tier": "easy",
+  "concept": "indexing",
+  "prompt_template": "Assign the element at index {value} of the list `{name}` to a variable named `first`.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "items",
+   "nums",
+   "row",
+   "letters",
+   "queue",
+   "data",
+   "line"
+  ],
+  "value_pool": [
+   "0",
+   "1",
+   "2",
+   "-1",
+   "3"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Subscript",
+   "constraints": [
+    {
+     "check": "subscript_index_is_constant"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list literal",
+   "integer assignment"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Reading a single element by position, including negative indexing.",
+  "ladder_order": 24
+ },
+ {
+  "id": "A025",
+  "rule": "slice-access",
+  "tier": "easy",
+  "concept": "slicing",
+  "prompt_template": "Assign a slice of the list `{name}` from index {value} to the end to a variable named `tail`.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "items",
+   "nums",
+   "letters",
+   "text",
+   "row",
+   "buffer",
+   "window"
+  ],
+  "value_pool": [
+   "1",
+   "2",
+   "0",
+   "3",
+   "-2"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Subscript",
+   "constraints": [
+    {
+     "check": "subscript_is_slice"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "indexing"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Extracting sub-sequences with slice syntax rather than manual loops.",
+  "ladder_order": 25
+ },
+ {
+  "id": "A026",
+  "rule": "membership-in",
+  "tier": "easy",
+  "concept": "membership test",
+  "prompt_template": "Assign a boolean testing whether {value} is in the collection `{name}` to a variable named `present`.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "items",
+   "seen",
+   "allowed",
+   "vowels",
+   "targets",
+   "cache",
+   "roster"
+  ],
+  "value_pool": [
+   "x",
+   "'a'",
+   "0",
+   "key",
+   "42",
+   "target"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "value_node_is",
+     "node": "Compare"
+    },
+    {
+     "check": "uses_operator",
+     "operator": "In"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "set literal",
+   "integer assignment"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "The Pythonic `in` membership test over any container.",
+  "ladder_order": 26
+ },
+ {
+  "id": "A027",
+  "rule": "comparison-operator",
+  "tier": "easy",
+  "concept": "comparison",
+  "prompt_template": "Assign the result of comparing `{name}` {value} 10 to a variable named `check`.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "value",
+   "score",
+   "count",
+   "n",
+   "level",
+   "temperature",
+   "age"
+  ],
+  "value_pool": [
+   "greater than",
+   "less than",
+   "equal to",
+   "at least",
+   "not equal to"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "value_node_is",
+     "node": "Compare"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "boolean logic"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Producing booleans from comparison operators, the seed of every branch.",
+  "ladder_order": 27
+ },
+ {
+  "id": "A028",
+  "rule": "boolean-and-or-not",
+  "tier": "easy",
+  "concept": "boolean logic",
+  "prompt_template": "Assign the boolean expression `{value}` to a variable named `{name}` (must combine conditions with and/or/not).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "valid",
+   "ready",
+   "eligible",
+   "ok",
+   "allowed",
+   "passed",
+   "matched"
+  ],
+  "value_pool": [
+   "a and b",
+   "a or not b",
+   "not done",
+   "x > 0 and y > 0",
+   "found or retry"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "uses_any_operator",
+     "operators": [
+      "And",
+      "Or",
+      "Not"
+     ]
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Composing boolean conditions with Python's short-circuiting operators.",
+  "ladder_order": 28
+ },
+ {
+  "id": "A029",
+  "rule": "ternary-expression",
+  "tier": "easy",
+  "concept": "conditional expression",
+  "prompt_template": "Using a ternary (conditional) expression, assign {value} if `{name}` is truthy else 0, to a variable named `result`.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "flag",
+   "count",
+   "value",
+   "score",
+   "balance",
+   "quantity",
+   "level"
+  ],
+  "value_pool": [
+   "1",
+   "100",
+   "'yes'",
+   "x",
+   "total"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_count",
+     "count": 1
+    },
+    {
+     "check": "value_node_is",
+     "node": "IfExp"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "comparison",
+   "integer assignment"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "The one-line conditional expression `a if cond else b`.",
+  "ladder_order": 29
+ },
+ {
+  "id": "A030",
+  "rule": "if-statement",
+  "tier": "easy",
+  "concept": "if statement",
+  "prompt_template": "Write an `if` statement that checks whether `{name}` is greater than {value} and has a non-empty body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "count",
+   "score",
+   "balance",
+   "temperature",
+   "attempts",
+   "size",
+   "n"
+  ],
+  "value_pool": [
+   "0",
+   "10",
+   "100",
+   "5",
+   "-1"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "If",
+   "constraints": [
+    {
+     "check": "has_body"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "comparison"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "The basic conditional branch — running code only when a test holds.",
+  "ladder_order": 30
+ },
+ {
+  "id": "A031",
+  "rule": "if-else",
+  "tier": "easy",
+  "concept": "if/else",
+  "prompt_template": "Write an `if`/`else` that assigns `sign` based on whether `{name}` is negative.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "value",
+   "number",
+   "delta",
+   "balance",
+   "amount",
+   "n",
+   "x"
+  ],
+  "value_pool": [
+   "negative",
+   "below zero",
+   "less than zero"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "If",
+   "constraints": [
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "has_orelse"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "if statement"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Two-way branching with an else clause.",
+  "ladder_order": 31
+ },
+ {
+  "id": "A032",
+  "rule": "if-elif-else",
+  "tier": "easy",
+  "concept": "if/elif/else",
+  "prompt_template": "Write an `if`/`elif`/`else` chain that classifies `{name}` into low, medium, or high.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "score",
+   "value",
+   "level",
+   "grade",
+   "rating",
+   "temperature",
+   "priority"
+  ],
+  "value_pool": [
+   "low/medium/high",
+   "cold/warm/hot",
+   "small/mid/large"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "If",
+   "constraints": [
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "has_elif"
+    },
+    {
+     "check": "orelse_terminal_has_body"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "if/else"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "Multi-way mutually-exclusive branching via elif chains.",
+  "ladder_order": 32
+ },
+ {
+  "id": "A033",
+  "rule": "for-loop-range",
+  "tier": "easy",
+  "concept": "for loop with range",
+  "prompt_template": "Write a `for` loop that iterates `i` over `range({value})` and has a non-empty body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "i",
+   "j",
+   "k",
+   "idx",
+   "n",
+   "step",
+   "row"
+  ],
+  "value_pool": [
+   "5",
+   "10",
+   "n",
+   "len(items)",
+   "3"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "For",
+   "constraints": [
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "iter_is_range"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Counting iteration with range — the canonical index-based loop.",
+  "ladder_order": 33
+ },
+ {
+  "id": "A034",
+  "rule": "for-loop-collection",
+  "tier": "easy",
+  "concept": "for loop over collection",
+  "prompt_template": "Write a `for` loop that iterates a variable `{name}` directly over the collection `items` (no range) with a non-empty body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "item",
+   "element",
+   "value",
+   "row",
+   "char",
+   "entry",
+   "x"
+  ],
+  "value_pool": [
+   "items",
+   "words",
+   "rows",
+   "records",
+   "values"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "For",
+   "constraints": [
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "iter_is_not_range"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "for loop with range"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Idiomatic direct iteration over a collection instead of indexing.",
+  "ladder_order": 34
+ },
+ {
+  "id": "A035",
+  "rule": "while-loop",
+  "tier": "easy",
+  "concept": "while loop",
+  "prompt_template": "Write a `while` loop that runs while `{name}` {value} 0 and has a non-empty body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "count",
+   "remaining",
+   "n",
+   "left",
+   "budget",
+   "attempts",
+   "i"
+  ],
+  "value_pool": [
+   "greater than",
+   "less than",
+   "not equal to",
+   "at least"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "While",
+   "constraints": [
+    {
+     "check": "has_body"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "comparison",
+   "if statement"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Condition-controlled looping where iteration count is not known ahead.",
+  "ladder_order": 35
+ },
+ {
+  "id": "A036",
+  "rule": "function-def-params",
+  "tier": "easy",
+  "concept": "function definition",
+  "prompt_template": "Define a function named `{name}` that takes at least {value} parameters and has a real body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "add",
+   "combine",
+   "compute",
+   "process",
+   "merge",
+   "apply",
+   "build"
+  ],
+  "value_pool": [
+   "2",
+   "3",
+   "1",
+   "2",
+   "3"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "FunctionDef",
+   "constraints": [
+    {
+     "check": "name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "min_args",
+     "count": 2
+    },
+    {
+     "check": "has_body"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Defining reusable functions with named parameters.",
+  "ladder_order": 36
+ },
+ {
+  "id": "A037",
+  "rule": "return-value",
+  "tier": "easy",
+  "concept": "return statement",
+  "prompt_template": "Define a function named `{name}` that returns the value {value} (a non-None return).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "get_zero",
+   "identity",
+   "constant",
+   "make",
+   "default_value",
+   "seed",
+   "origin"
+  ],
+  "value_pool": [
+   "0",
+   "42",
+   "True",
+   "[]",
+   "'ok'"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "FunctionDef",
+   "constraints": [
+    {
+     "check": "name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "contains_node",
+     "node": "Return"
+    },
+    {
+     "check": "returns_value"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "function definition"
+  ],
+  "difficulty": 3,
+  "why_it_teaches": "Producing output from a function via a return statement.",
+  "ladder_order": 37
+ },
+ {
+  "id": "A038",
+  "rule": "function-default-param",
+  "tier": "easy",
+  "concept": "default parameter",
+  "prompt_template": "Define a function named `{name}` whose last parameter has a default value of {value}.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "greet",
+   "connect",
+   "render",
+   "fetch",
+   "retry",
+   "paginate",
+   "format"
+  ],
+  "value_pool": [
+   "0",
+   "None",
+   "10",
+   "'default'",
+   "True"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "FunctionDef",
+   "constraints": [
+    {
+     "check": "name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "has_defaults"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "function definition"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "Optional arguments via default parameter values.",
+  "ladder_order": 38
+ },
+ {
+  "id": "A039",
+  "rule": "function-args-kwargs",
+  "tier": "easy",
+  "concept": "varargs and kwargs",
+  "prompt_template": "Define a function named `{name}` that accepts both `*args` and `**kwargs` and has a real body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "wrapper",
+   "forward",
+   "dispatch",
+   "collect",
+   "proxy",
+   "delegate",
+   "trace"
+  ],
+  "value_pool": [
+   "args/kwargs",
+   "any positional and keyword",
+   "variadic"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "FunctionDef",
+   "constraints": [
+    {
+     "check": "name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "has_vararg"
+    },
+    {
+     "check": "has_kwarg"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "default parameter"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "Capturing arbitrary positional and keyword arguments with *args/**kwargs.",
+  "ladder_order": 39
+ },
+ {
+  "id": "A040",
+  "rule": "function-keyword-only",
+  "tier": "easy",
+  "concept": "keyword-only parameter",
+  "prompt_template": "Define a function named `{name}` with a keyword-only parameter (declared after a bare `*`) named `{value}`.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "configure",
+   "create",
+   "save",
+   "export",
+   "schedule",
+   "register",
+   "open_file"
+  ],
+  "value_pool": [
+   "strict",
+   "verbose",
+   "timeout",
+   "mode",
+   "overwrite"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "FunctionDef",
+   "constraints": [
+    {
+     "check": "name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "has_kwonlyargs"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "varargs and kwargs"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "Forcing arguments to be passed by keyword for call-site clarity.",
+  "ladder_order": 40
+ },
+ {
+  "id": "A041",
+  "rule": "guard-clause-early-return",
+  "tier": "easy",
+  "concept": "guard clause",
+  "prompt_template": "Define a function named `{name}` that starts with a guard clause: an `if` that returns early when `{value}` is falsy, before the main logic.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "process",
+   "handle",
+   "validate",
+   "run",
+   "apply",
+   "consume",
+   "parse"
+  ],
+  "value_pool": [
+   "data",
+   "items",
+   "value",
+   "user",
+   "payload"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "FunctionDef",
+   "constraints": [
+    {
+     "check": "name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "body_min_stmts",
+     "count": 2
+    },
+    {
+     "check": "first_body_stmt_is",
+     "node": "If"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "if statement",
+   "return statement"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "Flattening nesting with early-return guard clauses at the top of a function.",
+  "ladder_order": 41
+ },
+ {
+  "id": "A042",
+  "rule": "fstring-interpolate-variable",
+  "tier": "medium",
+  "concept": "f-string formatting",
+  "prompt_template": "Assign to a variable named {name} an f-string that greets by interpolating an existing variable {value} inside the string (e.g. f\"Hello, {{{value}}}!\").",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "greeting",
+   "message",
+   "label",
+   "line",
+   "header",
+   "banner",
+   "caption"
+  ],
+  "value_pool": [
+   "user",
+   "name",
+   "city",
+   "product",
+   "title",
+   "author",
+   "team"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "JoinedStr",
+   "constraints": [
+    {
+     "check": "fstring_interpolates_name",
+     "name": "{value}"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment",
+   "string assignment"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "f-strings are the modern, readable way to build strings from values instead of concatenation or %-format.",
+  "ladder_order": 42
+ },
+ {
+  "id": "A043",
+  "rule": "list-comprehension-transform",
+  "tier": "medium",
+  "concept": "list comprehension",
+  "prompt_template": "Assign to a variable named {name} a list comprehension that squares each element x of an existing iterable {value} (i.e. [x*x for x in {value}]).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "squares",
+   "doubled",
+   "result",
+   "transformed",
+   "values",
+   "outputs",
+   "mapped"
+  ],
+  "value_pool": [
+   "numbers",
+   "data",
+   "items",
+   "nums",
+   "xs",
+   "values",
+   "scores"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_node_is",
+     "node": "ListComp"
+    },
+    {
+     "check": "comprehension_transforms"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "integer assignment",
+   "for loop over collection"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "the core Pythonic map-shape: build a new list declaratively instead of append-in-a-loop.",
+  "ladder_order": 43
+ },
+ {
+  "id": "A044",
+  "rule": "list-comprehension-filter",
+  "tier": "medium",
+  "concept": "list comprehension with condition",
+  "prompt_template": "Assign to a variable named {name} a list comprehension that keeps only the even numbers from the existing iterable {value} — build the list in one expression, filtering out the odd ones as you go.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "evens",
+   "filtered",
+   "kept",
+   "matches",
+   "selected",
+   "positives",
+   "hits"
+  ],
+  "value_pool": [
+   "numbers",
+   "data",
+   "items",
+   "nums",
+   "values",
+   "candidates",
+   "scores"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_node_is",
+     "node": "ListComp"
+    },
+    {
+     "check": "comprehension_has_if"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list comprehension",
+   "floor division and modulo"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "filtering inside a comprehension replaces the loop+if+append pattern with one expression.",
+  "ladder_order": 44
+ },
+ {
+  "id": "A045",
+  "rule": "dict-comprehension-from-zip",
+  "tier": "medium",
+  "concept": "dict comprehension",
+  "prompt_template": "Assign to a variable named {name} a dict comprehension mapping each key k to its length, over an existing iterable {value} (i.e. {{k: len(k) for k in {value}}}).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "lengths",
+   "sizes",
+   "mapping",
+   "index",
+   "lookup",
+   "table",
+   "counts"
+  ],
+  "value_pool": [
+   "words",
+   "keys",
+   "names",
+   "tokens",
+   "labels",
+   "items",
+   "strings"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_node_is",
+     "node": "DictComp"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list comprehension",
+   "dict literal"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "dict comprehensions build lookup tables in one expression, the key/value analogue of a list comprehension.",
+  "ladder_order": 45
+ },
+ {
+  "id": "A046",
+  "rule": "set-comprehension-dedupe",
+  "tier": "medium",
+  "concept": "set comprehension",
+  "prompt_template": "Assign to a variable named {name} a set comprehension collecting the distinct lengths of items in an existing iterable {value} (i.e. {{len(x) for x in {value}}}).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "unique_lengths",
+   "distinct",
+   "sizes",
+   "seen",
+   "kinds",
+   "variants",
+   "buckets"
+  ],
+  "value_pool": [
+   "words",
+   "items",
+   "tokens",
+   "names",
+   "records",
+   "entries",
+   "strings"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "value_node_is",
+     "node": "SetComp"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list comprehension",
+   "set literal"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "set comprehensions dedupe while transforming, the idiomatic way to get distinct derived values.",
+  "ladder_order": 46
+ },
+ {
+  "id": "A047",
+  "rule": "enumerate-loop",
+  "tier": "medium",
+  "concept": "enumerate",
+  "prompt_template": "Write a for loop over an existing iterable {value} that uses enumerate to get both the index i and the item x (i.e. for i, x in enumerate({value}):), with a body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "loop",
+   "iterate",
+   "scan",
+   "walk",
+   "traverse",
+   "process",
+   "visit"
+  ],
+  "value_pool": [
+   "items",
+   "rows",
+   "lines",
+   "data",
+   "records",
+   "values",
+   "entries"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "For",
+   "constraints": [
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "calls_builtin_anywhere",
+     "name": "enumerate"
+    },
+    {
+     "check": "loop_target_is_tuple",
+     "count": 2
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "for loop over collection",
+   "tuple unpacking"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "enumerate replaces manual index counters; you never write range(len(x)) again.",
+  "ladder_order": 47
+ },
+ {
+  "id": "A048",
+  "rule": "zip-parallel-loop",
+  "tier": "medium",
+  "concept": "zip",
+  "prompt_template": "Write a for loop that walks two existing iterables {name} and {value} in parallel using zip (i.e. for a, b in zip({name}, {value}):), with a body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "names",
+   "keys",
+   "left",
+   "xs",
+   "first",
+   "rows",
+   "labels"
+  ],
+  "value_pool": [
+   "ages",
+   "values",
+   "right",
+   "ys",
+   "second",
+   "cols",
+   "scores"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "For",
+   "constraints": [
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "calls_builtin_anywhere",
+     "name": "zip"
+    },
+    {
+     "check": "loop_target_is_tuple",
+     "count": 2
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "for loop over collection",
+   "tuple unpacking"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "zip iterates multiple sequences together without index bookkeeping.",
+  "ladder_order": 48
+ },
+ {
+  "id": "A049",
+  "rule": "starred-unpacking",
+  "tier": "medium",
+  "concept": "starred unpacking",
+  "prompt_template": "Unpack a list so {name} takes the first element and {value} captures the rest with a star (i.e. {name}, *{value} = items).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "head",
+   "first",
+   "top",
+   "lead",
+   "current",
+   "pivot",
+   "x"
+  ],
+  "value_pool": [
+   "rest",
+   "tail",
+   "others",
+   "remaining",
+   "trailing",
+   "more",
+   "xs"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_is_tuple"
+    },
+    {
+     "check": "target_has_starred"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "tuple unpacking"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "starred targets split a sequence into head and tail (or first/middle/last) without slicing indices.",
+  "ladder_order": 49
+ },
+ {
+  "id": "A050",
+  "rule": "dict-get-default",
+  "tier": "medium",
+  "concept": "dict.get with default",
+  "prompt_template": "Assign to {name} the result of looking up a key in a dict with a fallback using .get(...) with a default (e.g. {value}.get(k, 0)).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "count",
+   "value",
+   "score",
+   "found",
+   "current",
+   "amount",
+   "entry"
+  ],
+  "value_pool": [
+   "counts",
+   "table",
+   "data",
+   "cache",
+   "lookup",
+   "mapping",
+   "store"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "calls_method",
+     "name": "get"
+    },
+    {
+     "check": "method_min_args",
+     "name": "get",
+     "count": 2
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "dict literal"
+  ],
+  "difficulty": 4,
+  "why_it_teaches": "dict.get with a default avoids KeyError and the try/except-or-in-check dance.",
+  "ladder_order": 50
+ },
+ {
+  "id": "A051",
+  "rule": "sorted-key-lambda",
+  "tier": "medium",
+  "concept": "sorted with key=lambda",
+  "prompt_template": "Assign to {name} the result of sorting an existing iterable {value} by a computed key using sorted(..., key=lambda x: ...) (e.g. sort by absolute value or by the second field).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "ordered",
+   "ranked",
+   "sorted_items",
+   "result",
+   "by_key",
+   "arranged",
+   "output"
+  ],
+  "value_pool": [
+   "pairs",
+   "items",
+   "records",
+   "data",
+   "rows",
+   "people",
+   "entries"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "calls_builtin_anywhere",
+     "name": "sorted"
+    },
+    {
+     "check": "has_keyword_arg",
+     "name": "key"
+    },
+    {
+     "check": "uses_lambda"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list literal",
+   "for loop over collection"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "key=lambda controls sort order by a derived value, the single most-used sorting idiom.",
+  "ladder_order": 51
+ },
+ {
+  "id": "A052",
+  "rule": "max-key-lambda",
+  "tier": "medium",
+  "concept": "max with key",
+  "prompt_template": "Assign to {name} the element of an existing iterable {value} with the largest computed key using max(..., key=lambda x: ...) (e.g. the longest string).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "longest",
+   "best",
+   "winner",
+   "peak",
+   "champion",
+   "top",
+   "chosen"
+  ],
+  "value_pool": [
+   "words",
+   "items",
+   "candidates",
+   "records",
+   "people",
+   "scores",
+   "entries"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "calls_builtin_anywhere",
+     "name": "max"
+    },
+    {
+     "check": "has_keyword_arg",
+     "name": "key"
+    },
+    {
+     "check": "uses_lambda"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "sorted with key=lambda"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "max/min with key picks the extreme by a derived metric without sorting the whole collection.",
+  "ladder_order": 52
+ },
+ {
+  "id": "A053",
+  "rule": "any-generator-predicate",
+  "tier": "medium",
+  "concept": "any with generator",
+  "prompt_template": "Assign to {name} a boolean using any() over a generator expression that tests whether some element of {value} satisfies a condition (e.g. any(x > 0 for x in {value})).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "has_positive",
+   "found",
+   "exists",
+   "any_match",
+   "is_present",
+   "flagged",
+   "detected"
+  ],
+  "value_pool": [
+   "numbers",
+   "items",
+   "data",
+   "values",
+   "flags",
+   "scores",
+   "entries"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "calls_builtin_anywhere",
+     "name": "any"
+    },
+    {
+     "check": "contains_node",
+     "node": "GeneratorExp"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list comprehension",
+   "boolean logic"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "any/all over a generator expresses 'exists/for-all' in one short-circuiting line.",
+  "ladder_order": 53
+ },
+ {
+  "id": "A054",
+  "rule": "all-generator-predicate",
+  "tier": "medium",
+  "concept": "all with generator",
+  "prompt_template": "Assign to {name} a boolean using all() over a generator expression that tests whether every element of {value} satisfies a condition (e.g. all(x > 0 for x in {value})).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "all_positive",
+   "valid",
+   "every_match",
+   "ok",
+   "passes",
+   "complete",
+   "consistent"
+  ],
+  "value_pool": [
+   "numbers",
+   "items",
+   "data",
+   "values",
+   "flags",
+   "scores",
+   "entries"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "Assign",
+   "constraints": [
+    {
+     "check": "target_name_is",
+     "name": "{name}"
+    },
+    {
+     "check": "calls_builtin_anywhere",
+     "name": "all"
+    },
+    {
+     "check": "contains_node",
+     "node": "GeneratorExp"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "any with generator"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "all() is the universal-quantifier twin of any(); together they replace flag-loops.",
+  "ladder_order": 54
+ },
+ {
+  "id": "A055",
+  "rule": "map-vs-comprehension-comment",
+  "tier": "medium",
+  "concept": "comprehension over map/filter",
+  "prompt_template": "Rewrite a map call as a list comprehension: assign to {name} a list comprehension that applies str() to each element of {value} (i.e. [str(x) for x in {value}]), and add a comment noting it replaces map(str, {value}).",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "as_text",
+   "stringified",
+   "labels",
+   "result",
+   "rendered",
+   "output",
+   "formatted"
+  ],
+  "value_pool": [
+   "numbers",
+   "ids",
+   "items",
+   "values",
+   "data",
+   "codes",
+   "keys"
+  ],
+  "ast_matcher_spec": {
+   "kind": "all",
+   "children": [
+    {
+     "kind": "node",
+     "node": "Assign",
+     "constraints": [
+      {
+       "check": "target_name_is",
+       "name": "{name}"
+      },
+      {
+       "check": "value_node_is",
+       "node": "ListComp"
+      }
+     ]
+    },
+    {
+     "kind": "comment"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "list comprehension",
+   "comments"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "comprehensions are usually preferred over map/filter for readability; this cements the equivalence.",
+  "ladder_order": 55
+ },
+ {
+  "id": "A056",
+  "rule": "with-context-manager-open",
+  "tier": "medium",
+  "concept": "context manager (with)",
+  "prompt_template": "Open a file named {value} for reading inside a with statement binding it to {name} (i.e. with open({value}) as {name}:), with a body.",
+  "grader_type": "parse",
+  "status": "ready",
+  "name_pool": [
+   "f",
+   "file",
+   "handle",
+   "fh",
+   "source",
+   "stream",
+   "reader"
+  ],
+  "value_pool": [
+   "\"data.txt\"",
+   "\"input.csv\"",
+   "\"log.txt\"",
+   "\"config.json\"",
+   "\"notes.md\"",
+   "path",
+   "filename"
+  ],
+  "ast_matcher_spec": {
+   "kind": "node",
+   "node": "With",
+   "constraints": [
+    {
+     "check": "has_body"
+    },
+    {
+     "check": "with_binds_name"
+    }
+   ]
+  },
+  "prerequisite_concepts": [
+   "function definition"
+  ],
+  "difficulty": 5,
+  "why_it_teaches": "with guarantees cleanup (file close) via context managers instead of manual try/finally.",
+  "ladder_order": 56
+ },
+ {
+  "id": "A057",
+  "rule": "counter-most-common",
+  "tier": "medium",
+  "concept": "collections.Counter",
+  "prompt_template": "Write a function named {name} that takes an iterable {value} and returns its single most common element.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "most_common_element",
+   "mode",
+   "top_item",
+   "majority",
+   "hottest",
+   "dominant",
+   "frequent"
+  ],
+  "value_pool": [
+   "items",
+   "data",
+   "seq",
+   "values",
+   "nums",
+   "letters",
+   "tokens"
+  ],
+  "run_spec": {
+   "signature": "def {name}({value}):",
+   "asserts": [
+    "assert {name}([1, 1, 2, 3, 1]) == 1",
+    "assert {name}(['a', 'b', 'b', 'b', 'a']) == 'b'",
+    "assert {name}([7]) == 7"
+   ]
+  },
+  "prerequisite_concepts": [
+   "function definition",
+   "return statement",
+   "dict.get with default"
+  ],
+  "difficulty": 6,
+  "why_it_teaches": "Counter turns frequency-counting (a top interview pattern) into one line instead of a manual dict.",
+  "ladder_order": 57
+ },
+ {
+  "id": "A058",
+  "rule": "defaultdict-grouping",
+  "tier": "medium",
+  "concept": "collections.defaultdict",
+  "prompt_template": "Write a function named {name} that groups the strings in an iterable {value} by their first letter, returning a dict of letter -> list of words.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "group_by_first_letter",
+   "bucket",
+   "group_words",
+   "cluster",
+   "partition",
+   "index_by_letter",
+   "collate"
+  ],
+  "value_pool": [
+   "words",
+   "items",
+   "strings",
+   "names",
+   "tokens",
+   "labels",
+   "entries"
+  ],
+  "run_spec": {
+   "signature": "def {name}({value}):",
+   "asserts": [
+    "assert {name}(['apple', 'ant', 'bee']) == {'a': ['apple', 'ant'], 'b': ['bee']}",
+    "assert {name}([]) == {}",
+    "assert {name}(['x']) == {'x': ['x']}"
+   ]
+  },
+  "prerequisite_concepts": [
+   "function definition",
+   "for loop over collection",
+   "dict.get with default"
+  ],
+  "difficulty": 6,
+  "why_it_teaches": "defaultdict(list) removes the 'if key not in d' boilerplate when grouping, the canonical bucketing idiom.",
+  "ladder_order": 58
+ },
+ {
+  "id": "A059",
+  "rule": "deque-sliding-window-max-len",
+  "tier": "medium",
+  "concept": "collections.deque",
+  "prompt_template": "Write a function named {name} that takes an iterable {value} and returns a list of only the last 3 items seen (in order).",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "last_three",
+   "recent",
+   "tail_window",
+   "keep_recent",
+   "sliding_tail",
+   "latest",
+   "window"
+  ],
+  "value_pool": [
+   "items",
+   "stream",
+   "data",
+   "values",
+   "events",
+   "nums",
+   "seq"
+  ],
+  "run_spec": {
+   "signature": "def {name}({value}):",
+   "asserts": [
+    "assert {name}([1, 2, 3, 4, 5]) == [3, 4, 5]",
+    "assert {name}([1]) == [1]",
+    "assert {name}([]) == []"
+   ]
+  },
+  "prerequisite_concepts": [
+   "function definition",
+   "for loop over collection",
+   "collections.defaultdict"
+  ],
+  "difficulty": 6,
+  "why_it_teaches": "a bounded deque(maxlen=n) is the O(1) way to keep a fixed trailing window, a sliding-window building block.",
+  "ladder_order": 59
+ },
+ {
+  "id": "A060",
+  "rule": "hash-contains-duplicate",
+  "tier": "hard",
+  "concept": "hash set membership",
+  "prompt_template": "Write a function named {name}(nums) that returns True if any value appears at least twice in nums, and False if every element is distinct. Use a set.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "has_duplicate",
+   "contains_duplicate",
+   "any_repeated",
+   "has_repeat",
+   "not_unique",
+   "seen_before"
+  ],
+  "value_pool": [
+   "[1,2,3,1]",
+   "[1,2,3,4]",
+   "[]",
+   "[1,1]",
+   "[5,5,5]",
+   "[9,8,7,6]"
+  ],
+  "run_spec": {
+   "signature": "def has_duplicate(nums):",
+   "asserts": [
+    "assert has_duplicate([1,2,3,1]) == True",
+    "assert has_duplicate([1,2,3,4]) == False",
+    "assert has_duplicate([]) == False"
+   ]
+  },
+  "prerequisite_concepts": [
+   "set literal",
+   "membership test",
+   "comparison"
+  ],
+  "difficulty": 6,
+  "why_it_teaches": "Compare len(set(x)) vs len(x): the fundamental de-duplication idiom underlying most hashing problems.",
+  "ladder_order": 60
+ },
+ {
+  "id": "A061",
+  "rule": "hash-two-sum-indices",
+  "tier": "hard",
+  "concept": "hash map (two-sum)",
+  "prompt_template": "Write a function named {name}(nums, target) that returns the indices of the two numbers in nums that add up to target, using a single-pass hash map. Assume exactly one solution.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "two_sum",
+   "find_pair",
+   "index_pair",
+   "sum_indices",
+   "pair_indices",
+   "locate_sum"
+  ],
+  "value_pool": [
+   "9",
+   "6",
+   "8",
+   "10",
+   "13",
+   "0"
+  ],
+  "run_spec": {
+   "signature": "def two_sum(nums, target):",
+   "asserts": [
+    "assert two_sum([2,7,11,15], 9) == [0, 1]",
+    "assert two_sum([3,2,4], 6) == [1, 2]",
+    "assert two_sum([3,3], 6) == [0, 1]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "dict.get with default",
+   "enumerate",
+   "for loop over collection"
+  ],
+  "difficulty": 6,
+  "why_it_teaches": "Trade O(n^2) scanning for O(n) with a complement hash map — the canonical space-for-time move.",
+  "ladder_order": 61
+ },
+ {
+  "id": "A062",
+  "rule": "hash-valid-anagram",
+  "tier": "hard",
+  "concept": "frequency counting",
+  "prompt_template": "Write a function named {name}(s, t) that returns True if t is an anagram of s (same letters, same counts) and False otherwise. Compare character frequency counts.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "is_anagram",
+   "same_letters",
+   "anagram_check",
+   "is_permutation",
+   "char_match",
+   "freq_equal"
+  ],
+  "value_pool": [
+   "'anagram'",
+   "'listen'",
+   "'rat'",
+   "'a'",
+   "'evil'",
+   "'cinema'"
+  ],
+  "run_spec": {
+   "signature": "def is_anagram(s, t):",
+   "asserts": [
+    "assert is_anagram('anagram', 'nagaram') == True",
+    "assert is_anagram('rat', 'car') == False",
+    "assert is_anagram('a', 'ab') == False"
+   ]
+  },
+  "prerequisite_concepts": [
+   "dict literal",
+   "collections.Counter",
+   "for loop over collection"
+  ],
+  "difficulty": 6,
+  "why_it_teaches": "Reduce two strings to multisets and compare — frequency-count equality, the core of anagram/permutation problems.",
+  "ladder_order": 62
+ },
+ {
+  "id": "A063",
+  "rule": "two-pointers-valid-palindrome",
+  "tier": "hard",
+  "concept": "two pointers (converging)",
+  "prompt_template": "Write a function named {name}(s) that returns True if s is a palindrome considering only alphanumeric characters and ignoring case. Use two pointers converging from both ends.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "is_palindrome",
+   "valid_palindrome",
+   "reads_same",
+   "palindrome_check",
+   "mirror_string",
+   "is_symmetric"
+  ],
+  "value_pool": [
+   "'A man, a plan, a canal: Panama'",
+   "'race a car'",
+   "'  '",
+   "'Was it a car or a cat I saw?'",
+   "'No lemon, no melon'",
+   "'0P'"
+  ],
+  "run_spec": {
+   "signature": "def is_palindrome(s):",
+   "asserts": [
+    "assert is_palindrome('A man, a plan, a canal: Panama') == True",
+    "assert is_palindrome('race a car') == False",
+    "assert is_palindrome(' ') == True"
+   ]
+  },
+  "prerequisite_concepts": [
+   "while loop",
+   "indexing",
+   "comparison"
+  ],
+  "difficulty": 6,
+  "why_it_teaches": "Move two indices inward comparing as you go — the converging two-pointer template with input cleanup.",
+  "ladder_order": 63
+ },
+ {
+  "id": "A064",
+  "rule": "two-pointers-two-sum-sorted",
+  "tier": "hard",
+  "concept": "two pointers (sorted array)",
+  "prompt_template": "Write a function named {name}(numbers, target) where numbers is sorted ascending; return the 1-indexed positions of the two values summing to target. Use two pointers from both ends.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "two_sum_sorted",
+   "pair_sum_sorted",
+   "find_sorted_pair",
+   "sorted_two_sum",
+   "two_index_sorted",
+   "locate_sorted_pair"
+  ],
+  "value_pool": [
+   "9",
+   "6",
+   "-1",
+   "8",
+   "18",
+   "3"
+  ],
+  "run_spec": {
+   "signature": "def two_sum_sorted(numbers, target):",
+   "asserts": [
+    "assert two_sum_sorted([2,7,11,15], 9) == [1, 2]",
+    "assert two_sum_sorted([2,3,4], 6) == [1, 3]",
+    "assert two_sum_sorted([-1,0], -1) == [1, 2]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "two pointers (converging)",
+   "while loop",
+   "comparison"
+  ],
+  "difficulty": 7,
+  "why_it_teaches": "Exploit sortedness: move the low pointer up or high pointer down by the sign of the error — O(n) without a hash map.",
+  "ladder_order": 64
+ },
+ {
+  "id": "A065",
+  "rule": "two-pointers-move-zeroes",
+  "tier": "hard",
+  "concept": "two pointers (slow/fast write)",
+  "prompt_template": "Write a function named {name}(nums) that moves all 0s to the end while keeping the relative order of non-zero elements, modifying and returning nums. Use a write pointer.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "move_zeroes",
+   "shift_zeros",
+   "zeros_to_end",
+   "compact_nonzero",
+   "push_zeros",
+   "partition_zeros"
+  ],
+  "value_pool": [
+   "[0,1,0,3,12]",
+   "[0]",
+   "[1,2,3]",
+   "[0,0,1]",
+   "[4,0,5,0,6]",
+   "[0,0,0]"
+  ],
+  "run_spec": {
+   "signature": "def move_zeroes(nums):",
+   "asserts": [
+    "assert move_zeroes([0,1,0,3,12]) == [1,3,12,0,0]",
+    "assert move_zeroes([0]) == [0]",
+    "assert move_zeroes([1,2,3]) == [1,2,3]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "two pointers (converging)",
+   "swap via tuple unpacking",
+   "for loop over collection"
+  ],
+  "difficulty": 7,
+  "why_it_teaches": "A slow write-pointer compacts kept elements in place while a fast pointer scans — stable partition without extra space.",
+  "ladder_order": 65
+ },
+ {
+  "id": "A066",
+  "rule": "sliding-window-max-profit",
+  "tier": "hard",
+  "concept": "sliding window (running min)",
+  "prompt_template": "Write a function named {name}(prices) that returns the max profit from one buy-then-sell of a stock (buy before sell); return 0 if no profit is possible. Track the running minimum price.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "max_profit",
+   "best_profit",
+   "buy_sell_profit",
+   "single_trade",
+   "max_gain",
+   "profit_once"
+  ],
+  "value_pool": [
+   "[7,1,5,3,6,4]",
+   "[7,6,4,3,1]",
+   "[1,2]",
+   "[2,4,1]",
+   "[3,3,5,0,0,3,1,4]",
+   "[1]"
+  ],
+  "run_spec": {
+   "signature": "def max_profit(prices):",
+   "asserts": [
+    "assert max_profit([7,1,5,3,6,4]) == 5",
+    "assert max_profit([7,6,4,3,1]) == 0",
+    "assert max_profit([1,2]) == 1"
+   ]
+  },
+  "prerequisite_concepts": [
+   "for loop over collection",
+   "max with key",
+   "return statement"
+  ],
+  "difficulty": 7,
+  "why_it_teaches": "Keep the best-so-far low and best-so-far answer in one pass — the running-extremum sliding technique.",
+  "ladder_order": 66
+ },
+ {
+  "id": "A067",
+  "rule": "sliding-window-max-fixed-window",
+  "tier": "hard",
+  "concept": "sliding window (fixed size)",
+  "prompt_template": "Write a function named {name}(nums, k) that returns the maximum sum of any contiguous subarray of length k. Slide a fixed-size window updating the sum in O(1) per step.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "max_window_sum",
+   "max_subarray_k",
+   "best_window",
+   "max_fixed_sum",
+   "window_max_sum",
+   "max_k_sum"
+  ],
+  "value_pool": [
+   "3",
+   "2",
+   "1",
+   "4",
+   "5",
+   "6"
+  ],
+  "run_spec": {
+   "signature": "def max_window_sum(nums, k):",
+   "asserts": [
+    "assert max_window_sum([2,1,5,1,3,2], 3) == 9",
+    "assert max_window_sum([2,3,4,1,5], 2) == 7",
+    "assert max_window_sum([1,1,1], 1) == 1"
+   ]
+  },
+  "prerequisite_concepts": [
+   "for loop over collection",
+   "sliding window (running min)"
+  ],
+  "difficulty": 7,
+  "why_it_teaches": "Add the entering element and subtract the leaving one instead of recomputing — the fixed-window O(n) sum trick.",
+  "ladder_order": 67
+ },
+ {
+  "id": "A068",
+  "rule": "sliding-window-longest-unique",
+  "tier": "hard",
+  "concept": "sliding window (variable size)",
+  "prompt_template": "Write a function named {name}(s) that returns the length of the longest substring of s with no repeating characters. Use a variable-size window with last-seen positions.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "length_of_longest",
+   "longest_unique",
+   "longest_distinct",
+   "max_unique_len",
+   "no_repeat_len",
+   "longest_substring"
+  ],
+  "value_pool": [
+   "'abcabcbb'",
+   "'bbbbb'",
+   "'pwwkew'",
+   "'abba'",
+   "'dvdf'",
+   "'tmmzuxt'"
+  ],
+  "run_spec": {
+   "signature": "def length_of_longest(s):",
+   "asserts": [
+    "assert length_of_longest('abcabcbb') == 3",
+    "assert length_of_longest('bbbbb') == 1",
+    "assert length_of_longest('pwwkew') == 3"
+   ]
+  },
+  "prerequisite_concepts": [
+   "dict.get with default",
+   "sliding window (running min)"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Grow the window and jump the left edge past the last duplicate — variable-size window with a seen-index map.",
+  "ladder_order": 68
+ },
+ {
+  "id": "A069",
+  "rule": "binary-search-classic",
+  "tier": "hard",
+  "concept": "binary search",
+  "prompt_template": "Write a function named {name}(nums, target) that returns the index of target in the ascending sorted nums, or -1 if absent, using binary search.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "binary_search",
+   "bsearch",
+   "search_sorted",
+   "find_index",
+   "binary_find",
+   "index_of"
+  ],
+  "value_pool": [
+   "9",
+   "2",
+   "5",
+   "-1",
+   "12",
+   "0"
+  ],
+  "run_spec": {
+   "signature": "def binary_search(nums, target):",
+   "asserts": [
+    "assert binary_search([-1,0,3,5,9,12], 9) == 4",
+    "assert binary_search([-1,0,3,5,9,12], 2) == -1",
+    "assert binary_search([5], 5) == 0"
+   ]
+  },
+  "prerequisite_concepts": [
+   "while loop",
+   "floor division and modulo",
+   "comparison"
+  ],
+  "difficulty": 7,
+  "why_it_teaches": "Halve the search space each step with correct lo/hi/mid bookkeeping — the foundational logarithmic search.",
+  "ladder_order": 69
+ },
+ {
+  "id": "A070",
+  "rule": "binary-search-insert-position",
+  "tier": "hard",
+  "concept": "binary search (lower bound)",
+  "prompt_template": "Write a function named {name}(nums, target) that returns the index where target is, or the index where it would be inserted to keep nums sorted. Use a lower-bound binary search.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "search_insert",
+   "insert_position",
+   "lower_bound",
+   "find_insert",
+   "insert_index",
+   "bisect_left_index"
+  ],
+  "value_pool": [
+   "5",
+   "2",
+   "7",
+   "0",
+   "1",
+   "4"
+  ],
+  "run_spec": {
+   "signature": "def search_insert(nums, target):",
+   "asserts": [
+    "assert search_insert([1,3,5,6], 5) == 2",
+    "assert search_insert([1,3,5,6], 2) == 1",
+    "assert search_insert([1,3,5,6], 7) == 4"
+   ]
+  },
+  "prerequisite_concepts": [
+   "binary search",
+   "while loop"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "The lower-bound variant (hi=len, lo<hi, no equality shortcut) — binary search that returns a boundary, not just a hit.",
+  "ladder_order": 70
+ },
+ {
+  "id": "A071",
+  "rule": "binary-search-integer-sqrt",
+  "tier": "hard",
+  "concept": "binary search (answer space)",
+  "prompt_template": "Write a function named {name}(x) that returns the integer square root of x (the floor of sqrt(x)) without using math.sqrt, via binary search over the answer.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "my_sqrt",
+   "int_sqrt",
+   "isqrt",
+   "floor_sqrt",
+   "sqrt_floor",
+   "integer_root"
+  ],
+  "value_pool": [
+   "8",
+   "16",
+   "0",
+   "1",
+   "24",
+   "100"
+  ],
+  "run_spec": {
+   "signature": "def my_sqrt(x):",
+   "asserts": [
+    "assert my_sqrt(8) == 2",
+    "assert my_sqrt(16) == 4",
+    "assert my_sqrt(0) == 0"
+   ]
+  },
+  "prerequisite_concepts": [
+   "binary search",
+   "multiplication operator",
+   "while loop"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Binary-search the value space instead of an array using a monotonic predicate (mid*mid <= x) — search-on-answer.",
+  "ladder_order": 71
+ },
+ {
+  "id": "A072",
+  "rule": "stack-valid-parentheses",
+  "tier": "hard",
+  "concept": "stack (matching)",
+  "prompt_template": "Write a function named {name}(s) that returns True if the brackets in s (containing only ()[]{} ) are correctly matched and nested, and False otherwise. Use a stack.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "is_valid",
+   "valid_parentheses",
+   "balanced_brackets",
+   "is_balanced",
+   "check_brackets",
+   "matched_pairs"
+  ],
+  "value_pool": [
+   "'()[]{}'",
+   "'(]'",
+   "'([)]'",
+   "'{[]}'",
+   "'((('",
+   "''"
+  ],
+  "run_spec": {
+   "signature": "def is_valid(s):",
+   "asserts": [
+    "assert is_valid('()[]{}') == True",
+    "assert is_valid('(]') == False",
+    "assert is_valid('([)]') == False"
+   ]
+  },
+  "prerequisite_concepts": [
+   "list literal",
+   "dict literal",
+   "for loop over collection"
+  ],
+  "difficulty": 7,
+  "why_it_teaches": "Push openers, pop and match on closers, require an empty stack at the end — the canonical stack-matching pattern.",
+  "ladder_order": 72
+ },
+ {
+  "id": "A073",
+  "rule": "stack-eval-rpn",
+  "tier": "hard",
+  "concept": "stack (evaluation)",
+  "prompt_template": "Write a function named {name}(tokens) that evaluates a Reverse Polish Notation expression (tokens are numbers or + - * /, division truncates toward zero) and returns the result. Use a stack.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "eval_rpn",
+   "evaluate_rpn",
+   "calc_postfix",
+   "rpn_eval",
+   "postfix_eval",
+   "compute_rpn"
+  ],
+  "value_pool": [
+   "['2','1','+','3','*']",
+   "['4','13','5','/','+']",
+   "['2','3','-']",
+   "['10','6','9','+','*']",
+   "['5','1','2','+','*','+']",
+   "['3','4','*']"
+  ],
+  "run_spec": {
+   "signature": "def eval_rpn(tokens):",
+   "asserts": [
+    "assert eval_rpn(['2','1','+','3','*']) == 9",
+    "assert eval_rpn(['4','13','5','/','+']) == 6",
+    "assert eval_rpn(['2','3','-']) == -1"
+   ]
+  },
+  "prerequisite_concepts": [
+   "stack (matching)",
+   "if/elif/else"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Push operands, pop two on an operator, push the result — stack-based postfix evaluation with order-sensitive operands.",
+  "ladder_order": 73
+ },
+ {
+  "id": "A074",
+  "rule": "stack-daily-temperatures",
+  "tier": "hard",
+  "concept": "monotonic stack",
+  "prompt_template": "Write a function named {name}(temperatures) that returns, for each day, how many days until a warmer temperature (0 if none). Use a monotonic decreasing stack of indices.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "daily_temperatures",
+   "days_until_warmer",
+   "warmer_wait",
+   "next_warmer",
+   "temperature_wait",
+   "days_to_warmer"
+  ],
+  "value_pool": [
+   "[73,74,75,71,69,72,76,73]",
+   "[30,40,50,60]",
+   "[30,60,90]",
+   "[89,62,70,58,47,47,46,76,100,70]",
+   "[55,38,53,81,61,93,97,32,43,78]",
+   "[34,80,80]"
+  ],
+  "run_spec": {
+   "signature": "def daily_temperatures(temperatures):",
+   "asserts": [
+    "assert daily_temperatures([73,74,75,71,69,72,76,73]) == [1,1,4,2,1,1,0,0]",
+    "assert daily_temperatures([30,40,50,60]) == [1,1,1,0]",
+    "assert daily_temperatures([30,60,90]) == [1,1,0]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "stack (matching)",
+   "enumerate",
+   "while loop"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Keep a stack of unresolved indices and resolve them when a larger value arrives — the monotonic-stack next-greater pattern.",
+  "ladder_order": 74
+ },
+ {
+  "id": "A075",
+  "rule": "linked-list-reverse",
+  "tier": "hard",
+  "concept": "linked list (pointer manipulation)",
+  "prompt_template": "Given a singly linked list Node class with .val and .next, write a function named {name}(head) that reverses the list and returns the new head. Rewire pointers iteratively with a prev pointer.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "reverse_list",
+   "reverse_linked_list",
+   "invert_list",
+   "flip_list",
+   "reverse_nodes",
+   "reverse_ll"
+  ],
+  "value_pool": [
+   "[1,2,3,4,5]",
+   "[1,2]",
+   "[]",
+   "[7]",
+   "[3,1,4,1,5]",
+   "[9,8,7,6]"
+  ],
+  "run_spec": {
+   "signature": "def reverse_list(head):",
+   "asserts": [
+    "class Node:\n    def __init__(self, v, n=None):\n        self.val = v; self.next = n",
+    "def _build(vals):\n    h = None\n    for v in reversed(vals): h = Node(v, h)\n    return h",
+    "def _to_list(h):\n    out = []\n    while h: out.append(h.val); h = h.next\n    return out",
+    "assert _to_list(reverse_list(_build([1,2,3,4,5]))) == [5,4,3,2,1]",
+    "assert _to_list(reverse_list(_build([1,2]))) == [2,1]",
+    "assert _to_list(reverse_list(_build([]))) == []"
+   ]
+  },
+  "prerequisite_concepts": [
+   "while loop",
+   "swap via tuple unpacking"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Walk the list rewiring next to prev with a saved next pointer — the fundamental in-place linked-list reversal.",
+  "ladder_order": 75
+ },
+ {
+  "id": "A076",
+  "rule": "linked-list-middle-fast-slow",
+  "tier": "hard",
+  "concept": "linked list (fast/slow pointers)",
+  "prompt_template": "Given a singly linked list Node class with .val and .next, write a function named {name}(head) that returns the value of the middle node (the second middle for even length). Use fast and slow pointers.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "middle_value",
+   "find_middle",
+   "middle_node_val",
+   "list_middle",
+   "mid_value",
+   "slow_fast_middle"
+  ],
+  "value_pool": [
+   "[1,2,3,4,5]",
+   "[1,2,3,4,5,6]",
+   "[1]",
+   "[10,20,30]",
+   "[2,4,6,8]",
+   "[5,5,5,5,5]"
+  ],
+  "run_spec": {
+   "signature": "def middle_value(head):",
+   "asserts": [
+    "class Node:\n    def __init__(self, v, n=None):\n        self.val = v; self.next = n",
+    "def _build(vals):\n    h = None\n    for v in reversed(vals): h = Node(v, h)\n    return h",
+    "assert middle_value(_build([1,2,3,4,5])) == 3",
+    "assert middle_value(_build([1,2,3,4,5,6])) == 4",
+    "assert middle_value(_build([1])) == 1"
+   ]
+  },
+  "prerequisite_concepts": [
+   "linked list (pointer manipulation)",
+   "while loop"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Advance slow by one and fast by two so slow lands on the middle — Floyd's tortoise-and-hare traversal.",
+  "ladder_order": 76
+ },
+ {
+  "id": "A077",
+  "rule": "tree-max-depth-dfs",
+  "tier": "hard",
+  "concept": "tree DFS (recursion)",
+  "prompt_template": "Given a binary tree TreeNode class with .val, .left, .right, write a function named {name}(root) that returns the maximum depth (number of nodes on the longest root-to-leaf path); 0 for an empty tree. Use recursion.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "max_depth",
+   "tree_height",
+   "max_tree_depth",
+   "depth",
+   "height",
+   "deepest_path"
+  ],
+  "value_pool": [
+   "3",
+   "0",
+   "2",
+   "1",
+   "4",
+   "5"
+  ],
+  "run_spec": {
+   "signature": "def max_depth(root):",
+   "asserts": [
+    "class TreeNode:\n    def __init__(self, v, l=None, r=None):\n        self.val = v; self.left = l; self.right = r",
+    "assert max_depth(TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))) == 3",
+    "assert max_depth(None) == 0",
+    "assert max_depth(TreeNode(1, TreeNode(2))) == 2"
+   ]
+  },
+  "prerequisite_concepts": [
+   "return statement",
+   "max with key",
+   "linked list (pointer manipulation)"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Depth is 1 plus the max of the two subtree depths, bottoming out at None — the recursive tree-DFS template.",
+  "ladder_order": 77
+ },
+ {
+  "id": "A078",
+  "rule": "heap-top-k-frequent",
+  "tier": "hard",
+  "concept": "heap (top-k)",
+  "prompt_template": "Write a function named {name}(nums, k) that returns the k most frequent elements of nums as a sorted list. Use a Counter and heapq.nlargest by frequency.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "top_k_frequent",
+   "most_frequent_k",
+   "top_k",
+   "k_most_common",
+   "frequent_k",
+   "top_frequent"
+  ],
+  "value_pool": [
+   "2",
+   "1",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "run_spec": {
+   "signature": "def top_k_frequent(nums, k):",
+   "asserts": [
+    "assert top_k_frequent([1,1,1,2,2,3], 2) == [1,2]",
+    "assert top_k_frequent([1], 1) == [1]",
+    "assert top_k_frequent([4,4,5,5,6], 2) == [4,5]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "collections.Counter",
+   "sorted with key=lambda"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Count frequencies then pull the k largest with a heap instead of a full sort — the O(n log k) top-k selection.",
+  "ladder_order": 78
+ },
+ {
+  "id": "A079",
+  "rule": "adv-kth-largest-heap",
+  "tier": "advanced",
+  "concept": "heap: kth largest",
+  "prompt_template": "Write a function named {name}(nums, k) that returns the {value}-th largest element in the list using a heap. Pass k as {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "kth_largest",
+   "find_kth_largest",
+   "kth_largest_element",
+   "nth_largest",
+   "top_k_last",
+   "select_kth"
+  ],
+  "value_pool": [
+   "2",
+   "4",
+   "1",
+   "3",
+   "5",
+   "6"
+  ],
+  "run_spec": {
+   "signature": "def {name}(nums, k):",
+   "asserts": [
+    "assert {name}([3,2,1,5,6,4], 2) == 5",
+    "assert {name}([3,2,3,1,2,4,5,5,6], 4) == 4",
+    "assert {name}([1], 1) == 1"
+   ]
+  },
+  "prerequisite_concepts": [
+   "heap (top-k)",
+   "comparison"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Maintaining a size-k min-heap for streaming top-k selection instead of a full sort.",
+  "ladder_order": 79
+ },
+ {
+  "id": "A080",
+  "rule": "intervals-merge",
+  "tier": "hard",
+  "concept": "intervals (merge overlapping)",
+  "prompt_template": "Write a function named {name}(intervals) that merges all overlapping intervals (each [start, end]) and returns the merged list. Sort by start, then fold overlaps into the last kept interval.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "merge_intervals",
+   "merge",
+   "consolidate_intervals",
+   "fold_intervals",
+   "combine_ranges",
+   "merge_ranges"
+  ],
+  "value_pool": [
+   "[[1,3],[2,6],[8,10],[15,18]]",
+   "[[1,4],[4,5]]",
+   "[[1,4],[2,3]]",
+   "[[1,4],[0,4]]",
+   "[[2,3],[4,5],[6,7],[1,10]]",
+   "[[1,4],[5,6]]"
+  ],
+  "run_spec": {
+   "signature": "def merge_intervals(intervals):",
+   "asserts": [
+    "assert merge_intervals([[1,3],[2,6],[8,10],[15,18]]) == [[1,6],[8,10],[15,18]]",
+    "assert merge_intervals([[1,4],[4,5]]) == [[1,5]]",
+    "assert merge_intervals([[1,4],[2,3]]) == [[1,4]]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "sorted with key=lambda",
+   "list literal",
+   "max with key"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Sort by start, then extend or append based on overlap with the previous end — the interval-merging sweep.",
+  "ladder_order": 80
+ },
+ {
+  "id": "A081",
+  "rule": "adv-single-number-xor",
+  "tier": "advanced",
+  "concept": "bit manipulation: XOR",
+  "prompt_template": "Write a function named {name}(nums) that returns the single element appearing once when every other element appears exactly twice. Test on the case with unique value {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "single_number",
+   "find_unique",
+   "lonely_number",
+   "the_one",
+   "unpaired",
+   "xor_unique"
+  ],
+  "value_pool": [
+   "4",
+   "1",
+   "99",
+   "7",
+   "42",
+   "13"
+  ],
+  "run_spec": {
+   "signature": "def {name}(nums):",
+   "asserts": [
+    "assert {name}([4,1,2,1,2]) == 4",
+    "assert {name}([2,2,1]) == 1",
+    "assert {name}([1]) == 1"
+   ]
+  },
+  "prerequisite_concepts": [
+   "for loop over collection",
+   "return statement"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Using x^x==0 and x^0==x so XOR-folding a list cancels all pairs, leaving the singleton.",
+  "ladder_order": 81
+ },
+ {
+  "id": "A082",
+  "rule": "adv-hamming-weight-kernighan",
+  "tier": "advanced",
+  "concept": "bit manipulation: popcount",
+  "prompt_template": "Write a function named {name}(n) that returns the number of set bits (1s) in the binary representation of the integer {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "hamming_weight",
+   "count_bits",
+   "popcount",
+   "count_set_bits",
+   "num_ones",
+   "bit_count"
+  ],
+  "value_pool": [
+   "11",
+   "128",
+   "0",
+   "255",
+   "7",
+   "2147483647"
+  ],
+  "run_spec": {
+   "signature": "def {name}(n):",
+   "asserts": [
+    "assert {name}(11) == 3",
+    "assert {name}(128) == 1 and {name}(0) == 0",
+    "assert {name}(255) == 8"
+   ]
+  },
+  "prerequisite_concepts": [
+   "bit manipulation: XOR",
+   "while loop"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "n &= n-1 clears the lowest set bit, so the loop runs exactly once per one-bit.",
+  "ladder_order": 82
+ },
+ {
+  "id": "A083",
+  "rule": "adv-generator-running-max",
+  "tier": "advanced",
+  "concept": "generators / yield",
+  "prompt_template": "Write a generator function named {name}(iterable) that lazily yields the running maximum seen so far. It must be a real generator (uses yield), verified on {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "running_max",
+   "cumulative_max",
+   "running_maximum",
+   "max_so_far",
+   "accumulate_max",
+   "lazy_running_max"
+  ],
+  "value_pool": [
+   "[3,1,4,1,5,9,2]",
+   "[1,2,3]",
+   "[5,4,3,2,1]",
+   "[2,2,2]",
+   "[-1,-5,0,3]",
+   "[10,1,10,1]"
+  ],
+  "run_spec": {
+   "signature": "def {name}(iterable):",
+   "asserts": [
+    "assert list({name}([3,1,4,1,5,9,2])) == [3,3,4,4,5,9,9]",
+    "import types; assert isinstance({name}([1]), types.GeneratorType)",
+    "assert list({name}([5,4,3,2,1])) == [5,5,5,5,5]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "for loop over collection",
+   "max with key"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Writing a lazy pipeline stage with yield that holds state across iterations without building a list.",
+  "ladder_order": 83
+ },
+ {
+  "id": "A084",
+  "rule": "adv-decorator-memoize",
+  "tier": "advanced",
+  "concept": "decorators",
+  "prompt_template": "Write a decorator named {name} that memoizes a single-argument-tuple function via a cache dict, so repeated calls with the same args are not recomputed. Verify with a call-counting fib.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "memoize",
+   "cache",
+   "memo",
+   "lru_lite",
+   "remember",
+   "cached"
+  ],
+  "value_pool": [
+   "fib",
+   "compute",
+   "expensive",
+   "f",
+   "solve",
+   "calc"
+  ],
+  "run_spec": {
+   "signature": "def {name}(fn):",
+   "asserts": [
+    "calls=[0]\n@{name}\ndef fib(n):\n    calls[0]+=1\n    return n if n<2 else fib(n-1)+fib(n-2)\nassert fib(10)==55",
+    "assert calls[0]==11",
+    "hits=[0]\n@{name}\ndef sq(x):\n    hits[0]+=1\n    return x*x\nassert sq(4)==16 and sq(4)==16 and hits[0]==1"
+   ]
+  },
+  "prerequisite_concepts": [
+   "function definition",
+   "varargs and kwargs",
+   "dict.get with default"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "A decorator returning a closure that caches results by args — the mechanics behind functools.lru_cache.",
+  "ladder_order": 84
+ },
+ {
+  "id": "A085",
+  "rule": "adv-subsets-powerset",
+  "tier": "advanced",
+  "concept": "backtracking: subsets",
+  "prompt_template": "Write a function named {name}(nums) that returns all subsets (the power set) of the input list. For a list of length k it must return 2**k subsets.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "subsets",
+   "power_set",
+   "all_subsets",
+   "powerset",
+   "enumerate_subsets",
+   "gen_subsets"
+  ],
+  "value_pool": [
+   "[1, 2, 3]",
+   "[1, 2]",
+   "[0]",
+   "[]",
+   "[4, 5, 6, 7]",
+   "[9, 8]"
+  ],
+  "run_spec": {
+   "signature": "def {name}(nums):",
+   "asserts": [
+    "assert sorted(map(sorted, {name}([1,2,3]))) == sorted(map(sorted, [[],[1],[2],[3],[1,2],[1,3],[2,3],[1,2,3]]))",
+    "assert len({name}([1,2,3,4])) == 16",
+    "assert {name}([]) == [[]]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "tree DFS (recursion)",
+   "list literal",
+   "for loop over collection"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Generating a power set by incremental extension — the canonical entry point to backtracking.",
+  "ladder_order": 85
+ },
+ {
+  "id": "A086",
+  "rule": "adv-permutations",
+  "tier": "advanced",
+  "concept": "backtracking: permutations",
+  "prompt_template": "Write a function named {name}(nums) that returns all permutations of the distinct integers in the list, as a list of lists. It must return k! permutations for a length-k input.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "permute",
+   "all_permutations",
+   "gen_permutations",
+   "arrange",
+   "orderings"
+  ],
+  "value_pool": [
+   "[1, 2, 3]",
+   "[0, 1]",
+   "[7]",
+   "[1, 2]",
+   "[3, 4, 5]",
+   "[2, 9]"
+  ],
+  "run_spec": {
+   "signature": "def {name}(nums):",
+   "asserts": [
+    "assert sorted({name}([1,2,3])) == sorted([[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]])",
+    "assert len({name}([1,2,3,4])) == 24",
+    "assert {name}([7]) == [[7]]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "backtracking: subsets",
+   "swap via tuple unpacking"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Choose/explore/un-choose backtracking with used-element pruning.",
+  "ladder_order": 86
+ },
+ {
+  "id": "A087",
+  "rule": "adv-combination-sum",
+  "tier": "advanced",
+  "concept": "backtracking: combination sum",
+  "prompt_template": "Write a function named {name}(candidates, target) that returns all unique combinations of candidates (each usable unlimited times) that sum to {value}. Pass target as the {value} argument.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "combination_sum",
+   "combo_sum",
+   "find_combinations",
+   "sum_combinations",
+   "combinations_to_target",
+   "coin_combos"
+  ],
+  "value_pool": [
+   "7",
+   "8",
+   "5",
+   "10",
+   "6",
+   "4"
+  ],
+  "run_spec": {
+   "signature": "def {name}(candidates, target):",
+   "asserts": [
+    "assert sorted(map(sorted, {name}([2,3,6,7], 7))) == sorted(map(sorted, [[2,2,3],[7]]))",
+    "assert sorted(map(sorted, {name}([2,3,5], 8))) == sorted(map(sorted, [[2,2,2,2],[2,3,3],[3,5]]))",
+    "assert {name}([2], 1) == []"
+   ]
+  },
+  "prerequisite_concepts": [
+   "backtracking: subsets",
+   "tree DFS (recursion)"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Backtracking with element reuse and start-index pruning to avoid duplicate combinations.",
+  "ladder_order": 87
+ },
+ {
+  "id": "A088",
+  "rule": "adv-n-queens-count",
+  "tier": "advanced",
+  "concept": "backtracking: N-queens",
+  "prompt_template": "Write a function named {name}(n) that returns the number of distinct solutions to placing {value} non-attacking queens on an n x n board (the N-queens count). Pass n as {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "total_n_queens",
+   "count_n_queens",
+   "n_queens",
+   "solve_n_queens_count",
+   "queens_solutions",
+   "count_queens"
+  ],
+  "value_pool": [
+   "4",
+   "5",
+   "6",
+   "8",
+   "1",
+   "7"
+  ],
+  "run_spec": {
+   "signature": "def {name}(n):",
+   "asserts": [
+    "assert {name}(4) == 2",
+    "assert {name}(1) == 1",
+    "assert {name}(8) == 92"
+   ]
+  },
+  "prerequisite_concepts": [
+   "backtracking: permutations",
+   "set literal"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "Constraint-propagation backtracking using column and diagonal (r-c, r+c) sets to prune.",
+  "ladder_order": 88
+ },
+ {
+  "id": "A089",
+  "rule": "adv-coin-change-min",
+  "tier": "advanced",
+  "concept": "1-D DP: coin change",
+  "prompt_template": "Write a function named {name}(coins, amount) that returns the minimum number of coins summing to {value}, or -1 if impossible. Pass amount as {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "coin_change",
+   "min_coins",
+   "fewest_coins",
+   "coin_change_min",
+   "change_making",
+   "min_coin_count"
+  ],
+  "value_pool": [
+   "11",
+   "3",
+   "0",
+   "6",
+   "27",
+   "100"
+  ],
+  "run_spec": {
+   "signature": "def {name}(coins, amount):",
+   "asserts": [
+    "assert {name}([1,2,5], 11) == 3",
+    "assert {name}([2], 3) == -1",
+    "assert {name}([1], 0) == 0"
+   ]
+  },
+  "prerequisite_concepts": [
+   "tree DFS (recursion)",
+   "dict.get with default",
+   "for loop with range"
+  ],
+  "difficulty": 8,
+  "why_it_teaches": "Unbounded 1-D DP: build a min-cost table by iterating amounts over coin choices.",
+  "ladder_order": 89
+ },
+ {
+  "id": "A090",
+  "rule": "adv-longest-increasing-subsequence",
+  "tier": "advanced",
+  "concept": "1-D DP: LIS",
+  "prompt_template": "Write a function named {name}(nums) that returns the length of the longest strictly increasing subsequence of the list {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "length_of_lis",
+   "lis_length",
+   "longest_increasing_subsequence",
+   "lis",
+   "longest_increasing",
+   "max_increasing_len"
+  ],
+  "value_pool": [
+   "[10, 9, 2, 5, 3, 7, 101, 18]",
+   "[0, 1, 0, 3, 2, 3]",
+   "[7, 7, 7, 7]",
+   "[1, 2, 3, 4]",
+   "[4, 3, 2, 1]",
+   "[3, 1, 8, 2, 5]"
+  ],
+  "run_spec": {
+   "signature": "def {name}(nums):",
+   "asserts": [
+    "assert {name}([10,9,2,5,3,7,101,18]) == 4",
+    "assert {name}([7,7,7,7]) == 1",
+    "assert {name}([0,1,0,3,2,3]) == 4"
+   ]
+  },
+  "prerequisite_concepts": [
+   "1-D DP: coin change",
+   "binary search"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "O(n^2) DP or O(n log n) patience-sorting tails array for subsequence optimization.",
+  "ladder_order": 90
+ },
+ {
+  "id": "A091",
+  "rule": "adv-edit-distance",
+  "tier": "advanced",
+  "concept": "2-D DP: edit distance",
+  "prompt_template": "Write a function named {name}(a, b) returning the Levenshtein edit distance (min insert/delete/replace ops) to turn a into b. Verify it on the {value} pair.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "edit_distance",
+   "levenshtein",
+   "min_edit_distance",
+   "edit_dist",
+   "word_distance",
+   "min_operations"
+  ],
+  "value_pool": [
+   "horse->ros",
+   "intention->execution",
+   "empty->abc",
+   "abc->abc",
+   "sunday->saturday",
+   "kitten->sitting"
+  ],
+  "run_spec": {
+   "signature": "def {name}(a, b):",
+   "asserts": [
+    "assert {name}('horse', 'ros') == 3",
+    "assert {name}('intention', 'execution') == 5",
+    "assert {name}('', 'abc') == 3 and {name}('abc', 'abc') == 0"
+   ]
+  },
+  "prerequisite_concepts": [
+   "1-D DP: coin change",
+   "slicing"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "Classic 2-D DP grid with the insert/delete/replace recurrence and edge-row initialization.",
+  "ladder_order": 91
+ },
+ {
+  "id": "A092",
+  "rule": "adv-knapsack-01",
+  "tier": "advanced",
+  "concept": "2-D DP: 0/1 knapsack",
+  "prompt_template": "Write a function named {name}(weights, values, capacity) returning the max total value of a subset of items whose weights fit within capacity {value}. Each item used at most once.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "knapsack",
+   "knapsack_01",
+   "max_value",
+   "zero_one_knapsack",
+   "best_value",
+   "pack_max"
+  ],
+  "value_pool": [
+   "7",
+   "5",
+   "10",
+   "8",
+   "6",
+   "15"
+  ],
+  "run_spec": {
+   "signature": "def {name}(weights, values, capacity):",
+   "asserts": [
+    "assert {name}([1,3,4,5], [1,4,5,7], 7) == 9",
+    "assert {name}([2,3,4], [3,4,5], 5) == 7",
+    "assert {name}([5], [10], 4) == 0"
+   ]
+  },
+  "prerequisite_concepts": [
+   "1-D DP: coin change",
+   "2-D DP: edit distance"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "The 0/1 knapsack recurrence, and the reverse-capacity 1-D rolling optimization that enforces single use.",
+  "ladder_order": 92
+ },
+ {
+  "id": "A093",
+  "rule": "adv-word-break-dp",
+  "tier": "advanced",
+  "concept": "hard: word break DP",
+  "prompt_template": "This is a very hard problem. Write a function named {name}(s, words) returning True iff s can be segmented into a space-separated sequence of one or more words from the dictionary. Verify on {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "word_break",
+   "can_segment",
+   "word_break_possible",
+   "is_segmentable",
+   "breakable",
+   "can_break"
+  ],
+  "value_pool": [
+   "leetcode",
+   "applepenapple",
+   "catsandog",
+   "aaaaa",
+   "penapple",
+   "codecode"
+  ],
+  "run_spec": {
+   "signature": "def {name}(s, words):",
+   "asserts": [
+    "assert {name}('leetcode', ['leet','code']) == True",
+    "assert {name}('applepenapple', ['apple','pen']) == True",
+    "assert {name}('catsandog', ['cats','dog','sand','and','cat']) == False"
+   ]
+  },
+  "prerequisite_concepts": [
+   "1-D DP: coin change",
+   "slicing",
+   "membership test"
+  ],
+  "difficulty": 10,
+  "why_it_teaches": "1-D reachability DP over string prefixes: dp[i] true if some j<i is reachable and s[j:i] is a word.",
+  "ladder_order": 93
+ },
+ {
+  "id": "A094",
+  "rule": "adv-longest-palindromic-substring",
+  "tier": "advanced",
+  "concept": "hard: longest palindrome",
+  "prompt_template": "This is a genuinely hard problem. Write a function named {name}(s) returning the longest palindromic substring of {value} (any valid one if tied), using expand-around-center.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "longest_palindrome",
+   "longest_palindromic_substring",
+   "longest_palin",
+   "max_palindrome",
+   "biggest_palindrome",
+   "lps"
+  ],
+  "value_pool": [
+   "babad",
+   "cbbd",
+   "racecar",
+   "forgeeksskeegfor",
+   "abacdfgdcaba",
+   "aacabdkacaa"
+  ],
+  "run_spec": {
+   "signature": "def {name}(s):",
+   "asserts": [
+    "assert {name}('babad') in ('bab','aba')",
+    "assert {name}('cbbd') == 'bb'",
+    "assert {name}('racecar') == 'racecar' and {name}('') == ''"
+   ]
+  },
+  "prerequisite_concepts": [
+   "2-D DP: edit distance",
+   "two pointers (converging)"
+  ],
+  "difficulty": 10,
+  "why_it_teaches": "Expand-around-center over both odd and even centers, tracking the widest palindrome in O(n^2).",
+  "ladder_order": 94
+ },
+ {
+  "id": "A095",
+  "rule": "adv-trapping-rain-water",
+  "tier": "advanced",
+  "concept": "hard: trapping rain water",
+  "prompt_template": "This is a very hard problem in Python. Write a function named {name}(height) that returns the total units of water trapped between the bars of {value}, ideally with two pointers.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "trap",
+   "trapping_rain_water",
+   "trapped_water",
+   "rain_water",
+   "water_trapped",
+   "trap_water"
+  ],
+  "value_pool": [
+   "[0,1,0,2,1,0,1,3,2,1,2,1]",
+   "[4,2,0,3,2,5]",
+   "[3,0,2,0,4]",
+   "[1,1,1,1]",
+   "[5,4,1,2]",
+   "[2,0,2]"
+  ],
+  "run_spec": {
+   "signature": "def {name}(height):",
+   "asserts": [
+    "assert {name}([0,1,0,2,1,0,1,3,2,1,2,1]) == 6",
+    "assert {name}([4,2,0,3,2,5]) == 9",
+    "assert {name}([2,0,2]) == 2 and {name}([1,1,1,1]) == 0"
+   ]
+  },
+  "prerequisite_concepts": [
+   "monotonic stack",
+   "two pointers (converging)"
+  ],
+  "difficulty": 10,
+  "why_it_teaches": "The two-pointer trapping-water invariant: water at each bar is bounded by the smaller of the max walls.",
+  "ladder_order": 95
+ },
+ {
+  "id": "A096",
+  "rule": "adv-median-two-sorted-arrays",
+  "tier": "advanced",
+  "concept": "hard: median of two sorted arrays",
+  "prompt_template": "This is a hard problem. Write a function named {name}(a, b) returning the median (a float) of the combined sorted values of two lists. Verify the case yielding {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "find_median",
+   "median_two_sorted",
+   "median_of_arrays",
+   "two_sorted_median",
+   "combined_median",
+   "median"
+  ],
+  "value_pool": [
+   "2.0",
+   "2.5",
+   "3.0",
+   "1.5",
+   "0.0",
+   "4.5"
+  ],
+  "run_spec": {
+   "signature": "def {name}(a, b):",
+   "asserts": [
+    "assert {name}([1,3], [2]) == 2.0",
+    "assert {name}([1,2], [3,4]) == 2.5",
+    "assert {name}([], [1]) == 1.0 and {name}([0,0], [0,0]) == 0.0"
+   ]
+  },
+  "prerequisite_concepts": [
+   "hard: longest palindrome",
+   "binary search"
+  ],
+  "difficulty": 10,
+  "why_it_teaches": "Median-of-two-sorted-arrays: correct even/odd handling and the partition invariant behind the log-time solution.",
+  "ladder_order": 96
+ },
+ {
+  "id": "A097",
+  "rule": "adv-topological-sort",
+  "tier": "advanced",
+  "concept": "graph: topological sort",
+  "prompt_template": "Write a function named {name}(n, edges) that returns a valid topological ordering of {value} nodes (0..n-1) given directed edges [u, v] (u before v), or [] if a cycle exists.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "topological_sort",
+   "topo_sort",
+   "topo_order",
+   "order_tasks",
+   "course_order",
+   "toposort"
+  ],
+  "value_pool": [
+   "4",
+   "6",
+   "3",
+   "5",
+   "2",
+   "8"
+  ],
+  "run_spec": {
+   "signature": "def {name}(n, edges):",
+   "asserts": [
+    "o = {name}(4, [[0,1],[0,2],[1,3],[2,3]]); pos = {v:i for i,v in enumerate(o)}; assert len(o)==4 and all(pos[u]<pos[v] for u,v in [[0,1],[0,2],[1,3],[2,3]])",
+    "assert {name}(2, [[0,1],[1,0]]) == []",
+    "assert sorted({name}(3, [])) == [0,1,2]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "hash map (two-sum)",
+   "for loop over collection"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "Kahn's algorithm: in-degree bookkeeping with a queue, detecting cycles when the order is incomplete.",
+  "ladder_order": 97
+ },
+ {
+  "id": "A098",
+  "rule": "adv-union-find-components",
+  "tier": "advanced",
+  "concept": "graph: union-find",
+  "prompt_template": "Write a function named {name}(n, edges) that returns the number of connected components among {value} nodes (0..n-1) linked by undirected edges, using union-find.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "count_components",
+   "num_components",
+   "connected_components",
+   "count_connected",
+   "components",
+   "union_find_count"
+  ],
+  "value_pool": [
+   "5",
+   "6",
+   "4",
+   "3",
+   "7",
+   "2"
+  ],
+  "run_spec": {
+   "signature": "def {name}(n, edges):",
+   "asserts": [
+    "assert {name}(5, [[0,1],[1,2],[3,4]]) == 2",
+    "assert {name}(5, [[0,1],[1,2],[2,3],[3,4]]) == 1",
+    "assert {name}(4, []) == 4"
+   ]
+  },
+  "prerequisite_concepts": [
+   "graph: topological sort",
+   "tree DFS (recursion)"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "Disjoint-set union with find + path compression, decrementing a component counter on each merge.",
+  "ladder_order": 98
+ },
+ {
+  "id": "A099",
+  "rule": "adv-dijkstra-shortest-path",
+  "tier": "advanced",
+  "concept": "graph: Dijkstra",
+  "prompt_template": "Write a function named {name}(n, edges, src, dst) returning the shortest path weight from src to dst in an undirected weighted graph of {value} nodes; edges are [u, v, w]. Use a heap.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "dijkstra",
+   "shortest_path",
+   "min_path_weight",
+   "shortest_dist",
+   "dijkstra_path",
+   "min_distance"
+  ],
+  "value_pool": [
+   "5",
+   "4",
+   "6",
+   "3",
+   "7",
+   "8"
+  ],
+  "run_spec": {
+   "signature": "def {name}(n, edges, src, dst):",
+   "asserts": [
+    "assert {name}(5, [[0,1,4],[0,2,1],[2,1,2],[1,3,1],[2,3,5]], 0, 3) == 4",
+    "assert {name}(2, [[0,1,7]], 0, 1) == 7",
+    "assert {name}(3, [[0,1,1]], 0, 2) == float('inf')"
+   ]
+  },
+  "prerequisite_concepts": [
+   "graph: union-find",
+   "heap (top-k)"
+  ],
+  "difficulty": 10,
+  "why_it_teaches": "Greedy shortest-path relaxation with a min-heap frontier and stale-entry skipping.",
+  "ladder_order": 99
+ },
+ {
+  "id": "A100",
+  "rule": "adv-trie-insert-search",
+  "tier": "advanced",
+  "concept": "trie",
+  "prompt_template": "Write a function named {name}(words, queries) that builds a trie from words and returns a list of booleans, one per query, True iff the query is an exact inserted word. Test with the word {value}.",
+  "grader_type": "run",
+  "status": "pending-run-grader",
+  "name_pool": [
+   "trie_contains",
+   "build_and_search",
+   "trie_lookup",
+   "word_membership",
+   "trie_search",
+   "prefix_tree_search"
+  ],
+  "value_pool": [
+   "apple",
+   "banana",
+   "code",
+   "trie",
+   "hello",
+   "python"
+  ],
+  "run_spec": {
+   "signature": "def {name}(words, queries):",
+   "asserts": [
+    "assert {name}(['apple'], ['apple','app','appl']) == [True, False, False]",
+    "assert {name}(['a','ab','abc'], ['a','ab','abc','abcd']) == [True, True, True, False]",
+    "assert {name}([], ['x']) == [False]"
+   ]
+  },
+  "prerequisite_concepts": [
+   "dict.get with default",
+   "graph: union-find",
+   "for loop over collection"
+  ],
+  "difficulty": 9,
+  "why_it_teaches": "Building a prefix tree of nested dicts with an end-of-word sentinel and exact-match search.",
+  "ladder_order": 100
+ }
+]

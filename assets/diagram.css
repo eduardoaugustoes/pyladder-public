@@ -1,0 +1,129 @@
+/* Diagram components — inline SVG figures shared across lessons.
+   Layered on top of lesson.css; declares no palette of its own, so every
+   drawing inherits the page's light/dark tokens through `currentColor`. */
+
+figure {
+  margin: 1.8rem 0;
+  padding: 0;
+}
+
+figure svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  color: var(--ink);          /* every stroke/label uses currentColor */
+}
+
+figcaption {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-top: 0.7rem;
+  text-align: left;
+  /* A caption is prose, so it obeys the prose measure even though its figure
+     is allowed to break out to the wide column. Left at the figure's width it
+     starts left of the body text and ends right of it, reading as a loose
+     element floating beside the page rather than part of it. Centring the
+     caption block keeps it aligned under the drawing it describes. */
+  max-width: var(--measure);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+figcaption strong { color: var(--ink); }
+
+/* A row of frames telling one story step by step. Each frame is its own
+   figure-like block; they stack on narrow screens rather than shrinking to
+   illegibility. */
+
+.frames {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.6rem 0;
+}
+
+.frame-label {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin: 0 0 0.15rem;
+}
+
+/* Cells of a drawn string. The two states that carry meaning: inside the
+   window, and ruled out. Everything else is plain. */
+
+.cell-in    { fill: color-mix(in srgb, var(--good) 20%, transparent); }
+.cell-out   { fill: transparent; }
+.cell-clash { fill: color-mix(in srgb, var(--bad) 26%, transparent); }
+
+.cell-box   { stroke: var(--rule); stroke-width: 1; }
+.cell-char  { font-family: ui-monospace, Menlo, monospace; font-size: 15px;
+              text-anchor: middle; fill: var(--ink); }
+.cell-idx   { font-family: ui-monospace, Menlo, monospace; font-size: 9px;
+              text-anchor: middle; fill: var(--ink-faint); }
+
+.marker     { font-family: ui-monospace, Menlo, monospace; font-size: 10px;
+              text-anchor: middle; fill: var(--accent); font-weight: 600; }
+.marker-line { stroke: var(--accent); stroke-width: 1.5; }
+
+.note       { font-family: et-book, Palatino, Georgia, serif; font-size: 12px;
+              fill: var(--ink-soft); }
+.note-good  { fill: var(--good); }
+.note-bad   { fill: var(--bad); }
+
+@media print {
+  figure { page-break-inside: avoid; }
+  .frames { page-break-inside: avoid; }
+}
+
+/* ---- Side-by-side comparison ---------------------------------------------
+   Two traces of the SAME input under different rules. The whole point is the
+   contrast, so both must be on screen at once — stacking them forces the
+   reader to hold four frames in their head and compare from memory, which is
+   exactly the work the picture was supposed to remove. */
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 1.8rem 0;
+  align-items: start;
+}
+
+.compare > figure { margin: 0; }
+
+/* A heading on each side, so you know which rule you are looking at before
+   you start tracing rather than after. */
+.compare-head {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.compare-slow .compare-head { color: var(--ink-soft); }
+.compare-fast .compare-head { color: var(--good); }
+
+@media (max-width: 46rem) {
+  .compare { grid-template-columns: 1fr; }
+}
+
+/* Re-done work: correct, but already known. Distinct from .cell-clash (red),
+   which means "this broke the rule". Section 2's rescan breaks no rule — it
+   only repeats itself — so it must not borrow the error colour. */
+.cell-redo { fill: var(--accent); opacity: 0.28; }
+.note-redo { fill: var(--ink-soft); }
+
+/* A figure with few cells should not be blown up to fill the wide column.
+   The viewBox scales to its container, so a 4-cell trace in a 58rem column
+   renders at cartoon size. Cap the drawing width and centre it. */
+figure svg { max-width: min(100%, 30rem); }
+
+/* Traces meant to be compared side by side keep their own cap, set by the
+   .compare grid column rather than this one. */
+.compare figure svg { max-width: 100%; }

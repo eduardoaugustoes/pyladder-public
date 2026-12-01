@@ -1,0 +1,698 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P9, first half (inheritance and abstract classes, interfaces, traits, late static binding, magic methods, signature variance and anonymous classes; concepts 59-65 of the course design, slice B8). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b8",
+  "title": "PHP P9: inheritance, interfaces, traits and magic methods, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/language.oop5.inheritance.php",
+    "https://www.php.net/manual/en/language.oop5.interfaces.php",
+    "https://www.php.net/manual/en/language.oop5.traits.php",
+    "https://www.php.net/manual/en/language.oop5.magic.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "child-ctor-skips-parent",
+      "shape": "distinction",
+      "concept": "php-inheritance-and-abstract",
+      "twin_of": "child-calls-parent-constructor",
+      "front": "What does this print?\n\nclass A {\n    public function __construct() {\n        echo \"A\";\n    }\n}\nclass B extends A {\n    public function __construct() {\n        echo \"B\";\n    }\n}\nnew B();",
+      "back": "B. B has its own constructor, so only it runs. A's constructor runs only if B calls parent::__construct().",
+      "options": [
+        "B",
+        "AB",
+        "BA"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The child's constructor replaces the parent's.",
+        "PHP does not call the parent constructor first.",
+        "PHP does not call the parent constructor afterwards either."
+      ]
+    },
+    {
+      "id": "inherited-ctor-runs",
+      "shape": "distinction",
+      "concept": "php-inheritance-and-abstract",
+      "twin_of": "child-calls-parent-constructor",
+      "front": "What does this print?\n\nclass A {\n    public function __construct() {\n        echo \"A\";\n    }\n}\nclass B extends A {}\nnew B();",
+      "back": "A. B defines no constructor, so it inherits A's, which runs like any inherited method.",
+      "options": [
+        "nothing",
+        "A",
+        "AB"
+      ],
+      "answer": 1,
+      "why": [
+        "An inherited constructor still runs.",
+        "Correct. With no constructor of its own, B uses A's.",
+        "B has no constructor that could echo B."
+      ]
+    },
+    {
+      "id": "uninitialized-parent-property",
+      "shape": "distinction",
+      "concept": "php-inheritance-and-abstract",
+      "twin_of": "child-calls-parent-constructor",
+      "front": "What does this print?\n\nclass Animal {\n    public function __construct(protected string $name) {}\n\n    public function describe(): string {\n        return $this->name;\n    }\n}\nclass Dog extends Animal {\n    public function __construct(string $name, private int $legs) {}\n}\necho (new Dog(\"Rex\", 4))->describe();",
+      "back": "An Error: Typed property Animal::$name must not be accessed before initialization. Dog's constructor never called parent::__construct($name), so $name was never set.",
+      "options": [
+        "Rex",
+        "Error",
+        "\"\""
+      ],
+      "answer": 1,
+      "why": [
+        "Only parent::__construct($name) would have stored Rex.",
+        "Correct. The parent's promoted property was never initialized.",
+        "A typed property with no value is not an empty string; reading it is an Error."
+      ]
+    },
+    {
+      "id": "abstract-not-instantiable",
+      "shape": "distinction",
+      "concept": "php-inheritance-and-abstract",
+      "twin_of": "abstract-method-subclass-implements",
+      "front": "What does this print?\n\nabstract class Shape {\n    public function name(): string {\n        return \"shape\";\n    }\n}\necho (new Shape())->name();",
+      "back": "An Error: Cannot instantiate abstract class Shape. abstract forbids new on the class itself, even when it has no abstract method.",
+      "options": [
+        "shape",
+        "Warning",
+        "Error"
+      ],
+      "answer": 2,
+      "why": [
+        "abstract forbids new Shape() whatever its methods are.",
+        "It is an Error, not a Warning; the script stops.",
+        "Correct. Only a concrete child can be instantiated."
+      ]
+    },
+    {
+      "id": "missing-abstract-method",
+      "shape": "distinction",
+      "concept": "php-inheritance-and-abstract",
+      "twin_of": "abstract-method-subclass-implements",
+      "front": "What does this print?\n\nabstract class Shape {\n    abstract public function area(): float;\n}\nclass Dot extends Shape {}\necho \"ready\";",
+      "back": "Fatal error: Class Dot contains 1 abstract method and must therefore be declared abstract or implement the remaining method (Shape::area). The check runs when Dot is declared, so ready is never printed.",
+      "options": [
+        "ready",
+        "Fatal error",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "PHP checks the class at declaration, before echo runs.",
+        "Correct. A child must implement every abstract method.",
+        "It is fatal, not a Warning; nothing runs after it."
+      ]
+    },
+    {
+      "id": "parent-call-in-override",
+      "shape": "distinction",
+      "concept": "php-inheritance-and-abstract",
+      "twin_of": "abstract-method-subclass-implements",
+      "front": "What does this print?\n\nclass Base {\n    public function tag(): string {\n        return \"b\";\n    }\n}\nclass Child extends Base {\n    public function tag(): string {\n        return parent::tag() . \"c\";\n    }\n}\necho (new Child())->tag();",
+      "back": "bc. parent::tag() calls Base's version of the method that Child overrides, on the same object.",
+      "options": [
+        "c",
+        "bc",
+        "cb"
+      ],
+      "answer": 1,
+      "why": [
+        "parent::tag() adds Base's \"b\" first.",
+        "Correct. The parent's result comes first, then \"c\".",
+        "The concatenation puts parent::tag() on the left."
+      ]
+    },
+    {
+      "id": "nominal-not-structural",
+      "shape": "distinction",
+      "concept": "php-interfaces",
+      "twin_of": "parameter-typed-by-interface",
+      "front": "What does this print?\n\ninterface Greeter {\n    public function greet(): string;\n}\nclass Twin {\n    public function greet(): string {\n        return \"hello\";\n    }\n}\nfunction call(Greeter $g): string {\n    return $g->greet();\n}\necho call(new Twin());",
+      "back": "A TypeError: call(): Argument #1 ($g) must be of type Greeter, Twin given. Twin has the method but never says implements Greeter.",
+      "options": [
+        "hello",
+        "TypeError",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "Python's Protocol would match by shape; PHP does not.",
+        "Correct. PHP checks the declared interface name.",
+        "A wrong argument type is a TypeError, which stops the script."
+      ]
+    },
+    {
+      "id": "untyped-param-duck-types",
+      "shape": "distinction",
+      "concept": "php-interfaces",
+      "twin_of": "parameter-typed-by-interface",
+      "front": "What does this print?\n\nclass Twin {\n    public function greet(): string {\n        return \"hello\";\n    }\n}\nfunction call($g): string {\n    return $g->greet();\n}\necho call(new Twin());",
+      "back": "hello. With no type on $g, PHP accepts any value and simply calls greet() on it: duck typing. Only a typed parameter checks the interface.",
+      "options": [
+        "TypeError",
+        "Warning",
+        "hello"
+      ],
+      "answer": 2,
+      "why": [
+        "An untyped parameter is never checked.",
+        "The method exists, so the call just works.",
+        "Correct. Untyped parameters accept anything."
+      ]
+    },
+    {
+      "id": "missing-interface-method",
+      "shape": "distinction",
+      "concept": "php-interfaces",
+      "twin_of": "interface-two-implementations",
+      "front": "What does this print?\n\ninterface Shape {\n    public function area(): int;\n}\nclass Dot implements Shape {}\necho \"ready\";",
+      "back": "Fatal error: Class Dot contains 1 abstract method and must therefore be declared abstract or implement the remaining method (Shape::area). An interface's methods count as abstract methods of the class.",
+      "options": [
+        "Fatal error",
+        "ready",
+        "Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The class declaration fails before echo runs.",
+        "PHP checks the promise when Dot is declared.",
+        "It is fatal; nothing runs after it."
+      ]
+    },
+    {
+      "id": "instanceof-interface",
+      "shape": "distinction",
+      "concept": "php-interfaces",
+      "twin_of": "interface-two-implementations",
+      "front": "What does this print?\n\ninterface A {}\ninterface B {}\nclass C implements A, B {}\n$c = new C();\nvar_dump($c instanceof B);",
+      "back": "bool(true). C implements both interfaces, and instanceof is true for each of them.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "Fatal error"
+      ],
+      "answer": 1,
+      "why": [
+        "instanceof is true for every interface the class implements.",
+        "Correct. One class may implement many interfaces.",
+        "Implementing two interfaces is allowed."
+      ]
+    },
+    {
+      "id": "interface-constant",
+      "shape": "distinction",
+      "concept": "php-interfaces",
+      "twin_of": "interface-two-implementations",
+      "front": "What does this print?\n\ninterface Sized {\n    const UNIT = \"cm\";\n}\nclass Box implements Sized {}\necho Box::UNIT;",
+      "back": "cm. A constant declared in an interface belongs to every class that implements it.",
+      "options": [
+        "UNIT",
+        "cm",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "Box::UNIT reads the constant's value, not its name.",
+        "Correct. Box inherits the interface constant.",
+        "The constant is visible through the implementing class."
+      ]
+    },
+    {
+      "id": "trait-not-a-type",
+      "shape": "distinction",
+      "concept": "php-traits",
+      "twin_of": "trait-shared-method",
+      "front": "What does this print?\n\ntrait Named {\n    public function name(): string {\n        return \"n\";\n    }\n}\nclass Tag {\n    use Named;\n}\nvar_dump(new Tag() instanceof Named);",
+      "back": "bool(false). A trait is copied into the class; it is not a type, so instanceof a trait is always false. Use an interface for a type.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Fatal error"
+      ],
+      "answer": 1,
+      "why": [
+        "That would hold for an interface or a parent class.",
+        "Correct. Traits share code, not type.",
+        "instanceof with a trait name is legal; it is just false."
+      ]
+    },
+    {
+      "id": "trait-property-per-class",
+      "shape": "distinction",
+      "concept": "php-traits",
+      "twin_of": "trait-shared-method",
+      "front": "What does this print?\n\ntrait Counts {\n    private int $n = 0;\n\n    public function inc(): int {\n        $this->n++;\n        return $this->n;\n    }\n}\nclass A {\n    use Counts;\n}\nclass B {\n    use Counts;\n}\n$a = new A();\n$a->inc();\n$a->inc();\necho (new B())->inc();",
+      "back": "1. Each class that uses the trait gets its own copy of $n, and each object its own value; B's counter starts at 0.",
+      "options": [
+        "3",
+        "1",
+        "2"
+      ],
+      "answer": 1,
+      "why": [
+        "The trait's property is not shared between classes.",
+        "Correct. B's object has its own $n.",
+        "A's two calls never touch B's object."
+      ]
+    },
+    {
+      "id": "class-method-beats-trait",
+      "shape": "distinction",
+      "concept": "php-traits",
+      "twin_of": "trait-shared-method",
+      "front": "What does this print?\n\ntrait T {\n    public function hi(): string {\n        return \"trait\";\n    }\n}\nclass C {\n    use T;\n\n    public function hi(): string {\n        return \"class\";\n    }\n}\necho (new C())->hi();",
+      "back": "class. A method the class defines itself wins over the trait's method of the same name.",
+      "options": [
+        "trait",
+        "Fatal error",
+        "class"
+      ],
+      "answer": 2,
+      "why": [
+        "The class's own method takes precedence over the trait's.",
+        "Only two traits clashing is fatal; the class may override a trait.",
+        "Correct. Class beats trait, and trait beats an inherited method."
+      ]
+    },
+    {
+      "id": "trait-collision-fatal",
+      "shape": "distinction",
+      "concept": "php-traits",
+      "twin_of": "trait-conflict-insteadof",
+      "front": "What does this print?\n\ntrait A {\n    public function hi(): string {\n        return \"A\";\n    }\n}\ntrait B {\n    public function hi(): string {\n        return \"B\";\n    }\n}\nclass C {\n    use A, B;\n}\necho (new C())->hi();",
+      "back": "Fatal error: Trait method B::hi has not been applied as C::hi, because of collision with A::hi. PHP does not choose by order; write insteadof.",
+      "options": [
+        "A",
+        "B",
+        "Fatal"
+      ],
+      "answer": 2,
+      "why": [
+        "Python's MRO would pick the first base; PHP refuses.",
+        "The last trait does not win either.",
+        "Correct. A Fatal error; resolve it with insteadof."
+      ]
+    },
+    {
+      "id": "trait-alias-keeps-other",
+      "shape": "distinction",
+      "concept": "php-traits",
+      "twin_of": "trait-conflict-insteadof",
+      "front": "What does this print?\n\ntrait A {\n    public function hi(): string {\n        return \"A\";\n    }\n}\ntrait B {\n    public function hi(): string {\n        return \"B\";\n    }\n}\nclass C {\n    use A, B {\n        A::hi insteadof B;\n        B::hi as hiB;\n    }\n}\n$c = new C();\necho $c->hi() . $c->hiB();",
+      "back": "AB. insteadof makes A's hi() the class's hi(); as keeps B's version reachable as hiB().",
+      "options": [
+        "AB",
+        "BA",
+        "AA"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. hi() is A's, hiB() is B's.",
+        "insteadof chose A for hi().",
+        "as gives B's method a second name, so hiB() returns B."
+      ]
+    },
+    {
+      "id": "self-in-parent-who",
+      "shape": "distinction",
+      "concept": "php-late-static-binding",
+      "twin_of": "predict-self-vs-static",
+      "front": "What does this print?\n\nclass P {\n    public static function who(): string {\n        return \"P\";\n    }\n\n    public static function call(): string {\n        return self::who();\n    }\n}\nclass C extends P {\n    public static function who(): string {\n        return \"C\";\n    }\n}\necho C::call();",
+      "back": "P. self:: is the class that holds the code, P, wherever the call started.",
+      "options": [
+        "P",
+        "C",
+        "PC"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. self:: is bound when the code is written.",
+        "That needs static::who().",
+        "Only one method runs."
+      ]
+    },
+    {
+      "id": "static-in-parent-who",
+      "shape": "distinction",
+      "concept": "php-late-static-binding",
+      "twin_of": "predict-self-vs-static",
+      "front": "What does this print?\n\nclass P {\n    public static function who(): string {\n        return \"P\";\n    }\n\n    public static function call(): string {\n        return static::who();\n    }\n}\nclass C extends P {\n    public static function who(): string {\n        return \"C\";\n    }\n}\necho C::call() . P::call();",
+      "back": "CP. static:: follows the class the call was made on: C for C::call(), P for P::call().",
+      "options": [
+        "PP",
+        "CC",
+        "CP"
+      ],
+      "answer": 2,
+      "why": [
+        "That is what self:: would print.",
+        "P::call() starts at P, so static is P there.",
+        "Correct. Each call resolves static to its own called class."
+      ]
+    },
+    {
+      "id": "new-self-builds-parent",
+      "shape": "distinction",
+      "concept": "php-late-static-binding",
+      "twin_of": "new-static-factory",
+      "front": "What does this print?\n\nclass Model {\n    public static function create(): self {\n        return new self();\n    }\n}\nclass User extends Model {}\nvar_dump(User::create() instanceof User);",
+      "back": "bool(false). new self() builds Model, the class that holds the code. new static() would build User.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs new static().",
+        "Correct. self is fixed to Model.",
+        "The factory works; it just builds the parent."
+      ]
+    },
+    {
+      "id": "static-constant-from-this",
+      "shape": "distinction",
+      "concept": "php-late-static-binding",
+      "twin_of": "new-static-factory",
+      "front": "What does this print?\n\nclass Animal {\n    const SOUND = \"...\";\n\n    public function speak(): string {\n        return self::SOUND . static::SOUND;\n    }\n}\nclass Cat extends Animal {\n    const SOUND = \"meow\";\n}\necho (new Cat())->speak();",
+      "back": "...meow. self::SOUND is Animal's constant; static::SOUND is the constant of the object's real class, Cat.",
+      "options": [
+        "meowmeow",
+        "......",
+        "...meow"
+      ],
+      "answer": 2,
+      "why": [
+        "self::SOUND stays Animal's.",
+        "static::SOUND follows the object's class, Cat.",
+        "Correct. self is fixed, static follows the object."
+      ]
+    },
+    {
+      "id": "echo-object-without-tostring",
+      "shape": "distinction",
+      "concept": "php-magic-methods",
+      "twin_of": "tostring-for-echo",
+      "front": "What does this print?\n\nclass Tag {\n    public function __str__(): string {\n        return \"tag\";\n    }\n}\necho new Tag();",
+      "back": "An Error: Object of class Tag could not be converted to string. PHP never calls __str__; the method it looks for is __toString.",
+      "options": [
+        "tag",
+        "Error",
+        "Tag"
+      ],
+      "answer": 1,
+      "why": [
+        "__str__ is Python's name; PHP ignores it.",
+        "Correct. Without __toString the conversion is an Error.",
+        "PHP does not fall back to the class name."
+      ]
+    },
+    {
+      "id": "invoke-object-call",
+      "shape": "distinction",
+      "concept": "php-magic-methods",
+      "twin_of": "tostring-for-echo",
+      "front": "What does this print?\n\nclass Adder {\n    public function __construct(private int $n) {}\n\n    public function __invoke(int $x): int {\n        return $x + $this->n;\n    }\n}\n$add = new Adder(10);\necho $add(5);",
+      "back": "15. Calling the object like a function runs __invoke, PHP's version of Python's __call__.",
+      "options": [
+        "15",
+        "10",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. $add(5) calls __invoke(5), which adds 10.",
+        "__invoke adds its argument to n.",
+        "An object with __invoke is callable."
+      ]
+    },
+    {
+      "id": "get-skips-public",
+      "shape": "distinction",
+      "concept": "php-magic-methods",
+      "twin_of": "magic-get-private-array",
+      "front": "What does this print?\n\nclass Box {\n    public $size = 1;\n\n    public function __get(string $key) {\n        return 99;\n    }\n}\n$b = new Box();\necho $b->size . \" \" . $b->color;",
+      "back": "1 99. __get runs only for missing or inaccessible properties: size exists and is public, color does not exist.",
+      "options": [
+        "99 99",
+        "1 99",
+        "1 "
+      ],
+      "answer": 1,
+      "why": [
+        "That would be __getattribute__, which runs on every read; PHP has none.",
+        "Correct. Only the missing property goes through __get.",
+        "The missing color goes through __get, which returns 99."
+      ]
+    },
+    {
+      "id": "call-catches-unknown-method",
+      "shape": "distinction",
+      "concept": "php-magic-methods",
+      "twin_of": "magic-get-private-array",
+      "front": "What does this print?\n\nclass Api {\n    public function ping(): string {\n        return \"pong\";\n    }\n\n    public function __call(string $m, $args): string {\n        return \"?\" . $m;\n    }\n}\n$a = new Api();\necho $a->ping() . $a->save();",
+      "back": "pong?save. ping exists, so it runs; save does not, so __call receives its name and arguments.",
+      "options": [
+        "pong?save",
+        "?ping?save",
+        "pongError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. __call runs only for methods that do not exist.",
+        "An existing method is called directly.",
+        "__call catches the unknown method, so no Error."
+      ]
+    },
+    {
+      "id": "destruct-on-last-reference",
+      "shape": "distinction",
+      "concept": "php-magic-methods",
+      "twin_of": "magic-get-private-array",
+      "front": "What does this print?\n\nclass D {\n    public function __destruct() {\n        echo \"bye \";\n    }\n}\n$a = new D();\n$b = $a;\nunset($a);\necho \"mid \";\nunset($b);\necho \"end\";",
+      "back": "mid bye end. unset($a) removes one of two references, so the object lives on; __destruct runs when unset($b) removes the last one.",
+      "options": [
+        "bye mid end",
+        "mid bye end",
+        "mid end bye"
+      ],
+      "answer": 1,
+      "why": [
+        "$b still holds the object after unset($a).",
+        "Correct. The last reference goes at unset($b).",
+        "It runs at the last unset, not at the end of the script."
+      ]
+    },
+    {
+      "id": "unserialize-calls-unserialize-first",
+      "shape": "distinction",
+      "concept": "php-magic-methods",
+      "twin_of": "magic-get-private-array",
+      "front": "What does this print?\n\nclass U {\n    public $v = 1;\n\n    public function __wakeup() {\n        echo \"wakeup\";\n    }\n\n    public function __unserialize($data): void {\n        echo \"unserialize\";\n    }\n}\nunserialize(serialize(new U()));",
+      "back": "unserialize. When a class defines __unserialize, unserialize() calls it and skips __wakeup; __wakeup runs only for a class without __unserialize. The constructor never runs.",
+      "options": [
+        "wakeup",
+        "unserialize",
+        "nothing"
+      ],
+      "answer": 1,
+      "why": [
+        "__wakeup is the fallback for a class with no __unserialize.",
+        "Correct. __unserialize takes precedence.",
+        "unserialize() calls one of the two hooks."
+      ]
+    },
+    {
+      "id": "narrow-param-fatal",
+      "shape": "distinction",
+      "concept": "php-signature-variance",
+      "twin_of": "contravariant-parameter-kept",
+      "front": "What does this print?\n\nclass Pet {}\nclass Dog extends Pet {}\nclass Vet {\n    public function treat(Pet $p): string {\n        return \"pet\";\n    }\n}\nclass DogVet extends Vet {\n    public function treat(Dog $p): string {\n        return \"dog\";\n    }\n}\necho \"ready\";",
+      "back": "Fatal error: Declaration of DogVet::treat(Dog $p): string must be compatible with Vet::treat(Pet $p): string. A narrowed parameter is refused when the class is declared, so ready never prints.",
+      "options": [
+        "ready",
+        "Fatal error",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "PHP checks the override before echo runs.",
+        "Correct. Parameter types may only widen.",
+        "It is fatal; the program never starts."
+      ]
+    },
+    {
+      "id": "widen-param-allowed",
+      "shape": "distinction",
+      "concept": "php-signature-variance",
+      "twin_of": "contravariant-parameter-kept",
+      "front": "What does this print?\n\nclass Pet {}\nclass Dog extends Pet {}\nclass DogVet {\n    public function treat(Dog $p): string {\n        return \"dog\";\n    }\n}\nclass AnyVet extends DogVet {\n    public function treat(Pet $p): string {\n        return \"any\";\n    }\n}\necho (new AnyVet())->treat(new Pet());",
+      "back": "any. Widening a parameter from Dog to Pet is allowed: AnyVet accepts everything DogVet accepted, and more.",
+      "options": [
+        "Fatal",
+        "TypeError",
+        "any"
+      ],
+      "answer": 2,
+      "why": [
+        "Widening is the allowed direction for parameters.",
+        "AnyVet::treat accepts any Pet.",
+        "Correct. Contravariant parameters are fine."
+      ]
+    },
+    {
+      "id": "dropped-return-fatal",
+      "shape": "distinction",
+      "concept": "php-signature-variance",
+      "twin_of": "covariant-return-narrowing",
+      "front": "What does this print?\n\nclass A {\n    public function f(): int {\n        return 1;\n    }\n}\nclass B extends A {\n    public function f() {\n        return 2;\n    }\n}\necho (new B())->f();",
+      "back": "Fatal error: Declaration of B::f() must be compatible with A::f(): int. No return type means anything may come back, which is wider than int.",
+      "options": [
+        "2",
+        "1",
+        "Fatal"
+      ],
+      "answer": 2,
+      "why": [
+        "The class B is refused before f() is ever called.",
+        "B's override never gets the chance to run, nor does A's.",
+        "Correct. A Fatal error: dropping a return type widens it."
+      ]
+    },
+    {
+      "id": "narrow-return-allowed",
+      "shape": "distinction",
+      "concept": "php-signature-variance",
+      "twin_of": "covariant-return-narrowing",
+      "front": "What does this print?\n\nclass A {\n    public function make(): A {\n        return new A();\n    }\n}\nclass B extends A {\n    public function make(): B {\n        return new B();\n    }\n}\nvar_dump((new B())->make() instanceof B);",
+      "back": "bool(true). Returning B where A was promised narrows the return type, which is allowed: a B is an A.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Fatal error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Covariant return types are allowed.",
+        "B::make() returns a new B.",
+        "Narrowing a return type is the allowed direction."
+      ]
+    },
+    {
+      "id": "property-type-invariant",
+      "shape": "distinction",
+      "concept": "php-signature-variance",
+      "twin_of": "covariant-return-narrowing",
+      "front": "What does this print?\n\nclass Box {\n    public int $size = 1;\n}\nclass Big extends Box {\n    public ?int $size = 1;\n}\necho (new Big())->size;",
+      "back": "Fatal error: Type of Big::$size must be int (as in class Box). A child may redeclare a property only with the same type.",
+      "options": [
+        "1",
+        "Fatal",
+        "NULL"
+      ],
+      "answer": 1,
+      "why": [
+        "The class Big is refused before it is used.",
+        "Correct. A Fatal error: property types are invariant.",
+        "The default is 1, but the class never loads."
+      ]
+    },
+    {
+      "id": "anon-class-name",
+      "shape": "distinction",
+      "concept": "php-anonymous-classes",
+      "twin_of": "anonymous-class-implements",
+      "front": "What does this print?\n\n$o = new class {};\necho str_contains(get_class($o), \"class@anonymous\") ? \"yes\" : \"no\";",
+      "back": "yes. PHP names new class {} class@anonymous, followed by a NUL byte and the file and line where it was written. An anonymous class that implements Clock is named Clock@anonymous instead, and one that extends Base is named Base@anonymous.",
+      "options": [
+        "no",
+        "yes",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "The generated name does contain class@anonymous.",
+        "Correct. With no parent and no interface, the name starts with class@anonymous.",
+        "get_class works on any object."
+      ]
+    },
+    {
+      "id": "anon-ctor-args",
+      "shape": "distinction",
+      "concept": "php-anonymous-classes",
+      "twin_of": "anonymous-class-implements",
+      "front": "What does this print?\n\n$c = new class(7) {\n    public function __construct(public int $n) {}\n};\necho $c->n * 2;",
+      "back": "14. The arguments after new class go to the anonymous class's constructor, here a promoted $n.",
+      "options": [
+        "7",
+        "14",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "The echo doubles $n.",
+        "Correct. 7 reaches the constructor, so n is 7.",
+        "The constructor stores 7 in n."
+      ]
+    },
+    {
+      "id": "two-anon-expressions",
+      "shape": "distinction",
+      "concept": "php-anonymous-classes",
+      "twin_of": "anonymous-class-implements",
+      "front": "What does this print?\n\n$a = new class {};\n$b = new class {};\nvar_dump($a instanceof $b);",
+      "back": "bool(false). Each new class expression in the source declares its own class, even when the bodies are identical.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "Identical bodies still make two classes.",
+        "Correct. Two expressions, two classes.",
+        "instanceof may take an object on the right; it compares classes."
+      ]
+    },
+    {
+      "id": "closure-is-not-logger",
+      "shape": "distinction",
+      "concept": "php-anonymous-classes",
+      "twin_of": "anonymous-logger-passed",
+      "front": "What does this print?\n\ninterface Logger {\n    public function log(string $msg);\n}\nfunction run(Logger $logger): string {\n    $logger->log(\"x\");\n    return \"done\";\n}\necho run(function ($msg) {});",
+      "back": "A TypeError: run(): Argument #1 ($logger) must be of type Logger, Closure given. A closure does not implement Logger; an anonymous class can.",
+      "options": [
+        "done",
+        "x done",
+        "TypeError"
+      ],
+      "answer": 2,
+      "why": [
+        "The call never starts; the argument is refused.",
+        "run's body never starts, so neither x nor done is printed.",
+        "Correct. Only an object of a class that implements Logger fits."
+      ]
+    },
+    {
+      "id": "anon-logger-records",
+      "shape": "distinction",
+      "concept": "php-anonymous-classes",
+      "twin_of": "anonymous-logger-passed",
+      "front": "What does this print?\n\ninterface Logger {\n    public function log(string $msg);\n}\n$spy = new class implements Logger {\n    public $count = 0;\n\n    public function log(string $msg) {\n        $this->count++;\n    }\n};\nforeach ([\"a\", \"b\", \"c\"] as $m) {\n    $spy->log($m);\n}\necho $spy->count;",
+      "back": "3. The anonymous class keeps state like any object; each log call adds one.",
+      "options": [
+        "3",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Three calls, three increments.",
+        "The property is kept between calls on the same object.",
+        "Each call increments the object's own counter."
+      ]
+    }
+  ]
+}

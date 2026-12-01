@@ -1,0 +1,507 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P5, first half (functions and types, concepts 28-33 of the course design, slice B2). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b2",
+  "title": "PHP P5: functions and types, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/functions.user-defined.php",
+    "https://www.php.net/manual/en/language.variables.scope.php",
+    "https://www.php.net/manual/en/language.types.declarations.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "no-return-gives-null",
+      "shape": "distinction",
+      "concept": "php-functions-basics",
+      "twin_of": "function-returns-double",
+      "front": "What does this print?\n\nfunction half($n) {\n    $r = $n / 2;\n}\nvar_dump(half(8));",
+      "back": "NULL. The function computes $r but never returns it, so the call gives null.",
+      "options": [
+        "int(4)",
+        "NULL",
+        "float(4)"
+      ],
+      "answer": 1,
+      "why": [
+        "$r is never returned.",
+        "Correct. No return statement, so the call gives null.",
+        "8 / 2 is int(4), and it is not returned anyway."
+      ]
+    },
+    {
+      "id": "call-before-definition",
+      "shape": "distinction",
+      "concept": "php-functions-basics",
+      "twin_of": "function-returns-double",
+      "front": "What does this print?\n\necho area(3);\nfunction area($side) {\n    return $side * $side;\n}",
+      "back": "9. PHP compiles the whole file first, so a top-level function can be called above its definition.",
+      "options": [
+        "9",
+        "Error",
+        "3"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The definition is known before the first line runs.",
+        "That is Python's NameError; PHP has already seen area.",
+        "area returns $side * $side, not $side."
+      ]
+    },
+    {
+      "id": "echo-is-not-a-return-value",
+      "shape": "distinction",
+      "concept": "php-functions-basics",
+      "twin_of": "function-returns-double",
+      "front": "What does this print?\n\nfunction show($n) {\n    echo $n;\n}\n$r = show(5);\nvar_dump($r);",
+      "back": "5NULL. echo prints 5 during the call; show returns nothing, so $r is null.",
+      "options": [
+        "5int(5)",
+        "int(5)",
+        "5NULL"
+      ],
+      "answer": 2,
+      "why": [
+        "echo does not set the return value.",
+        "The 5 is printed, and $r is not 5.",
+        "Correct. 5 is printed, then $r is null."
+      ]
+    },
+    {
+      "id": "return-leaves-at-once",
+      "shape": "distinction",
+      "concept": "php-functions-basics",
+      "twin_of": "function-early-return-guard",
+      "front": "What does this print?\n\nfunction label($n) {\n    if ($n < 0) {\n        return \"neg\";\n    }\n    return \"ok\";\n    return \"never\";\n}\necho label(-1), label(2);",
+      "back": "negok. Each call stops at the first return it reaches; the last line never runs.",
+      "options": [
+        "negnever",
+        "negok",
+        "neg"
+      ],
+      "answer": 1,
+      "why": [
+        "The second return already left the function.",
+        "Correct. -1 hits the guard, 2 reaches return \"ok\".",
+        "Both calls print; label(2) gives \"ok\"."
+      ]
+    },
+    {
+      "id": "outer-variable-is-invisible",
+      "shape": "distinction",
+      "concept": "php-variable-scope",
+      "twin_of": "pass-outer-value-as-parameter",
+      "front": "What does this print?\n\n$x = 5;\nfunction f() {\n    return $x ?? \"unset\";\n}\necho f();",
+      "back": "unset. Inside f, $x is a local that was never set, so ?? gives the fallback.",
+      "options": [
+        "5",
+        "null",
+        "unset"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's answer; PHP functions do not see outer variables.",
+        "?? replaces the null with \"unset\".",
+        "Correct. The outer $x is invisible inside f."
+      ]
+    },
+    {
+      "id": "parameter-is-its-own-variable",
+      "shape": "distinction",
+      "concept": "php-variable-scope",
+      "twin_of": "pass-outer-value-as-parameter",
+      "front": "What does this print?\n\n$n = 10;\nfunction bump($n) {\n    $n++;\n    return $n;\n}\necho bump(1), \" \", $n;",
+      "back": "2 10. The parameter $n is a separate variable; changing it does not touch the outer $n.",
+      "options": [
+        "2 10",
+        "2 2",
+        "11 11"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. bump works on its own $n; the outer one stays 10.",
+        "The outer $n is not changed by bump.",
+        "bump receives 1, not the outer $n."
+      ]
+    },
+    {
+      "id": "static-keeps-its-value",
+      "shape": "distinction",
+      "concept": "php-variable-scope",
+      "twin_of": "static-call-counter",
+      "front": "What does this print?\n\nfunction tick() {\n    static $n = 0;\n    $n++;\n    return $n;\n}\ntick();\ntick();\necho tick();",
+      "back": "3. A static local keeps its value between calls; = 0 runs only on the first call.",
+      "options": [
+        "1",
+        "3",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "That would be a plain local, reset each call.",
+        "Correct. $n reaches 3 on the third call.",
+        "$n++ runs before return."
+      ]
+    },
+    {
+      "id": "plain-local-resets",
+      "shape": "distinction",
+      "concept": "php-variable-scope",
+      "twin_of": "static-call-counter",
+      "front": "What does this print?\n\nfunction tick() {\n    $n = 0;\n    $n++;\n    return $n;\n}\ntick();\ntick();\necho tick();",
+      "back": "1. Without static, $n is a fresh local set to 0 on every call.",
+      "options": [
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs static $n = 0;.",
+        "Every call starts again from 0.",
+        "Correct. Each call sets $n to 0, then 1."
+      ]
+    },
+    {
+      "id": "global-links-the-outer-variable",
+      "shape": "distinction",
+      "concept": "php-variable-scope",
+      "twin_of": "pass-outer-value-as-parameter",
+      "front": "What does this print?\n\n$total = 5;\nfunction add($x) {\n    global $total;\n    $total += $x;\n}\nadd(3);\necho $total;",
+      "back": "8. global $total makes the function's $total the script's $total.",
+      "options": [
+        "5",
+        "8",
+        "3"
+      ],
+      "answer": 1,
+      "why": [
+        "global links the outer variable, so the change sticks.",
+        "Correct. 5 + 3, written to the script's $total.",
+        "$total started at 5, not 0."
+      ]
+    },
+    {
+      "id": "is-numeric-accepts-exponent",
+      "shape": "distinction",
+      "concept": "php-type-predicates",
+      "twin_of": "numeric-string-or-null",
+      "front": "What does this print?\n\nvar_dump(is_numeric(\"1e3\"));",
+      "back": "bool(true). is_numeric accepts a sign, a decimal point and an exponent; \"1e3\" is 1000.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "int(1000)"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. \"1e3\" reads as the float 1000.",
+        "That is Python's \"1e3\".isnumeric(); PHP's test is wider.",
+        "is_numeric returns a bool, not the number."
+      ]
+    },
+    {
+      "id": "cast-ignores-trailing-text",
+      "shape": "distinction",
+      "concept": "php-type-predicates",
+      "twin_of": "numeric-string-or-null",
+      "front": "What does this print?\n\necho is_numeric(\"12abc\") ? \"yes\" : \"no\", \" \", (int) \"12abc\";",
+      "back": "no 12. is_numeric rejects the string, but the cast quietly keeps the leading 12.",
+      "options": [
+        "yes 12",
+        "no 0",
+        "no 12"
+      ],
+      "answer": 2,
+      "why": [
+        "Text after the number makes is_numeric false.",
+        "The cast reads the leading digits, so it gives 12.",
+        "Correct. The test says no; the cast still gives 12."
+      ]
+    },
+    {
+      "id": "is-int-checks-the-type",
+      "shape": "distinction",
+      "concept": "php-type-predicates",
+      "twin_of": "is-int-or-other",
+      "front": "What does this print?\n\necho is_int(\"5\") ? \"int\" : \"other\", \" \", is_int(5.0) ? \"int\" : \"other\";",
+      "back": "other other. \"5\" is a string and 5.0 is a float; is_int never juggles.",
+      "options": [
+        "int int",
+        "other other",
+        "int other"
+      ],
+      "answer": 1,
+      "why": [
+        "is_int checks the type, not the value.",
+        "Correct. Neither value is an int.",
+        "\"5\" is a string, so is_int is false."
+      ]
+    },
+    {
+      "id": "gettype-says-double",
+      "shape": "distinction",
+      "concept": "php-type-predicates",
+      "twin_of": "is-int-or-other",
+      "front": "What does this print?\n\necho gettype(1.5), \" \", get_debug_type(1.5);",
+      "back": "double float. gettype keeps the old name; get_debug_type uses the name you write in a type declaration.",
+      "options": [
+        "float float",
+        "double float",
+        "double double"
+      ],
+      "answer": 1,
+      "why": [
+        "gettype predates the name float.",
+        "Correct. Old name first, then the modern one.",
+        "get_debug_type says float."
+      ]
+    },
+    {
+      "id": "is-integer-is-deprecated",
+      "shape": "distinction",
+      "concept": "php-type-predicates",
+      "twin_of": "is-int-or-other",
+      "front": "On PHP 8.6, what does this line print besides yes?\n\necho is_integer(5) ? \"yes\" : \"no\";",
+      "back": "A Deprecated notice. is_integer, is_long and is_double are deprecated since 8.6; write is_int and is_float.",
+      "options": [
+        "a Deprecated line",
+        "a Warning line",
+        "nothing more"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The alias still works but is deprecated since 8.6.",
+        "It is a deprecation, a lower level than a Warning.",
+        "Since 8.6 the alias reports its deprecation."
+      ]
+    },
+    {
+      "id": "string-argument-converts",
+      "shape": "distinction",
+      "concept": "php-type-declarations",
+      "twin_of": "int-parameter-and-return-types",
+      "front": "What does this print?\n\nfunction area(int $w, int $h): int {\n    return $w * $h;\n}\nvar_dump(area(\"3\", 4));",
+      "back": "int(12). In the default mode \"3\" fits an int, so it is converted before the body runs.",
+      "options": [
+        "\"3333\"",
+        "NULL",
+        "int(12)"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's \"3\" * 4; PHP converted \"3\" to 3 first.",
+        "The function returns $w * $h.",
+        "Correct. \"3\" becomes 3, and 3 * 4 is 12."
+      ]
+    },
+    {
+      "id": "return-type-converts",
+      "shape": "distinction",
+      "concept": "php-type-declarations",
+      "twin_of": "int-parameter-and-return-types",
+      "front": "What does this print?\n\nfunction label(int $n): string {\n    return $n;\n}\nvar_dump(label(7) === \"7\");",
+      "back": "bool(true). The returned int is converted to the declared return type, so label(7) is the string \"7\".",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The return type turns 7 into \"7\".",
+        "The return type converts the value on the way out.",
+        "In the default mode an int converts to string; nothing is thrown."
+      ]
+    },
+    {
+      "id": "int-widens-to-float",
+      "shape": "distinction",
+      "concept": "php-type-declarations",
+      "twin_of": "int-parameter-and-return-types",
+      "front": "What does this print?\n\nfunction half(float $x) {\n    var_dump($x);\n}\nhalf(3);",
+      "back": "float(3). An int passed to a float parameter becomes a float.",
+      "options": [
+        "int(3)",
+        "float(3)",
+        "float(1.5)"
+      ],
+      "answer": 1,
+      "why": [
+        "The float type converts the int.",
+        "Correct. 3 arrives as the float 3.",
+        "half only dumps $x; it does not divide."
+      ]
+    },
+    {
+      "id": "nullable-keeps-zero-string",
+      "shape": "distinction",
+      "concept": "php-type-declarations",
+      "twin_of": "nullable-string-parameter",
+      "front": "What does this print?\n\nfunction show(?string $s): string {\n    return $s ?? \"none\";\n}\necho show(null), \" \", show(\"0\");",
+      "back": "none 0. ?string accepts null, and ?? replaces only null; \"0\" is kept.",
+      "options": [
+        "none 0",
+        "none none",
+        "0 0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. null becomes \"none\"; \"0\" is a string, so it stays.",
+        "?? tests for null, not for falsy values.",
+        "null is replaced by \"none\"."
+      ]
+    },
+    {
+      "id": "void-call-gives-null",
+      "shape": "distinction",
+      "concept": "php-void-and-mixed",
+      "twin_of": "void-logging-helper",
+      "front": "What does this print?\n\nfunction note(string $m): void {\n    echo $m;\n}\n$r = note(\"hi\");\nvar_dump($r);",
+      "back": "hiNULL. The call prints hi; a void function's call evaluates to null.",
+      "options": [
+        "hiNone",
+        "hiNULL",
+        "NULL"
+      ],
+      "answer": 1,
+      "why": [
+        "None is Python's name; PHP's var_dump prints NULL.",
+        "Correct. hi from the echo, then NULL.",
+        "The echo inside note still prints hi."
+      ]
+    },
+    {
+      "id": "bare-return-leaves-void",
+      "shape": "distinction",
+      "concept": "php-void-and-mixed",
+      "twin_of": "void-logging-helper",
+      "front": "What does this print?\n\nfunction check(int $n): void {\n    if ($n < 0) {\n        echo \"neg\";\n        return;\n    }\n    echo \"ok\";\n}\ncheck(-1);\ncheck(1);",
+      "back": "negok. return; leaves the void function early; the second call reaches echo \"ok\".",
+      "options": [
+        "neg",
+        "ok",
+        "negok"
+      ],
+      "answer": 2,
+      "why": [
+        "check(1) also prints.",
+        "check(-1) prints neg first.",
+        "Correct. Each call prints one word."
+      ]
+    },
+    {
+      "id": "mixed-accepts-everything",
+      "shape": "distinction",
+      "concept": "php-void-and-mixed",
+      "twin_of": "mixed-checked-before-use",
+      "front": "What does this print?\n\nfunction kind(mixed $v): string {\n    return get_debug_type($v);\n}\necho kind(null), \" \", kind([1]), \" \", kind(2.0);",
+      "back": "null array float. mixed accepts every value; get_debug_type names each one.",
+      "options": [
+        "null array float",
+        "null array int",
+        "NULL array float"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Every value passes; the names are the declaration names.",
+        "2.0 is a float, even with no fraction.",
+        "get_debug_type writes null in lower case."
+      ]
+    },
+    {
+      "id": "return-null-in-void",
+      "shape": "distinction",
+      "concept": "php-void-and-mixed",
+      "twin_of": "void-logging-helper",
+      "front": "What happens when PHP runs a file containing this function?\n\nfunction save(string $m): void {\n    echo $m;\n    return null;\n}",
+      "back": "Fatal error: a void function must not return a value (did you mean \"return;\" instead of \"return null;\"?). It is found when the file is compiled, before any line runs.",
+      "options": [
+        "Fatal error",
+        "returns null",
+        "a Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. return null; is a value, which void forbids.",
+        "void forbids returning any value, null too.",
+        "It is a compile-time Fatal error, not a Warning."
+      ]
+    },
+    {
+      "id": "strict-keeps-loose-equality",
+      "shape": "distinction",
+      "concept": "php-strict-types",
+      "twin_of": "strict-types-explicit-conversion",
+      "front": "What does this print?\n\ndeclare(strict_types=1);\n\nvar_dump(\"1\" == 1);",
+      "back": "bool(true). strict_types changes how typed parameters and returns accept values; == still juggles.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "strict_types does not change ==; only === compares types.",
+        "Correct. == converts as before.",
+        "Comparisons never throw because of strict_types."
+      ]
+    },
+    {
+      "id": "strict-int-to-float-param",
+      "shape": "distinction",
+      "concept": "php-strict-types",
+      "twin_of": "strict-types-explicit-conversion",
+      "front": "What does this print?\n\ndeclare(strict_types=1);\n\nfunction area(float $r): float {\n    return $r * $r;\n}\nvar_dump(area(2));",
+      "back": "float(4). Strict mode still lets an int into a float parameter.",
+      "options": [
+        "int(4)",
+        "TypeError",
+        "float(4)"
+      ],
+      "answer": 2,
+      "why": [
+        "The int becomes a float, and the return type is float.",
+        "int to float is the one conversion strict mode keeps.",
+        "Correct. 2 arrives as 2.0, and 2.0 * 2.0 is float(4)."
+      ]
+    },
+    {
+      "id": "strict-explicit-cast-works",
+      "shape": "distinction",
+      "concept": "php-strict-types",
+      "twin_of": "strict-types-explicit-conversion",
+      "front": "What does this print?\n\ndeclare(strict_types=1);\n\nfunction add(int $a, int $b): int {\n    return $a + $b;\n}\n$a = \"2\";\necho add((int) $a, 3);",
+      "back": "5. The cast at the call turns \"2\" into 2 before strict mode checks it.",
+      "options": [
+        "5",
+        "23",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. (int) $a is the int 2, and strict mode accepts it.",
+        "+ adds numbers; . would join strings.",
+        "add returns $a + $b, and the call does not fail."
+      ]
+    },
+    {
+      "id": "declare-must-come-first",
+      "shape": "distinction",
+      "concept": "php-strict-types",
+      "twin_of": "strict-types-explicit-conversion",
+      "front": "What happens when PHP runs this file?\n\n<?php\n$x = 1;\ndeclare(strict_types=1);",
+      "back": "Fatal error: strict_types declaration must be the very first statement in the script.",
+      "options": [
+        "Fatal error",
+        "strict below it",
+        "strict for all"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Only the opening tag and comments may come before it.",
+        "Strict mode cannot start halfway through a file.",
+        "A misplaced declare does not apply at all; the file does not compile."
+      ]
+    }
+  ]
+}

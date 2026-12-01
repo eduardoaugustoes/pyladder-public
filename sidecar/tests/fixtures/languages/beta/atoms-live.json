@@ -1,0 +1,167 @@
+[
+  {
+    "id": 1,
+    "rule": "beta-assign-str-literal",
+    "grader_type": "parse",
+    "name_pool": [
+      "name",
+      "city",
+      "message",
+      "title",
+      "greeting",
+      "language",
+      "color"
+    ],
+    "value_pool": [
+      "\"Alice\"",
+      "\"hello\"",
+      "\"Python\"",
+      "\"São Paulo\"",
+      "\"OK\"",
+      "\"red\"",
+      "\"welcome\""
+    ],
+    "difficulty": 1,
+    "ladder_order": 100,
+    "prerequisites": [],
+    "ast_matcher_spec": {
+      "kind": "node",
+      "node": "Assign",
+      "constraints": [
+        {
+          "check": "target_count",
+          "count": 1
+        },
+        {
+          "check": "target_name_is",
+          "name": "{name}"
+        },
+        {
+          "check": "constant_type_is",
+          "type": "str"
+        }
+      ]
+    },
+    "prompt_template": "Assign the string {value} to a variable named {name}.",
+    "run_spec": null,
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+      "correct": "{name} = {value}\n",
+      "wrong": "{name} = OK\n"
+    },
+    "complexity": {
+      "sizes": {},
+      "time": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "space": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "why": "Assigns a str literal to a name. One store of a literal into a name. The literal is built once at compile time and kept in the code object, so running the line does fixed work."
+    }
+  },
+  {
+    "id": 2,
+    "rule": "beta-assign-bool-literal",
+    "grader_type": "parse",
+    "name_pool": [
+      "is_active",
+      "is_valid",
+      "done",
+      "found",
+      "enabled",
+      "has_access",
+      "visible"
+    ],
+    "value_pool": [
+      "True",
+      "False"
+    ],
+    "difficulty": 1,
+    "ladder_order": 200,
+    "prerequisites": [],
+    "ast_matcher_spec": {
+      "kind": "node",
+      "node": "Assign",
+      "constraints": [
+        {
+          "check": "target_count",
+          "count": 1
+        },
+        {
+          "check": "target_name_is",
+          "name": "{name}"
+        },
+        {
+          "check": "constant_type_is",
+          "type": "bool"
+        }
+      ]
+    },
+    "prompt_template": "Assign the boolean value {value} to a variable named {name}.",
+    "run_spec": null,
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+      "correct": "{name} = {value}\n",
+      "wrong": "{name} = 1\n"
+    },
+    "complexity": {
+      "sizes": {},
+      "time": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "space": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "why": "Assigns a bool literal to a name. One store of a literal into a name. The literal is built once at compile time and kept in the code object, so running the line does fixed work."
+    }
+  }
+]

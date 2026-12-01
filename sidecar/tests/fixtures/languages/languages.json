@@ -1,0 +1,37 @@
+{
+  "schema_note": "Two fixture languages for the isolation tests (S2.1). alpha offers every subject; beta offers code and typing and has no APPLY or exercise files. Both are judged by the Python plug-in. Tests copy this folder to tmp_path, so the DBs land there.",
+  "languages": [
+    {
+      "id": "alpha",
+      "title": "Alpha",
+      "icon": "a.circle",
+      "curriculum_root": "alpha",
+      "database": "alpha.sqlite3",
+      "plugin": "python",
+      "subjects": [
+        "code",
+        "typing",
+        "apply",
+        "exercises"
+      ],
+      "trusted_hosts": [
+        "alpha.example"
+      ]
+    },
+    {
+      "id": "beta",
+      "title": "Beta",
+      "icon": "b.circle",
+      "curriculum_root": "beta",
+      "database": "beta.sqlite3",
+      "plugin": "python",
+      "subjects": [
+        "code",
+        "typing"
+      ],
+      "trusted_hosts": [
+        "beta.example"
+      ]
+    }
+  ]
+}

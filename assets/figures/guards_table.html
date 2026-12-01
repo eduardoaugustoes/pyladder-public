@@ -1,0 +1,52 @@
+<h3>Fixed size &mdash; the window never becomes invalid</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Maximum sum of k consecutive</td><td>The window is exactly k wide</td><td class="mono"><span class="none">(automatic)</span></td><td>One enters on the right, one leaves on the left, same step.</td><td class="small">There is no trigger at all. A fixed window never becomes invalid.</td></tr>
+<tr><td class="title">First average above a threshold</td><td>The window is exactly k wide</td><td class="mono"><span class="none">(automatic)</span></td><td>Same as rung 1; only the reported value changes.</td><td class="small">Returning an index, so &minus;1 must mean &ldquo;none&rdquo; — 0 is a real answer.</td></tr>
+<tr><td class="title">Count of distinct in every window of size k</td><td>The window is exactly k wide</td><td class="mono"><code>i &gt;= k</code></td><td>Drop nums[i&minus;k] from the counter.</td><td class="small">Delete the key when its count hits 0, or len(counts) overcounts.</td></tr>
+</table>
+<h3>Shrink while bad &mdash; step left until the promise holds</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Longest run with at most k zeros</td><td>At most k zeros inside</td><td class="mono"><code>zeros &gt; k</code></td><td>Step left forward, decrementing zeros when a zero leaves.</td><td class="small">Decrement only when the departing value is actually a zero.</td></tr>
+<tr><td class="title">Count subarrays with sum at most t</td><td>The sum is at most t</td><td class="mono"><code>total &gt; t</code></td><td>Step left forward, subtracting as you go.</td><td class="small">The extra <code>left &lt;= right</code> stops left overtaking right.</td></tr>
+<tr><td class="title">Longest substring with at most k distinct</td><td>At most k distinct inside</td><td class="mono"><code>len(counts) &gt; k</code></td><td>Step left, decrement its count, delete the key at zero.</td><td class="small">Forget the delete and len(counts) never falls: the window shrinks to nothing.</td></tr>
+<tr><td class="title">Longest substring without repeats — while form</td><td>No letter appears twice</td><td class="mono"><code>counts[ch] &gt; 1</code></td><td>Step left one at a time until the duplicate is gone.</td><td class="small">Shrinks one place per turn, so it can take several turns.</td></tr>
+<tr><td class="title">Longest run after k replacements</td><td>(window length &minus; most common) &lt;= k</td><td class="mono"><span class="none">(right - left + 1) - most &gt; k</span></td><td>Step left, decrement, recompute <code>most</code>.</td><td class="small">Validity depends on a running MAX of the counts, not on the counts.</td></tr>
+</table>
+<h3>Jump the left edge &mdash; one move, computed exactly</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Longest substring without repeats — jump form</td><td>No letter appears twice</td><td class="mono"><code>ch in last and last[ch] &gt;= left</code></td><td>Jump: left = last[ch] + 1, in a single move.</td><td class="small"><strong>The guard.</strong> Seen-before is not the same as still-inside.</td></tr>
+<tr><td class="title">sliding-window-longest-unique</td><td>No letter appears twice</td><td class="mono"><code>ch in last_seen and last_seen[ch] &gt;= left</code></td><td>Jump: left = last_seen[ch] + 1.</td><td class="small">Same as rung 8. This is lesson 01's own atom.</td></tr>
+</table>
+<h3>Shortest &mdash; the loop is inverted</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Shortest subarray with sum at least t</td><td><em>Inverted:</em> shrink while the sum is at least t</td><td class="mono"><code>total &gt;= t</code></td><td>Record the best FIRST, then subtract and step left.</td><td class="small">The loop runs while the window is <strong>valid</strong>, not while broken.</td></tr>
+<tr><td class="title">Shortest window containing all of t</td><td><em>Inverted:</em> shrink while every letter of t is present</td><td class="mono"><code>missing == 0</code></td><td>Record the best, then remove the left letter.</td><td class="small"><code>missing</code> rises again only when a count drops below what is needed.</td></tr>
+</table>
+<h3>What the window carries</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Longest run of distinct numbers — a set is enough</td><td>No value repeated</td><td class="mono"><code>x in seen</code></td><td>Discard nums[left] and step left, until x is gone.</td><td class="small">x is added AFTER the shrink, or it would evict itself.</td></tr>
+<tr><td class="title">Longest run where each value repeats at most twice</td><td>No value repeats more than twice</td><td class="mono"><code>counts[x] &gt; 2</code></td><td>Step left, decrementing.</td><td class="small">Same skeleton as rung 4 with the threshold moved from 1 to 2.</td></tr>
+<tr><td class="title">Longest run with no value repeated — jump form on ints</td><td>No value repeated</td><td class="mono"><code>x in last and last[x] &gt;= left</code></td><td>Jump: left = last[x] + 1.</td><td class="small">The guard again, now on integers instead of characters.</td></tr>
+</table>
+<h3>Counting windows</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Count subarrays with at most k distinct</td><td>At most k distinct</td><td class="mono"><code>len(counts) &gt; k</code></td><td>Step left, decrement, delete at zero.</td><td class="small">Each right edge contributes <code>right &minus; left + 1</code> subarrays.</td></tr>
+<tr><td class="title">Count subarrays with exactly k distinct</td><td>At most m distinct, run twice</td><td class="mono"><code>len(counts) &gt; m</code></td><td>Same as rung 15.</td><td class="small">&lsquo;Exactly k&rsquo; is not monotone: compute atMost(k) &minus; atMost(k&minus;1).</td></tr>
+</table>
+<h3>Matching a target</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Find every anagram of p in s</td><td>The window is exactly len(p) wide</td><td class="mono"><code>i &gt;= len(p)</code></td><td>Drop the letter leaving on the left and repair <code>missing</code>.</td><td class="small">Fix <code>missing</code> BEFORE decrementing, or the count is read too late.</td></tr>
+</table>
+<h3>Monotonic deque &mdash; the window carries candidates</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Maximum of every window of size k</td><td>The deque holds only still-useful candidates</td><td class="mono"><code>nums[candidates[-1]] &lt;= x</code> <span class="or">or</span> <code>candidates[0] &lt;= i - k</code></td><td>Pop weaker candidates off the back; popleft when the front expires.</td><td class="small">TWO evictions for two different reasons: uselessness, and age.</td></tr>
+<tr><td class="title">Longest run with max − min at most limit</td><td>max &minus; min &lt;= limit</td><td class="mono"><code>nums[maxq[0]] - nums[minq[0]] &gt; limit</code></td><td>Advance left; popleft a deque only if its front WAS left.</td><td class="small">Two deques at once, and validity depends on both ends of the value range.</td></tr>
+</table>

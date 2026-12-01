@@ -1,0 +1,232 @@
+[
+  {
+    "n": 1,
+    "title": "Maximum sum of k consecutive",
+    "family": "fixed",
+    "wrinkle": "The window has a fixed width; you add one element and drop one.",
+    "catches": "Recomputing the sum of the whole window each step (O(n*k)), or forgetting to subtract the element leaving on the left.",
+    "prompt": "Return the largest sum of any k consecutive elements of nums.",
+    "problem_id": "sw-01-fixed-window-sum",
+    "slug": "fixed-window-sum"
+  },
+  {
+    "n": 2,
+    "title": "First average above a threshold",
+    "family": "fixed",
+    "wrinkle": "Same fixed window, but the answer is an index, not a value -- and 'none found' must be distinguishable.",
+    "catches": "Returning 0 for 'not found' when 0 is also a legitimate index.",
+    "prompt": "Return the index where the first window of size k with average >= t begins, or -1 if there is none.",
+    "problem_id": "sw-02-first-window-above",
+    "slug": "fixed-window-average"
+  },
+  {
+    "n": 3,
+    "title": "Count of distinct in every window of size k",
+    "family": "fixed",
+    "wrinkle": "A fixed window that carries a *counter*: adding is easy, removing must delete the key when its count hits zero.",
+    "catches": "Leaving a zero-count key in the dict, so len(counts) overcounts distinct.",
+    "prompt": "Return a list: the number of distinct values in each window of size k.",
+    "problem_id": "sw-03-distinct-per-window",
+    "slug": "fixed-window-distinct"
+  },
+  {
+    "n": 4,
+    "title": "Longest run with at most k zeros",
+    "family": "longest-while",
+    "wrinkle": "First variable window. The shrink loop: advance `left` until the window is legal again.",
+    "catches": "Shrinking without decrementing the counter for the element that leaves, so `zeros` drifts and the window never recovers.",
+    "prompt": "Return the length of the longest contiguous run containing at most k zeros.",
+    "problem_id": "sw-04-longest-with-k-zeros",
+    "slug": "longest-at-most-k-zeros"
+  },
+  {
+    "n": 5,
+    "title": "Count subarrays with sum at most t",
+    "family": "longest-while",
+    "wrinkle": "The shrink must run to completion. Here the answer counts EVERY window, so a window left illegal is visible -- with 'longest' it hides.",
+    "catches": "Using `if` instead of `while`. On a 'longest' problem that bug is invisible (measured: zero discriminators exist); on a counting problem it shows immediately.",
+    "prompt": "Given positive integers, return the NUMBER of contiguous subarrays whose sum is at most t.",
+    "problem_id": "sw-05-count-sum-at-most",
+    "slug": "count-sum-at-most"
+  },
+  {
+    "n": 6,
+    "title": "Longest substring with at most k distinct",
+    "family": "longest-while",
+    "wrinkle": "The counter dict returns, now inside a variable window: shrink while len(counts) > k, deleting exhausted keys.",
+    "catches": "Forgetting to delete the zero-count key, so len(counts) never drops and the window shrinks to nothing.",
+    "prompt": "Return the length of the longest substring containing at most k distinct characters.",
+    "problem_id": "sw-06-longest-k-distinct",
+    "slug": "longest-at-most-k-distinct"
+  },
+  {
+    "n": 7,
+    "title": "Longest substring without repeats \u2014 while form",
+    "family": "longest-while",
+    "wrinkle": "Your own problem, but written with the `while`-shrink instead of the jump. Same answer, different machinery.",
+    "catches": "Shrinking past the duplicate, or not far enough -- the loop must stop the instant the duplicate count returns to 1.",
+    "prompt": "Return the length of the longest substring with no repeating characters. Use the while-shrink form, not the jump form.",
+    "problem_id": "sw-07-longest-unique-step",
+    "slug": "longest-unique-while"
+  },
+  {
+    "n": 8,
+    "title": "Longest substring without repeats \u2014 jump form",
+    "family": "longest-jump",
+    "wrinkle": "The SAME problem with last-seen indices: `left` jumps straight past the old copy instead of stepping. This is the form that needs `>= left`.",
+    "catches": "Omitting the `>= left` guard, letting `left` move BACKWARDS. This is the exact bug from 2 September.",
+    "prompt": "Return the length of the longest substring with no repeating characters. Use a dict of last-seen indices and jump left, do not step it.",
+    "problem_id": "sw-08-longest-unique-jump",
+    "slug": "longest-unique-jump"
+  },
+  {
+    "n": 9,
+    "title": "Longest run after k replacements",
+    "family": "longest-while",
+    "wrinkle": "The window's validity depends on a running MAX of counts, not on the counts themselves -- the first genuinely non-obvious invariant.",
+    "catches": "Recomputing max(counts.values()) every step and calling it O(n), or shrinking on a stale max.",
+    "prompt": "You may replace at most k characters. Return the length of the longest run of a single repeated character you can produce.",
+    "problem_id": "sw-09-longest-after-replace",
+    "slug": "longest-repeating-replacement"
+  },
+  {
+    "n": 10,
+    "title": "Shortest subarray with sum at least t",
+    "family": "shortest",
+    "wrinkle": "'Shortest' inverts the loop: shrink while the window is still VALID, and record inside the shrink.",
+    "catches": "Recording `best` outside the while loop -- the longest-form habit, which silently returns a window that is not minimal.",
+    "prompt": "Given positive integers, return the length of the shortest contiguous subarray whose sum is at least t, or 0 if none exists.",
+    "problem_id": "sw-10-shortest-sum-at-least",
+    "slug": "shortest-sum-at-least"
+  },
+  {
+    "n": 11,
+    "title": "Shortest window containing all of t",
+    "family": "shortest",
+    "wrinkle": "'Shortest' plus a multiset requirement. A `have`/`need` counter keeps the validity check O(1) instead of comparing dicts.",
+    "catches": "Comparing whole dictionaries per step, or counting a surplus character toward `have` more than once.",
+    "prompt": "Return the length of the shortest substring of s containing every character of t, including repeats. 0 if there is none.",
+    "problem_id": "sw-11-shortest-covering",
+    "slug": "shortest-containing-all"
+  },
+  {
+    "n": 12,
+    "title": "Longest run of distinct numbers \u2014 a set is enough",
+    "family": "payload",
+    "wrinkle": "When you only need membership, a SET suffices. No index, no count.",
+    "catches": "Reaching for a dict of indices when nothing ever asks 'where' or 'how many'.",
+    "prompt": "Return the length of the longest contiguous run of all-distinct integers. Use a set and the while-shrink form.",
+    "problem_id": "sw-12-longest-distinct-run",
+    "slug": "set-suffices"
+  },
+  {
+    "n": 13,
+    "title": "Longest run where each value repeats at most twice",
+    "family": "payload",
+    "wrinkle": "Counts are needed here, not membership -- a set cannot express 'at most twice'.",
+    "catches": "Using a set (which can only say 'present') where the rule counts copies.",
+    "prompt": "Return the length of the longest contiguous run in which no value appears more than twice.",
+    "problem_id": "sw-13-longest-at-most-twice",
+    "slug": "dict-of-indices-needed"
+  },
+  {
+    "n": 14,
+    "title": "Longest run with no value repeated \u2014 jump form on ints",
+    "family": "payload",
+    "wrinkle": "The jump form generalised off strings: last-seen indices work for any hashable, and `>= left` is still the load-bearing clause.",
+    "catches": "Believing the `>= left` guard was a string-specific detail rather than a property of the jump form itself.",
+    "prompt": "Return the length of the longest contiguous run of distinct integers. Use last-seen indices and jump, not step.",
+    "problem_id": "sw-14-longest-distinct-jump",
+    "slug": "index-jump-generalised"
+  },
+  {
+    "n": 15,
+    "title": "Count subarrays with at most k distinct",
+    "family": "counting",
+    "wrinkle": "The answer is a COUNT. Each right edge contributes (right - left + 1) subarrays -- one per valid start.",
+    "catches": "Adding 1 per window instead of (right - left + 1), which counts only the maximal window at each step.",
+    "prompt": "Return the NUMBER of contiguous subarrays containing at most k distinct values.",
+    "problem_id": "sw-15-count-at-most-k",
+    "slug": "count-subarrays-at-most"
+  },
+  {
+    "n": 16,
+    "title": "Count subarrays with exactly k distinct",
+    "family": "counting",
+    "wrinkle": "'Exactly' is not directly windowable -- it is not monotone. The trick: atMost(k) - atMost(k-1).",
+    "catches": "Trying to maintain a window that holds exactly k distinct. There is no such window: the condition is not monotone, so no single shrink rule works.",
+    "prompt": "Return the NUMBER of contiguous subarrays containing exactly k distinct values.",
+    "problem_id": "sw-16-count-exactly-k",
+    "slug": "count-exactly-k"
+  },
+  {
+    "n": 17,
+    "title": "Find every anagram of p in s",
+    "family": "matching",
+    "wrinkle": "A fixed window matched against a TARGET multiset. The window is compared to something, not merely measured.",
+    "catches": "Rebuilding or re-comparing the whole frequency table every step (O(n*26) or worse), instead of maintaining a running count of how many characters are already at their target count.",
+    "prompt": "Return the starting indices of every substring of s that is an anagram of p.",
+    "problem_id": "sw-21-find-anagrams",
+    "slug": "anagram-match-fixed"
+  },
+  {
+    "n": 18,
+    "title": "Maximum of every window of size k",
+    "family": "deque",
+    "wrinkle": "The window must CARRY CANDIDATES, not a summary. A counter cannot answer 'what is the max' once the max leaves; a monotonic deque can.",
+    "catches": "Reaching for max() over the window each step (O(n*k)), or a heap (O(n log k) and unable to evict an element from the middle when it leaves the window).",
+    "prompt": "Return a list holding the maximum of each window of size k.",
+    "problem_id": "sw-22-window-maximums",
+    "slug": "window-maximum-deque"
+  },
+  {
+    "n": 19,
+    "title": "Longest run with max \u2212 min at most limit",
+    "family": "deque",
+    "wrinkle": "TWO monotonic deques at once -- one for the running max, one for the min. Validity now depends on both ends of the window's value range.",
+    "catches": "Using one deque and deriving the other end from it, or shrinking without evicting from BOTH deques -- which leaves a stale bound and a window that is silently invalid.",
+    "prompt": "Return the length of the longest contiguous run whose maximum and minimum differ by at most limit.",
+    "problem_id": "sw-23-bounded-difference",
+    "slug": "bounded-difference-two-deques"
+  },
+  {
+    "n": 20,
+    "title": "Not a window: longest increasing SUBSEQUENCE",
+    "family": "boundary",
+    "wrinkle": "Fails the CONTIGUITY test. A subsequence may skip elements; a window cannot.",
+    "catches": "Pattern-matching on 'longest' and reaching for a window. The word that decides it is 'subsequence', not 'longest'.",
+    "prompt": "Return the length of the longest strictly increasing subsequence (elements need NOT be contiguous).",
+    "problem_id": "sw-17-longest-increasing-subsequence",
+    "slug": "not-a-window-subsequence"
+  },
+  {
+    "n": 21,
+    "title": "Not a window: two numbers summing to t, anywhere",
+    "family": "boundary",
+    "wrinkle": "Fails contiguity too, but differently -- the two elements need not be adjacent OR ordered. This is a hash-map problem.",
+    "catches": "Using two pointers on an UNSORTED array. Two-pointer needs order; a hash map does not.",
+    "prompt": "Return True if any two distinct positions hold values summing to t.",
+    "problem_id": "sw-18-has-pair-with-sum",
+    "slug": "not-a-window-anywhere-pair"
+  },
+  {
+    "n": 22,
+    "title": "Not a window: subarray sum with negatives",
+    "family": "boundary",
+    "wrinkle": "Fails MONOTONICITY, the subtlest of the four. Contiguous, yes -- but extending a window can now make the sum go down.",
+    "catches": "Applying rung 5's shrink rule to an array with negative numbers. The shrink is only valid when adding an element cannot help.",
+    "prompt": "Return the NUMBER of contiguous subarrays summing exactly to t. The array MAY contain negative numbers.",
+    "problem_id": "sw-19-count-subarrays-with-sum",
+    "slug": "not-a-window-negatives"
+  },
+  {
+    "n": 23,
+    "title": "The recogniser: which of these is a window?",
+    "family": "boundary",
+    "wrinkle": "The whole ladder, inverted. You are given the DESCRIPTION and must return the technique -- recognition, not implementation.",
+    "catches": "Everything. This is the mission's actual target: naming the pattern in seconds, before writing anything.",
+    "prompt": "Given a problem descriptor dict with keys 'contiguous' (bool), 'monotone' (bool) and 'goal' (one of 'longest', 'shortest', 'count', 'exact'), return 'sliding-window' if a window solves it directly, 'window-difference' if it needs the atMost(k) - atMost(k-1) trick, and 'not-a-window' otherwise.",
+    "problem_id": "sw-20-recognise-the-shape",
+    "slug": "recognise-the-shape"
+  }
+]

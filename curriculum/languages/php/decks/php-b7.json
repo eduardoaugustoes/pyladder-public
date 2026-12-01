@@ -1,0 +1,384 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P8, second half (reading error output, escaping, the PSR-4 autoloader and capstone C2 over composer/composer's ClassLoader; concepts 56-58 and C2 of the course design, slice B7). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0; the Linux case card on a Linux container.",
+  "deck": "php-b7",
+  "title": "PHP P8: error output, escaping and autoloading, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/errorfunc.constants.php",
+    "https://www.php.net/manual/en/function.htmlspecialchars.php",
+    "https://www.php-fig.org/psr/psr-4/",
+    "https://github.com/composer/composer/blob/7d519e57e48c87bb871431940b7cd2564571fca4/src/Composer/Autoload/ClassLoader.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "trace-zero-failed",
+      "shape": "distinction",
+      "concept": "php-error-output-reading",
+      "twin_of": "trace-frame-zero-is-newest",
+      "front": "A fatal error printed this trace. Which function was running when it failed?\n\n#0 /app/order.php(6): parse_qty(NULL)\n#1 /app/order.php(11): line_total(Array)\n#2 /app/order.php(15): order_total(Array)\n#3 {main}",
+      "back": "parse_qty. #0 is the newest call, the one that failed; {main} is the top of the script. A Python traceback lists the newest call last.",
+      "options": [
+        "order_total",
+        "parse_qty",
+        "{main}"
+      ],
+      "answer": 1,
+      "why": [
+        "That is #2, the oldest named call. Python would print it first.",
+        "Correct. PHP prints the newest frame first, at #0.",
+        "{main} is the top of the script, where everything started."
+      ]
+    },
+    {
+      "id": "trace-line-is-call",
+      "shape": "distinction",
+      "concept": "php-error-output-reading",
+      "twin_of": "trace-frame-zero-is-newest",
+      "front": "In this frame of a PHP trace, what is on line 11 of order.php?\n\n#1 /app/order.php(11): line_total(Array)",
+      "back": "The call to line_total. The number in brackets is the line the call was made on, inside the caller, not the line of the function's definition.",
+      "options": [
+        "the call",
+        "the definition",
+        "the error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Line 11 is where order_total called line_total.",
+        "The definition line is not in the frame.",
+        "The error happened in frame #0, a newer call."
+      ]
+    },
+    {
+      "id": "warning-names-the-read",
+      "shape": "distinction",
+      "concept": "php-error-output-reading",
+      "twin_of": "fix-the-warned-line",
+      "front": "Which line does this Warning point at?\n\n1 <?php\n2 function cost(array $row): int {\n3     return $row[\"price\"] * $row[\"qty\"];\n4 }\n5 $total = cost([\"price\" => 5]);\n\nWarning: Undefined array key \"qty\" in /app/cost.php on line ?",
+      "back": "Line 3, where $row[\"qty\"] is read. A Warning names the line where the bad read happened, not the line where the data was built.",
+      "options": [
+        "5",
+        "3",
+        "2"
+      ],
+      "answer": 1,
+      "why": [
+        "Line 5 built the row, but the read is on line 3.",
+        "Correct. The missing key is read on line 3.",
+        "Line 2 only declares the function."
+      ]
+    },
+    {
+      "id": "deprecated-goes-on",
+      "shape": "distinction",
+      "concept": "php-error-output-reading",
+      "twin_of": "fix-the-warned-line",
+      "front": "What does this print after the Deprecated line?\n\n$s = \"a\";\n$s++;\necho $s;",
+      "back": "b. Deprecated: Increment on non-numeric string is deprecated is a note about a future version; the script goes on and $s becomes \"b\".",
+      "options": [
+        "b",
+        "a",
+        "nothing"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Deprecated is a note; the code still works today.",
+        "The increment still happened.",
+        "Only a Fatal error stops the script."
+      ]
+    },
+    {
+      "id": "hsc-single-quote",
+      "shape": "distinction",
+      "concept": "php-output-escaping",
+      "twin_of": "escape-single-quoted-attribute",
+      "front": "What does this print on PHP 8.6?\n\necho htmlspecialchars(\"O'Neil\");",
+      "back": "O&#039;Neil. Since PHP 8.1 the default flags escape both quote kinds. Python's html.escape writes &#x27; instead.",
+      "options": [
+        "O'Neil",
+        "O&#x27;Neil",
+        "O&#039;Neil"
+      ],
+      "answer": 2,
+      "why": [
+        "That was the default before PHP 8.1.",
+        "That is Python's html.escape output.",
+        "Correct. PHP writes the decimal entity &#039;."
+      ]
+    },
+    {
+      "id": "hsc-ampersand",
+      "shape": "distinction",
+      "concept": "php-output-escaping",
+      "twin_of": "echo-escaped-name",
+      "front": "What does this print?\n\necho htmlspecialchars(\"a&b\");",
+      "back": "a&amp;b. & starts an entity in HTML, so it is escaped too.",
+      "options": [
+        "a&b",
+        "a&amp;b",
+        "a&#38;b"
+      ],
+      "answer": 1,
+      "why": [
+        "& means something in HTML, so it is escaped.",
+        "Correct. & becomes &amp;.",
+        "That is a valid entity too, but PHP writes &amp;."
+      ]
+    },
+    {
+      "id": "hsc-double-encodes",
+      "shape": "distinction",
+      "concept": "php-output-escaping",
+      "twin_of": "echo-escaped-name",
+      "front": "What does this print?\n\necho htmlspecialchars(\"&amp;\");",
+      "back": "&amp;amp;. The & of the existing entity is escaped again, so escape a value once, right before printing it.",
+      "options": [
+        "&amp;",
+        "&#38;amp;",
+        "&amp;amp;"
+      ],
+      "answer": 2,
+      "why": [
+        "The & at the start is escaped again.",
+        "&#38; is a valid entity too, but PHP writes &amp;.",
+        "Correct. Escaping twice shows &amp; on the page."
+      ]
+    },
+    {
+      "id": "strip-tags-keeps-text",
+      "shape": "distinction",
+      "concept": "php-output-escaping",
+      "twin_of": "echo-escaped-name",
+      "front": "What does this print?\n\necho strip_tags(\"<script>alert(1)</script>\");",
+      "back": "alert(1). strip_tags removes the tags and keeps the text between them. It is not escaping; use htmlspecialchars to print text.",
+      "options": [
+        "nothing",
+        "Error",
+        "alert(1)"
+      ],
+      "answer": 2,
+      "why": [
+        "The text inside the tags is kept.",
+        "strip_tags works on any string.",
+        "Correct. Only the tags go."
+      ]
+    },
+    {
+      "id": "echo-is-raw",
+      "shape": "distinction",
+      "concept": "php-output-escaping",
+      "twin_of": "echo-escaped-name",
+      "front": "What does this print?\n\n$tag = \"<i>\";\necho $tag;",
+      "back": "<i>. echo writes the bytes as they are; nothing escapes for you. htmlspecialchars($tag) would print &lt;i&gt;.",
+      "options": [
+        "&lt;i&gt;",
+        "<i>",
+        "&lt;i>"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs htmlspecialchars.",
+        "Correct. echo does not escape.",
+        "Nothing is escaped by echo."
+      ]
+    },
+    {
+      "id": "prefix-needs-backslash",
+      "shape": "distinction",
+      "concept": "php-psr4-autoloader",
+      "twin_of": "psr4-prefix-autoloader",
+      "front": "What does this print?\n\nvar_dump(str_starts_with(\"AppLegacy\\\\Old\", \"App\"));",
+      "back": "bool(true). \"App\" is only three letters, so it matches AppLegacy too. The PSR-4 prefix is \"App\\\\\", with its backslash.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "Without the backslash the prefix matches more than App.",
+        "Correct. That is why the prefix ends with \\.",
+        "str_starts_with works on any two strings."
+      ]
+    },
+    {
+      "id": "rest-after-prefix",
+      "shape": "distinction",
+      "concept": "php-psr4-autoloader",
+      "twin_of": "psr4-prefix-autoloader",
+      "front": "What does this print?\n\necho substr(\"App\\\\Util\\\\Str\", strlen(\"App\\\\\"));",
+      "back": "Util\\Str. strlen(\"App\\\\\") is 4 (the backslash is one character), so substr starts right after the prefix.",
+      "options": [
+        "\\Util\\Str",
+        "Util\\Str",
+        "pp\\Util\\Str"
+      ],
+      "answer": 1,
+      "why": [
+        "That would need a prefix without its backslash.",
+        "Correct. \"App\\\\\" is four characters long.",
+        "substr starts at offset 4, not 1."
+      ]
+    },
+    {
+      "id": "missing-require-stops",
+      "shape": "distinction",
+      "concept": "php-psr4-autoloader",
+      "twin_of": "psr4-prefix-map-quiet-miss",
+      "front": "An autoloader does require \"src/Nope.php\" for a class whose file does not exist. What happens?",
+      "back": "A Warning, then Fatal error: Uncaught Error: Failed opening required 'src/Nope.php'. The script stops, and no later autoloader is asked.",
+      "options": [
+        "Fatal error",
+        "next loader",
+        "returns false"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. require of a missing file is an Error.",
+        "The chain never gets there: the script has stopped.",
+        "That is include, which only warns."
+      ]
+    },
+    {
+      "id": "quiet-return-chain",
+      "shape": "distinction",
+      "concept": "php-psr4-autoloader",
+      "twin_of": "psr4-prefix-map-quiet-miss",
+      "front": "Two autoloaders are registered. The first returns without loading anything. What does PHP do next?",
+      "back": "It asks the second autoloader with the same class name. Returning quietly is how an autoloader says \"not mine\".",
+      "options": [
+        "asks loader 2",
+        "Fatal error",
+        "stops asking"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. PHP goes down the list until the class exists.",
+        "Returning is not an error.",
+        "It tries every registered autoloader first."
+      ]
+    },
+    {
+      "id": "case-on-linux",
+      "shape": "distinction",
+      "concept": "capstone-php-classloader-psr4",
+      "twin_of": "classloader-case-check",
+      "front": "The file is src/Util/str.php. On Linux, what does this print?\n\nvar_dump(file_exists(\"src/Util/Str.php\"));",
+      "back": "bool(false). Linux disks are case-sensitive, so Str.php and str.php are different names. On macOS, whose disk ignores case by default, the same call is bool(true), so the bug hides until the code reaches a Linux server.",
+      "options": [
+        "bool(true)",
+        "Warning",
+        "bool(false)"
+      ],
+      "answer": 2,
+      "why": [
+        "That is macOS, whose disk ignores case.",
+        "file_exists never warns about a missing file.",
+        "Correct. On Linux the case must match."
+      ]
+    },
+    {
+      "id": "c2-longest-prefix",
+      "shape": "distinction",
+      "concept": "capstone-php-classloader-psr4",
+      "twin_of": "predict-classloader-longest-prefix",
+      "front": "Prefixes App\\ and App\\Util\\ are both registered. For App\\Util\\Str, which $search does line 502 build first?",
+      "back": "App\\Util\\. Line 500 cuts the name at its last backslash, so the first candidate is the longest prefix; App\\ comes only if App\\Util\\ has no file.",
+      "options": [
+        "App\\",
+        "App\\Util\\",
+        "Util\\"
+      ],
+      "answer": 1,
+      "why": [
+        "That is the second pass of the loop.",
+        "Correct. The loop cuts from the right.",
+        "The loop keeps the start of the name and cuts the end."
+      ],
+      "snapshot": {
+        "id": "composer-classloader",
+        "lines": [
+          499,
+          511
+        ]
+      }
+    },
+    {
+      "id": "c2-first-letter",
+      "shape": "distinction",
+      "concept": "capstone-php-classloader-psr4",
+      "twin_of": "predict-classloader-longest-prefix",
+      "front": "For $class = 'App\\Util\\Str', what is $first on line 497?",
+      "back": "\"A\". $class[0] is the first byte. prefixLengthsPsr4 is keyed by first letter, so line 498 skips the whole loop when no prefix starts with that letter.",
+      "options": [
+        "\"A\"",
+        "\"App\"",
+        "\"App\\\\\""
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. [0] reads one byte of the string.",
+        "[0] is one character, not a word.",
+        "[0] is one character, not the prefix."
+      ],
+      "snapshot": {
+        "id": "composer-classloader",
+        "lines": [
+          495,
+          498
+        ]
+      }
+    },
+    {
+      "id": "c2-path-end",
+      "shape": "distinction",
+      "concept": "capstone-php-classloader-psr4",
+      "twin_of": "predict-classloader-longest-prefix",
+      "front": "Only the prefix App\\ is registered. For App\\Util\\Str and $ext '.php', what is $pathEnd on line 504 (on Linux or macOS)?",
+      "back": "/Util/Str.php. $lastPos is 3, the backslash after App, and substr from 4 drops \"App/\" from App/Util/Str.php; DIRECTORY_SEPARATOR is / there.",
+      "options": [
+        "/Util/Str.php",
+        "/Str.php",
+        "Util/Str.php"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The separator, then the rest after the prefix.",
+        "That would be the prefix App\\Util\\.",
+        "Line 504 puts DIRECTORY_SEPARATOR in front."
+      ],
+      "snapshot": {
+        "id": "composer-classloader",
+        "lines": [
+          495,
+          504
+        ]
+      }
+    },
+    {
+      "id": "c2-wrong-case-loads",
+      "shape": "distinction",
+      "concept": "capstone-php-classloader-psr4",
+      "twin_of": "classloader-case-check",
+      "front": "On a Mac the file is src/Util/text.php and App\\ maps to src. findFile('App\\Util\\Text') returns a path ending in which file name, or false?",
+      "back": "\"src/Util/Text.php\". file_exists on line 506 ignores case on the macOS disk, so the path with the case you asked for comes back and the class loads. On Linux the same call finds nothing and returns false.",
+      "options": [
+        "false",
+        "Text.php",
+        "text.php"
+      ],
+      "answer": 1,
+      "why": [
+        "That is what Linux returns.",
+        "Correct. Composer trusts the file system's answer.",
+        "The path is built from the class name, not read from disk."
+      ],
+      "snapshot": {
+        "id": "composer-classloader",
+        "lines": [
+          503,
+          508
+        ]
+      }
+    }
+  ]
+}

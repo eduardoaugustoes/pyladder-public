@@ -1,0 +1,61 @@
+<figure>
+<svg viewBox="0 0 416 328" role="img" aria-label="Four steps on a b b a. By the final step the left finger sits at index two, so the earlier a at index zero lies outside the window and is not a conflict.">
+<g transform="translate(0,0)"><rect class="cell-box cell-in" x="14" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="29.0" y="46">a</text>
+<text class="cell-idx" x="29.0" y="69">0</text>
+<rect class="cell-box cell-out" x="44" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="59.0" y="46">b</text>
+<text class="cell-idx" x="59.0" y="69">1</text>
+<rect class="cell-box cell-out" x="74" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="89.0" y="46">b</text>
+<text class="cell-idx" x="89.0" y="69">2</text>
+<rect class="cell-box cell-out" x="104" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="119.0" y="46">a</text>
+<text class="cell-idx" x="119.0" y="69">3</text>
+<line class="marker-line" x1="29.0" y1="18" x2="29.0" y2="24"/><text class="marker" x="29.0" y="14">L R</text></g>
+<g transform="translate(0,84)"><rect class="cell-box cell-in" x="14" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="29.0" y="46">a</text>
+<text class="cell-idx" x="29.0" y="69">0</text>
+<rect class="cell-box cell-in" x="44" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="59.0" y="46">b</text>
+<text class="cell-idx" x="59.0" y="69">1</text>
+<rect class="cell-box cell-out" x="74" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="89.0" y="46">b</text>
+<text class="cell-idx" x="89.0" y="69">2</text>
+<rect class="cell-box cell-out" x="104" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="119.0" y="46">a</text>
+<text class="cell-idx" x="119.0" y="69">3</text>
+<line class="marker-line" x1="29.0" y1="18" x2="29.0" y2="24"/><text class="marker" x="29.0" y="14">L</text>
+<line class="marker-line" x1="59.0" y1="18" x2="59.0" y2="24"/><text class="marker" x="59.0" y="14">R</text></g>
+<g transform="translate(0,168)"><rect class="cell-box cell-out" x="14" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="29.0" y="46">a</text>
+<text class="cell-idx" x="29.0" y="69">0</text>
+<rect class="cell-box cell-out" x="44" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="59.0" y="46">b</text>
+<text class="cell-idx" x="59.0" y="69">1</text>
+<rect class="cell-box cell-in" x="74" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="89.0" y="46">b</text>
+<text class="cell-idx" x="89.0" y="69">2</text>
+<rect class="cell-box cell-out" x="104" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="119.0" y="46">a</text>
+<text class="cell-idx" x="119.0" y="69">3</text>
+<line class="marker-line" x1="89.0" y1="18" x2="89.0" y2="24"/><text class="marker" x="89.0" y="14">L R</text>
+<text class="note " x="144" y="46">second b: move L past the first b</text></g>
+<g transform="translate(0,252)"><rect class="cell-box cell-out" x="14" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="29.0" y="46">a</text>
+<text class="cell-idx" x="29.0" y="69">0</text>
+<rect class="cell-box cell-out" x="44" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="59.0" y="46">b</text>
+<text class="cell-idx" x="59.0" y="69">1</text>
+<rect class="cell-box cell-in" x="74" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="89.0" y="46">b</text>
+<text class="cell-idx" x="89.0" y="69">2</text>
+<rect class="cell-box cell-in" x="104" y="26" width="30" height="30" rx="3"/>
+<text class="cell-char" x="119.0" y="46">a</text>
+<text class="cell-idx" x="119.0" y="69">3</text>
+<line class="marker-line" x1="89.0" y1="18" x2="89.0" y2="24"/><text class="marker" x="89.0" y="14">L</text>
+<line class="marker-line" x1="119.0" y1="18" x2="119.0" y2="24"/><text class="marker" x="119.0" y="14">R</text>
+<text class="note " x="144" y="46">second a: its old spot is BEHIND L</text></g>
+</svg>
+<figcaption><strong>Why the left finger never goes back.</strong> At the last <code>a</code>, its earlier position (0) is already to the left of the left finger (2). That earlier copy is outside the window, so it is not a problem. Moving L back to 1 would put the <code>b</code> back inside the window after you had already removed it. The answer would then be 3, and the correct answer is <strong>2</strong>.</figcaption>
+</figure>

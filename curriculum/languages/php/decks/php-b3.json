@@ -1,0 +1,297 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P5, second half (default and named arguments, variadics and spread, docblocks, Python traps PHP avoids; concepts 34-37 of the course design, slice B3). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b3",
+  "title": "PHP P5: arguments and docblocks, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/functions.arguments.php",
+    "https://www.php.net/manual/en/reflectionfunctionabstract.getdoccomment.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "named-skips-pad-string",
+      "shape": "distinction",
+      "concept": "php-default-and-named-args",
+      "twin_of": "str-pad-named-pad-type",
+      "front": "What does this print?\n\nvar_dump(str_pad(\"7\", 3, pad_type: STR_PAD_LEFT));",
+      "back": "string(3) \"  7\". The named argument skips the pad string, which stays a space.",
+      "options": [
+        "string(3) \"  7\"",
+        "string(3) \"7  \"",
+        "string(3) \"007\""
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Two spaces on the left, then 7.",
+        "pad_type: STR_PAD_LEFT pads on the left.",
+        "The pad string was skipped, so it is a space, not 0."
+      ]
+    },
+    {
+      "id": "named-skips-middle-default",
+      "shape": "distinction",
+      "concept": "php-default-and-named-args",
+      "twin_of": "named-argument-skips-a-default",
+      "front": "What does this print?\n\nfunction f($a, $b = 2, $c = 3) {\n    return \"$a$b$c\";\n}\necho f(1, c: 9);",
+      "back": "129. c: 9 sets $c; $b keeps its default 2.",
+      "options": [
+        "193",
+        "129",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "Named arguments go to the parameter they name, not the next slot.",
+        "Correct. $b keeps 2, and $c gets 9.",
+        "Skipping an optional parameter by name is allowed."
+      ]
+    },
+    {
+      "id": "positional-after-named",
+      "shape": "distinction",
+      "concept": "php-default-and-named-args",
+      "twin_of": "named-argument-skips-a-default",
+      "front": "What happens when PHP runs this file?\n\n<?php\nfunction tag($t, $open = \"[\") {\n    return $open . $t;\n}\necho tag(t: \"a\", \"<\");",
+      "back": "Fatal error: Cannot use positional argument after named argument. Positional arguments come first.",
+      "options": [
+        "prints <a",
+        "prints [a",
+        "Fatal error"
+      ],
+      "answer": 2,
+      "why": [
+        "The file does not compile; nothing is printed.",
+        "The file does not compile; nothing is printed.",
+        "Correct. A positional argument may not follow a named one."
+      ]
+    },
+    {
+      "id": "renamed-parameter-breaks-callers",
+      "shape": "distinction",
+      "concept": "php-default-and-named-args",
+      "twin_of": "named-argument-skips-a-default",
+      "front": "A library renamed the parameter $open to $start. A caller still writes open:. What happens?\n\nfunction tag($t, $start = \"[\") {\n    return $start . $t;\n}\necho tag(\"a\", open: \"<\");",
+      "back": "Error: Unknown named parameter $open. Once callers use named arguments, parameter names are part of the function's public API.",
+      "options": [
+        "<a",
+        "[a",
+        "Error"
+      ],
+      "answer": 2,
+      "why": [
+        "Names are matched exactly; open is no longer a parameter.",
+        "PHP does not ignore an unknown name; it stops.",
+        "Correct. Unknown named parameter $open."
+      ]
+    },
+    {
+      "id": "implicit-nullable-deprecated",
+      "shape": "distinction",
+      "concept": "php-default-and-named-args",
+      "twin_of": "named-argument-skips-a-default",
+      "front": "What does PHP 8.6 print for this file?\n\n<?php\nfunction greet(string $nick = null) {\n    return $nick ?? \"guest\";\n}\necho greet();",
+      "back": "A Deprecated notice (\"Implicitly marking parameter $nick as nullable is deprecated\", since PHP 8.4), then guest. Write ?string $nick = null.",
+      "options": [
+        "Deprecated, guest",
+        "TypeError only",
+        "guest, no notice"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. It still runs, but the implicit nullable is Deprecated.",
+        "A null default makes null legal; it is only Deprecated.",
+        "PHP 8.4 and later report the implicit nullable."
+      ]
+    },
+    {
+      "id": "variadic-is-an-array",
+      "shape": "distinction",
+      "concept": "php-variadics-and-spread",
+      "twin_of": "variadic-int-sum",
+      "front": "What does this print?\n\nfunction f(...$xs) {\n    return count($xs);\n}\necho f(), f(4, 5);",
+      "back": "02. With no extra arguments $xs is an empty array, not null.",
+      "options": [
+        "02",
+        "12",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. count([]) is 0, then 2.",
+        "$xs is empty, not [null], when nothing is passed.",
+        "A variadic parameter accepts zero arguments."
+      ]
+    },
+    {
+      "id": "spread-versus-plus",
+      "shape": "distinction",
+      "concept": "php-variadics-and-spread",
+      "twin_of": "spread-joins-two-lists",
+      "front": "What does this print?\n\n$a = [1, 2];\n$b = [3, 4, 5];\necho count([...$a, ...$b]), count($a + $b);",
+      "back": "53. Spread keeps all five elements; + is a union by key, so only key 2 is added.",
+      "options": [
+        "55",
+        "53",
+        "33"
+      ],
+      "answer": 1,
+      "why": [
+        "+ is not concatenation in PHP.",
+        "Correct. 5 from spreading, 3 from the key union.",
+        "Spreading renumbers keys, so nothing is lost."
+      ]
+    },
+    {
+      "id": "spread-later-string-key-wins",
+      "shape": "distinction",
+      "concept": "php-variadics-and-spread",
+      "twin_of": "spread-joins-two-lists",
+      "front": "What does this print?\n\nvar_dump([...[\"a\" => 1], ...[\"a\" => 2]][\"a\"]);",
+      "back": "int(2). With string keys a later key overwrites an earlier one (since PHP 8.1).",
+      "options": [
+        "int(1)",
+        "Error",
+        "int(2)"
+      ],
+      "answer": 2,
+      "why": [
+        "The later array's value replaces the earlier one.",
+        "String keys may be spread since PHP 8.1.",
+        "Correct. The second \"a\" wins."
+      ]
+    },
+    {
+      "id": "spread-keys-name-arguments",
+      "shape": "distinction",
+      "concept": "php-variadics-and-spread",
+      "twin_of": "spread-string-keys-as-named-args",
+      "front": "What does this print?\n\nfunction span($from, $to) {\n    return \"$from-$to\";\n}\necho span(...[\"to\" => 2, \"from\" => 1]);",
+      "back": "1-2. String keys become named arguments, so the order in the array does not matter.",
+      "options": [
+        "2-1",
+        "1-2",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "The keys name the parameters; their order is ignored.",
+        "Correct. to: 2, from: 1.",
+        "Spreading string keys as named arguments is allowed."
+      ]
+    },
+    {
+      "id": "docblock-is-not-checked",
+      "shape": "distinction",
+      "concept": "php-docblocks",
+      "twin_of": "docblock-param-list-of-int",
+      "front": "What does this print?\n\n/**\n * @param list<int> $xs\n */\nfunction first(array $xs) {\n    return $xs[0];\n}\necho first([\"x\", \"y\"]);",
+      "back": "x. PHP checks only the native type array; the docblock is for tools.",
+      "options": [
+        "Error",
+        "x",
+        "NULL"
+      ],
+      "answer": 1,
+      "why": [
+        "PHP never reads docblock types.",
+        "Correct. [\"x\", \"y\"] is an array, which is all PHP checks.",
+        "$xs[0] is \"x\"."
+      ]
+    },
+    {
+      "id": "docblock-needs-two-stars",
+      "shape": "distinction",
+      "concept": "php-docblocks",
+      "twin_of": "docblock-param-list-of-int",
+      "front": "Which comment, written directly above a function, does PHP keep as its doc comment (the one tools read)?",
+      "back": "/** ... */. A comment opened with one star, or a // line, is not a docblock.",
+      "options": [
+        "/* ... */",
+        "// ...",
+        "/** ... */"
+      ],
+      "answer": 2,
+      "why": [
+        "One star opens a plain comment.",
+        "A line comment is never a docblock.",
+        "Correct. Two stars open a docblock."
+      ]
+    },
+    {
+      "id": "native-array-accepts-a-map",
+      "shape": "distinction",
+      "concept": "php-docblocks",
+      "twin_of": "docblock-return-word-counts",
+      "front": "What does this print?\n\nfunction total(array $xs): int {\n    $sum = 0;\n    foreach ($xs as $x) {\n        $sum += $x;\n    }\n    return $sum;\n}\necho total([\"a\" => 1, \"b\" => 2]);",
+      "back": "3. The native type array accepts a map as readily as a list; only a docblock can say list<int>.",
+      "options": [
+        "Error",
+        "0",
+        "3"
+      ],
+      "answer": 2,
+      "why": [
+        "array accepts any array, string keys included.",
+        "foreach visits both values.",
+        "Correct. 1 + 2."
+      ]
+    },
+    {
+      "id": "default-is-fresh-each-call",
+      "shape": "distinction",
+      "concept": "php-python-inverse-friends",
+      "twin_of": "default-array-is-fresh",
+      "front": "What does this print?\n\nfunction f($a = []) {\n    $a[] = 1;\n    return count($a);\n}\necho f(), f();",
+      "back": "11. Each call that leaves out $a gets a new empty array. Python's shared default would give 12.",
+      "options": [
+        "12",
+        "11",
+        "22"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's shared default list.",
+        "Correct. A fresh [] each call.",
+        "The first call starts from an empty array."
+      ]
+    },
+    {
+      "id": "parameter-gets-a-copy",
+      "shape": "distinction",
+      "concept": "php-python-inverse-friends",
+      "twin_of": "array-parameter-is-a-copy",
+      "front": "What does this print?\n\nfunction zeroFirst($xs) {\n    $xs[0] = 0;\n    return $xs;\n}\n$a = [5, 6];\n$b = zeroFirst($a);\necho $a[0], $b[0];",
+      "back": "50. The function changed its own copy; $a still starts with 5.",
+      "options": [
+        "00",
+        "55",
+        "50"
+      ],
+      "answer": 2,
+      "why": [
+        "The caller's array is a separate copy.",
+        "$b is the changed copy, so it starts with 0.",
+        "Correct. $a[0] is 5, $b[0] is 0."
+      ]
+    },
+    {
+      "id": "in-place-change-is-lost",
+      "shape": "distinction",
+      "concept": "php-python-inverse-friends",
+      "twin_of": "array-parameter-is-a-copy",
+      "front": "What does this print?\n\nfunction bump($xs) {\n    $xs[] = 9;\n}\n$a = [1];\nbump($a);\necho count($a);",
+      "back": "1. bump appended to its own copy and returned nothing, so $a is unchanged.",
+      "options": [
+        "1",
+        "2",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The change stayed inside the function.",
+        "That is Python's in-place append; PHP passed a copy.",
+        "Discarding the copy is not an error."
+      ]
+    }
+  ]
+}

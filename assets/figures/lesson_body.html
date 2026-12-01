@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two fingers on a line</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/story.css">
+<link rel="stylesheet" href="../assets/diagram.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Lesson 01 · Sliding window</p>
+<h1>Two fingers on a line</h1>
+<p class="standfirst">Put one finger at the start of a word. Put another finger next to it.
+Everything between the two fingers is the window. That is the whole idea. The rest of this page is
+about one thing only: what happens when you move the two fingers.</p>
+
+<nav class="toc">
+  <strong>The whole thing, in six pictures</strong>
+  <ol>
+    <li><a href="#one">What a window is</a></li>
+    <li><a href="#two">Two slower methods that both work</a></li>
+    <li><a href="#three">The move that matters</a></li>
+    <li><a href="#four">The left finger never goes back</a></li>
+    <li><a href="#five">Why it is fast</a></li>
+    <li><a href="#six">When to use something else</a></li>
+  </ol>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="one">1. What a window is</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This section explains one word: <strong>window</strong>. Nothing else.</p>
+<p>By the end you will know what a window is. You will also know the three rules that every window
+obeys.</p>
+<p>There is no algorithm here yet. We are only agreeing on what the word means.</p>
+</div>
+
+<p>You have a line of letters. You put two fingers on that line. Call the left finger
+<strong>L</strong> and the right finger <strong>R</strong>. The window is the part of the line
+between L and R.</p>
+
+{{FIG:what_is_a_window}}
+
+<p>Three things are always true about a window. Everything else in this lesson follows from
+these three:</p>
+
+<ul>
+<li>The window is <strong>two positions</strong>, not a pile of letters. To describe it you only
+need to say where L is and where R is. You never make a copy of the letters between them.</li>
+<li>The window is one <strong>unbroken run</strong>. You cannot pick letter 2 and letter 7 and
+skip the rest.</li>
+<li>You have a <strong>rule</strong> for what makes a window OK. Today's rule: <em>no letter
+appears twice.</em></li>
+</ul>
+
+<p>The first one sounds obvious, and it is the one that makes this method fast. Because a window is
+only two positions, <strong>changing the window costs almost nothing</strong>. Moving R from
+position 4 to position 5 is adding 1 to a number. It is not building a new piece of text.</p>
+
+<p>Method 1 in the next section does the opposite. It builds a real copy of every piece it looks
+at. That is precisely why it is slow, and you will see the cost measured.</p>
+
+<p class="callout"><strong>The one promise.</strong> The window is always OK. Not OK later, when you finally check it. OK right now, at every single moment. If the window stops being OK,
+you fix it immediately, before you do anything else. Every line of code you write exists to keep
+this one promise.</p>
+
+<h3>The word for that promise: invariant</h3>
+
+<p>That promise has a name, and it is worth learning now, because it is the word everything else
+in sliding windows is built on.</p>
+
+<p>An <strong>invariant</strong> is something you promise stays true the whole time your program
+runs. Not true at the end. True at <em>every step</em>, without exception.</p>
+
+<p>Notice that the rule and the invariant are two different things:</p>
+
+<table class="lines">
+<tr><th class="mono">word</th><th>what it is</th></tr>
+<tr><td class="mono">the rule</td>
+<td>A property some window might have. <em>No letter appears twice.</em> Any window either has
+this property or it does not.</td></tr>
+<tr><td class="mono">the invariant</td>
+<td>A promise <strong>you</strong> make about your program: <em>my window always has that
+property</em>. It is not a fact about letters. It is a commitment about how you will behave.</td></tr>
+</table>
+
+<p>Here is the part that makes the invariant useful, and it is the heart of the whole method:</p>
+
+<p class="big-idea">The invariant tells you what to do. When something enters the window and breaks
+the promise, <strong>something has to leave</strong>. You do not start over, and you do not carry
+on regardless. You remove exactly what is needed to make the promise true again, and no more.</p>
+
+<p>That is the entire shape of a sliding window, in one sentence. R adds something. If the promise
+breaks, L removes things until the promise holds again. Everything after this point in the lesson
+is a detail of <em>how much</em> to remove.</p>
+
+<p>Read the three options in section 3 with this in mind, and they stop being three arbitrary
+choices. They are three different answers to <em>what has to leave</em>:</p>
+
+<ul>
+<li><strong>Rescan</strong> throws out everything and rebuilds from one place later. Correct, but
+it removes far more than the promise required.</li>
+<li><strong>Reset</strong> throws out everything, including letters that were never a problem.
+That is why it loses answers.</li>
+<li><strong>Narrow</strong> removes the smallest amount that restores the promise: everything up
+to and including the older copy. Nothing more.</li>
+</ul>
+
+<p>This is also why the word matters beyond today. Every sliding window problem is the same two
+questions: <em>what is my invariant</em>, and <em>what has to leave when it breaks</em>. Only the
+answers change.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>A window is the part of the line between my two fingers. I describe it with just two
+positions, so moving it only means changing a number. The window is always one unbroken piece.</p>
+<p>And I can say what an <strong>invariant</strong> is: a promise that stays true at every single
+moment, not only at the end. My invariant today is <em>no letter appears twice inside my
+window</em>. When something arrives that breaks that promise, something has to leave — and my job
+is to remove the smallest amount that makes the promise true again.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="two">2. Two slower methods that both work</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This section shows the two methods that come before the sliding window. Both of them give the
+<strong>right answer</strong>. Neither of them is a mistake.</p>
+<p>The first is what almost everybody writes first. The second is the obvious way to improve it.
+Seeing why the second is still not good enough is what makes the sliding window worth learning.</p>
+<p>Please remember that both methods here are correct. In section 3 you will meet a method that is
+faster but <em>wrong</em>. If you mix those up, section 3 will not make sense.</p>
+</div>
+
+<h3>Method 1: look at every piece</h3>
+
+<p>You want the longest piece of the line that has no repeated letter. So the most direct idea is
+this: look at every possible piece, check each one for repeats, and keep the longest piece that
+passes.</p>
+
+<p>Nothing is clever here, and that is the point. This is the method you can always reach for when
+you cannot see a better one. It is worth writing well, because a correct slow answer in an
+interview beats a fast answer that does not work.</p>
+
+<h4>Watch it run</h4>
+
+<p>Here is every step on the four letters <code>abac</code>. The outer loop fixes the left end.
+The inner loop stretches the right end forward:</p>
+
+{{FIG:naive_pieces}}
+
+<p>Count them: <strong>10</strong> pieces for 4 letters. The longest one with no repeat is
+<code>bac</code>, so the answer is 3. That agrees with every other method in this lesson.</p>
+
+<h4>A picture for the three loops</h4>
+
+<p>Think of a very forgetful inspector walking a row of houses.</p>
+
+<p>The inspector starts at house 1 and walks forward, one house at a time, to the end of the row.
+Every single time they take one step, they walk <em>all the way back</em> over every house they
+have already visited, to check none of them repeats.</p>
+
+<p>Then they return to house 2 and do the whole thing again. Then house 3. They never write
+anything down, and they never remember anything from the previous walk.</p>
+
+<p class="callout"><strong>Three loops are three separate walks.</strong> Choosing the starting
+house is the outer loop. Walking forward from it is the middle loop. Re-checking everything behind
+you is the inner loop — and that third one is what people forget when they guess the cost.</p>
+
+<p>Hold on to the word <em>forgetful</em>. It is the whole problem with this method, and section 3
+fixes it with a single idea: <strong>remember what you already worked out</strong>.</p>
+
+<h4>Where n³ comes from</h4>
+
+<p>Most people look at this code, see two <code>for</code> loops, and say n². That is the wrong
+answer, and the reason is worth understanding properly.</p>
+
+<p>The check itself is not free. Testing a piece of length L means walking through L letters. So
+there is a <strong>third</strong> loop hiding inside the test:</p>
+
+{{FIG:naive_inner}}
+
+<p>Three nested walks over the line means the work grows like n × n × n. Now let us prove it
+exactly, rather than waving at it.</p>
+
+<div class="proof">
+<span class="proof-label">Proof — the exact cost of method 1</span>
+
+<p><strong>Step 1. How many pieces are there?</strong> A piece is fixed by choosing a left end
+<em>i</em> and a right end <em>j</em> with <em>i ≤ j</em>. For each of the <em>n</em> choices of
+<em>i</em>, there are <em>n − i</em> choices of <em>j</em>. So the total is</p>
+
+<span class="eq">n + (n−1) + (n−2) + … + 1 = n(n+1)/2</span>
+
+<p>That is the well-known sum of the first <em>n</em> whole numbers. It grows like n², which is
+where the "two loops" intuition comes from.</p>
+
+<p><strong>Step 2. What does one piece cost to check?</strong> The piece from <em>i</em> to
+<em>j</em> holds <em>j − i + 1</em> letters, and checking it walks through all of them in the worst
+case. So the cost of a piece is its own length.</p>
+
+<p><strong>Step 3. Add up the cost of every piece.</strong> Instead of counting pieces, add their
+lengths. There are <em>n</em> pieces of length 1, <em>n−1</em> of length 2, and so on down to one
+piece of length <em>n</em>. So the total number of letters examined is</p>
+
+<p class="callout"><strong>The symbol Σ, in case it is unfamiliar.</strong> Σ is the Greek capital
+letter <strong>sigma</strong>. It means <em>add all of these up</em>. Reading
+<code>Σ<sub>L=1..n</sub></code> out loud: <em>&ldquo;for every length L from 1 up to n, work out
+the thing on the right, then add all those answers together.&rdquo;</em> That is all it says. It is
+a shorthand for a long <code>+</code> chain, nothing more.</p>
+
+<span class="eq">T(n) = Σ<sub>L=1..n</sub> L × (n − L + 1) = n(n+1)(n+2)/6</span>
+
+<p><strong>Step 4. Read off the growth.</strong> Multiplying out gives
+<em>(n³ + 3n² + 2n)/6</em>. For large <em>n</em> the n³ term dominates everything else, so</p>
+
+<span class="eq">T(n) = Θ(n³),  with leading constant 1/6</span>
+
+<p class="qed">∎</p>
+</div>
+
+<p class="callout"><strong>This proof is checkable, and it was checked.</strong> The formula is not
+an estimate. Instrumenting the real code to count every letter it examines gives
+<em>exactly</em> n(n+1)(n+2)/6 on worst-case input — 220 operations at n=10, 1,540 at n=20, 37,820
+at n=60. Measured, not assumed.</p>
+
+<h4>The notation, spelled out</h4>
+
+<p>Interviewers use these symbols constantly, so here is what each one actually claims — and, just
+as important, <strong>how to say it out loud</strong>. Two of the three are Greek letters, and a
+symbol you cannot pronounce is a symbol you cannot ask a question about.</p>
+
+{{TABLE:bigo}}
+
+<p>The honest statement for method 1 is <strong>Θ(n³)</strong>. People usually say
+<strong>O(n³)</strong>, which is also true but says less: O is only an upper limit, while Θ says
+the cost really does grow at that rate and not slower.</p>
+
+<h4>The code</h4>
+
+<p>The same algorithm in two languages. Both were run against every test case in this lesson
+before it was published:</p>
+
+<div class="langs">
+<div>
+<p class="lang-head">Python</p>
+<pre><code><span class="tok-key">def</span> longest_unique_naive(s):
+    best = 0
+    <span class="tok-key">for</span> i <span class="tok-key">in</span> range(len(s)):          <span class="tok-com"># left end</span>
+        <span class="tok-key">for</span> j <span class="tok-key">in</span> range(i, len(s)):   <span class="tok-com"># right end</span>
+            piece = s[i:j+1]
+<span class="line-note">            <span class="tok-key">if</span> len(set(piece)) == len(piece):  <span class="tok-com"># the hidden 3rd loop</span></span>
+                best = max(best, j - i + 1)
+    <span class="tok-key">return</span> best</code></pre>
+</div>
+<div>
+<p class="lang-head">Java</p>
+<pre><code><span class="tok-key">static int</span> longestUniqueNaive(String s) {
+    <span class="tok-key">int</span> n = s.length(), best = 0;
+    <span class="tok-key">for</span> (<span class="tok-key">int</span> i = 0; i &lt; n; i++) {
+        <span class="tok-key">for</span> (<span class="tok-key">int</span> j = i; j &lt; n; j++) {
+<span class="line-note">            <span class="tok-key">if</span> (hasNoRepeat(s, i, j)) {      <span class="tok-com">// the hidden 3rd loop</span></span>
+                best = Math.max(best, j - i + 1);
+            }
+        }
+    }
+    <span class="tok-key">return</span> best;
+}
+
+<span class="tok-key">static boolean</span> hasNoRepeat(String s, <span class="tok-key">int</span> i, <span class="tok-key">int</span> j) {
+    Set&lt;Character&gt; seen = <span class="tok-key">new</span> HashSet&lt;&gt;();
+    <span class="tok-key">for</span> (<span class="tok-key">int</span> k = i; k &lt;= j; k++) {
+        <span class="tok-key">if</span> (!seen.add(s.charAt(k))) <span class="tok-key">return false</span>;
+    }
+    <span class="tok-key">return true</span>;
+}</code></pre>
+</div>
+</div>
+
+<p class="callout"><strong>Note the highlighted line in each.</strong> Python hides the third loop
+inside <code>set(piece)</code>, which still walks every letter. Java shows it openly as a separate
+method. The cost is identical; Python only makes it easier to overlook.</p>
+
+<p><strong>This is worth pausing on, because it cuts both ways.</strong> The Python is far shorter
+and far nicer to read. That is a real advantage. But the short version is also the one where the
+expensive part is invisible.</p>
+
+<p>In Java you cannot forget <code>hasNoRepeat</code>, because you had to write it. In Python
+<code>set(piece)</code> is four characters wide and does exactly the same amount of work. Nothing
+about how it looks tells you it walks every letter of the piece.</p>
+
+<p class="big-idea">A short line is not a cheap line. When you estimate cost, count what a line
+<em>does</em>, not how much space it takes on the page.</p>
+
+<p>This is the single most common way people arrive at &ldquo;n²&rdquo; for this method. They count
+the two <code>for</code> loops they can see, and they miss the loop hiding inside
+<code>set()</code>, <code>in</code>, <code>max()</code>, slicing, or <code>sorted()</code>.</p>
+
+<h4>What it costs on a real machine</h4>
+
+<p>Here is what Θ(n³) means in seconds. The input is ordinary lowercase text:</p>
+
+{{TABLE:three}}
+
+<p>Read the first column. Doubling the input makes this method take roughly <strong>eight</strong>
+times as long — which is what n³ predicts, because 2³ = 8. At 4,000 letters it needs about a minute
+and a half. The sliding window, in the last column, needs under a millisecond.</p>
+
+<p class="callout"><strong>This is the method to beat.</strong> Not because it is stupid, but
+because it is the one most people reach for first. Everything after this is an attempt to remove
+work from it.</p>
+
+<h3>Method 2: stop as soon as you see a repeat</h3>
+
+<p>Method 1 wastes work in an obvious way. Suppose the piece starting at letter 0 already has a
+repeat after 5 letters. Then every longer piece starting at letter 0 also has that repeat. There
+is no point looking at any of them.</p>
+
+<p>So improve it. Start at letter 0 and walk forward, but <strong>stop the moment you meet a
+letter you have already seen</strong>. Write down how far you got. Then start again at letter 1
+and do the same. Then letter 2, and so on. The largest number you wrote down is the answer.</p>
+
+<p>This lesson calls that method the <strong>rescan</strong>. Here it is in both languages, so you
+can see how small the change is:</p>
+
+<div class="langs">
+<div>
+<p class="lang-head">Python</p>
+<pre><code><span class="tok-key">def</span> longest_unique_rescan(s):
+    best = 0
+    <span class="tok-key">for</span> i <span class="tok-key">in</span> range(len(s)):
+        seen = set()
+        <span class="tok-key">for</span> j <span class="tok-key">in</span> range(i, len(s)):
+<span class="line-note">            <span class="tok-key">if</span> s[j] <span class="tok-key">in</span> seen:
+                <span class="tok-key">break</span>          <span class="tok-com"># stop early</span></span>
+            seen.add(s[j])
+        best = max(best, len(seen))
+    <span class="tok-key">return</span> best</code></pre>
+</div>
+<div>
+<p class="lang-head">Java</p>
+<pre><code><span class="tok-key">static int</span> longestUniqueRescan(String s) {
+    <span class="tok-key">int</span> n = s.length(), best = 0;
+    <span class="tok-key">for</span> (<span class="tok-key">int</span> i = 0; i &lt; n; i++) {
+        Set&lt;Character&gt; seen = <span class="tok-key">new</span> HashSet&lt;&gt;();
+        <span class="tok-key">for</span> (<span class="tok-key">int</span> j = i; j &lt; n; j++) {
+<span class="line-note">            <span class="tok-key">if</span> (!seen.add(s.charAt(j))) <span class="tok-key">break</span>;  <span class="tok-com">// stop early</span></span>
+        }
+        best = Math.max(best, seen.size());
+    }
+    <span class="tok-key">return</span> best;
+}</code></pre>
+</div>
+</div>
+
+<p>Compare this with method 1 above. The two loops are the same. Two things changed:</p>
+
+<ul>
+<li>The third loop is <strong>gone</strong>. Method 1 rebuilt and re-checked a whole piece every
+turn. This one carries a <code>seen</code> set forward as it walks, so each new letter costs one
+check instead of a fresh walk.</li>
+<li>The <code>break</code> stops the walk at the first repeat, instead of continuing to the end of
+the line.</li>
+</ul>
+
+<p class="callout"><strong>One line of Java worth reading twice.</strong>
+<code>seen.add(...)</code> returns <code>false</code> when the value was <em>already there</em>. So
+<code>if (!seen.add(c)) break;</code> means &ldquo;add it, and if it was already present, stop&rdquo;
+&mdash; a test and an insert in one line. Python needs two lines to say the same thing, because
+<code>set.add()</code> returns nothing.</p>
+
+<p>Look at the middle column of the table above: the rescan is thousands of times faster than
+method 1. But <em>which</em> of the two changes bought that? It matters, and the answer is not the
+obvious one.</p>
+
+<h4>Which change actually did the work</h4>
+
+<p>It is tempting to credit the <code>break</code>. It is the eye-catching line, and it is the one
+people describe when they explain this method. It is also, in the worst case, worth
+<strong>nothing at all</strong>.</p>
+
+<p>To show this, I ran a third version: it carries the set like the rescan, but has
+<em>no</em> <code>break</code> — it always walks to the end of the line. Counting the letters
+examined, on input where letters rarely repeat:</p>
+
+{{TABLE:split}}
+
+<p>Read the middle two columns. Carrying the set does the entire job. On the first three rows the
+<code>break</code> saves <strong>nothing at all</strong>, because there is no early repeat for it
+to stop at.</p>
+
+<p>The last row is worth explaining rather than hiding. This test alphabet has 52 letters, so at
+n = 80 the input finally wraps around and starts repeating — and the <code>break</code> begins to
+help a little (2,862 against 3,240, about 12%). That is exactly the point: the
+<code>break</code>'s value depends entirely on how soon the data repeats. Hoisting the set does not
+depend on the data at all.</p>
+
+<p class="big-idea">The improvement from n³ to n² comes from <strong>hoisting the set out of the
+inner loop</strong>, not from stopping early. The <code>break</code> is a real optimisation, but it
+only helps when the data happens to repeat soon — and an algorithm is judged on the input that does
+not cooperate.</p>
+
+<p>Why does hoisting the set change the growth rate? Because it deletes a whole loop. Method 1
+walked the piece to check it, and that walk is the third loop from the proof above: it costs the
+length of the piece. Carrying the set replaces that walk with <strong>one</strong> membership test.
+In Python and in Java, a set lookup is O(1) on average, not O(length). So the cost of a piece falls
+from <em>L</em> to <em>1</em>, and the total falls from n³ to n².</p>
+
+<p>This also changes how you should describe your own code. &ldquo;I stop early&rdquo; is a speed-up
+a hostile input can erase. &ldquo;I do not rebuild the check each turn&rdquo; is a change to the
+growth rate itself, which no input can take away.</p>
+
+<p class="callout"><strong>So why keep going?</strong> Two reasons, and the second matters
+more.</p>
+
+<p><strong>First, the rescan still reads letters twice.</strong> Every time it starts again, it
+re-reads letters it has already approved:</p>
+
+{{FIG:waste}}
+
+<p>Look at the marked parts in the picture. Those are letters the rescan has already checked. It
+already knows those letters are fine. It checks them again anyway. Then it checks some of them a
+third time, and a fourth time.</p>
+
+<p><strong>Second, the rescan is only fast by luck.</strong> It looks quick in the table only because
+ordinary text has 26 letters. A repeat therefore arrives after about {{VALUE:avg_run}} letters, so
+each walk stops almost immediately. Give it a line where letters rarely repeat and that luck runs out
+completely. Every walk then runs to the end of the line, and the cost grows like <em>n²</em>:</p>
+
+{{TABLE:worst}}
+
+<p>Doubling the input now makes the rescan take about <strong>four</strong> times as long. The
+sliding window still takes about two. The rescan has no floor under it; the window does.</p>
+
+<p class="big-idea">The sliding window is not fast because it is clever. The sliding window is
+fast because it refuses to read a letter again, once it has already decided about that letter. It
+is fast on <em>every</em> input, not just on lucky ones.</p>
+
+<p class="callout"><strong>Where the third method's code lives.</strong> You have now seen two
+methods written out in both languages. The sliding window itself is written out in
+<a href="#four">section 4</a>, in Python and Java, once its one tricky line has been explained.
+Showing it here would mean showing you that line before it makes sense.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>There are two slower methods, and both give the right answer.</p>
+<p><strong>Method 1</strong> looks at every piece of the line. Its cost grows like n³, and it is
+slow on every input.</p>
+<p><strong>The rescan</strong> tries every starting letter but stops as soon as it meets a repeat.
+That makes it much faster on ordinary text. But it still re-reads letters, and on input where
+letters rarely repeat its cost grows like n².</p>
+<p>What I want is a method that never re-reads a letter at all. Then it is fast on every input.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="three">3. The move that matters</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This is the most important section on the page. Everything else supports it.</p>
+<p>Your right finger lands on a letter. That letter is already inside the window. Now there are
+three different things you could do.</p>
+<p>This section explains all three. Two of them are drawn as pictures, side by side, on the same
+four letters.</p>
+<p>One of the three is a trap. It is fast, and it looks correct, and it is not correct.</p>
+</div>
+
+<p>R moves to the right, one letter at a time, and the window grows. Then R arrives at a letter
+that is <em>already inside</em> the window. The window now breaks the rule, so the promise from
+section 1 is no longer kept. What do you do?</p>
+
+<p>Section 1 already told you the shape of the answer: <strong>something has to leave</strong>.
+The only question left is <em>how much</em>.</p>
+
+<p>There are three possible answers. All three restore the invariant — that is why all three
+produce a window that follows the rule. They differ in how much they throw away to get there, and
+one of them throws away so much that it loses the answer.</p>
+
+<div class="fork three">
+  <div class="fork-side slow-side">
+    <p class="fork-label">A — go back and start from the next letter</p>
+    <p>Give up on this run. Go back to where the run began, step forward by one letter, and
+    start again from there.</p>
+    <p class="fork-note">Correct. This is the <strong>rescan</strong> from section 2. It is
+    slow, because it reads the same letters again.</p>
+  </div>
+  <div class="fork-side wrong-side">
+    <p class="fork-label">B — start again from the letter that broke it</p>
+    <p>Do not go back at all. Throw the whole run away, and start a new run at the repeated
+    letter itself.</p>
+    <p class="fork-note">Fast, and <strong>wrong</strong>. This one is called the
+    <strong>reset</strong>. It jumps past letters, so it misses some answers.</p>
+  </div>
+  <div class="fork-side right-side">
+    <p class="fork-label">C — move L just past the older copy</p>
+    <p>Only one letter is really duplicated. Slide L to the right, just far enough that the
+    older copy of that letter is outside the window. Keep every other letter.</p>
+    <p class="fork-note">Correct <em>and</em> fast. This one is called the
+    <strong>narrow</strong>, and it is the sliding window.</p>
+  </div>
+</div>
+
+<p class="callout"><strong>Read the three options again. They are the whole lesson.</strong>
+Option A is not the mistake. Option A gives the right answer. It is only slow. The mistake is
+option <strong>B</strong>. Option B feels like the sliding window, but it is not the sliding
+window. Option C gives you the same answer as option A, at the same speed as option B.</p>
+
+<p>Now watch the options on the same four letters, <code>abac</code>. While you read the two
+pictures, follow one letter in particular: the <code>b</code>.</p>
+
+<div class="compare">
+  <div class="compare-fast">
+    <p class="compare-head">C — narrowing (correct)</p>
+    {{FIG:narrow}}
+  </div>
+  <div class="compare-slow">
+    <p class="compare-head">B — reset: start again at the repeated letter (wrong)</p>
+    {{FIG:reset}}
+  </div>
+</div>
+
+<p>Follow option B, in the picture on the right. L and R both start on the first
+<code>a</code>. R moves to the <code>b</code>, so the run is now 2 letters long. R then moves to
+the second <code>a</code>. That letter is already inside the window. So option B throws the run
+away, and starts a new run <em>at that second <code>a</code></em>, at index 2.</p>
+
+<p>Here is the damage that this causes. <strong>The <code>b</code> is now to the left of both
+fingers, and option B will never look at the <code>b</code> again.</strong> Option B finishes with
+the answer 2.</p>
+
+<p>The best run inside <code>abac</code> is <code>bac</code>. That run is three letters long,
+and it starts at the <code>b</code>. Option B never finds <code>bac</code>, because option B
+jumped forward past the <code>b</code> instead of stepping back to the <code>b</code>.</p>
+
+<p class="callout"><strong>What option A would have done here.</strong> Option A goes back to
+index 1 and starts a new run from the <code>b</code>. So option A does find <code>bac</code>, and
+option A answers 3, which is correct.</p>
+<p>Here is the difference between the two options. Option A steps <em>back</em> by one letter.
+Option B jumps <em>forward</em> past several letters. Only option B loses answers.</p>
+
+<p>Now look at option C, in the picture on the left. The same repeated <code>a</code> arrives.
+But instead of throwing the run away, option C moves L from index 0 to index 1. That is exactly
+one step past the older <code>a</code>. The <code>b</code> stays inside the window. R then
+continues to the <code>c</code>, so the window is now <code>bac</code>. The answer is
+<strong>3</strong>, which is correct, and neither finger ever moved to the left.</p>
+
+<p class="big-idea">A repeated letter does not ruin the whole run. It ruins exactly one letter:
+the older copy of that same letter. Move L one step past that older copy, and every letter after
+it stays inside the window.</p>
+
+<p>Said in the language of section 1: the invariant broke, so something had to leave. The
+<em>smallest</em> something that restores it is the older copy of the repeated letter, plus
+whatever sits before it. Everything after it was never a problem, so it stays. <strong>Remove the
+least you can get away with</strong> — that is what separates option C from the other two.</p>
+
+<h3>The caterpillar</h3>
+
+<p><em>Now</em> the animal picture works, and it only works for option C.</p>
+
+<p>A caterpillar moves along a twig with two ends. It stretches its front end forward. Then it
+pulls its back end up behind it. Front end forward, back end forward. Over and over, all the way
+along the twig.</p>
+
+<p>Two things are true of a real caterpillar, and both of them are true of option C:</p>
+
+<ul>
+<li>Neither end ever goes <strong>backwards</strong>. A caterpillar does not un-crawl.</li>
+<li>The body is always one <strong>connected</strong> piece. The caterpillar is never in two
+places at once.</li>
+</ul>
+
+<p>Those are the same two promises from section 1. This is why the sliding window is sometimes
+called the <strong>caterpillar method</strong>. If you can picture the animal, you can picture
+the algorithm.</p>
+
+<p class="callout"><strong>Why the analogy fails for the other two options.</strong> Option A
+sends the back end <em>backwards</em>, and no caterpillar does that. Option B teleports the whole
+animal forward and leaves part of the twig untouched. Only option C actually crawls.</p>
+
+<details>
+<summary>How wrong is B, exactly?</summary>
+<p>This is not a rare edge case.</p>
+<p>I built every possible string of length 0 to 8 using only the letters <code>a</code>,
+<code>b</code> and <code>c</code>. That is 9,841 strings. I checked all three methods against a
+slow but certainly-correct method.</p>
+<p>The results: <strong>rescan</strong> gave a wrong answer on <strong>0</strong> of them.
+<strong>Narrow</strong> gave a wrong answer on <strong>0</strong> of them. <strong>Reset</strong>
+gave a wrong answer on <strong>990</strong> of them.</p>
+<p>The shortest strings that catch reset are four letters long. There are six of them, and
+<code>abac</code> is one of the six. That is exactly why <code>abac</code> is the example used
+above: no shorter string can show you the problem.</p>
+</details>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>When a repeated letter arrives, only <strong>one</strong> letter is really the problem: the
+older copy. Everything after that older copy is still fine, and I should keep it. So I move my
+left finger to just past the older copy. I do not throw the whole window away.</p>
+<p>I can also name the three methods: <strong>rescan</strong> is correct but slow.
+<strong>reset</strong> is fast but wrong. <strong>narrow</strong> is correct and fast.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="four">4. The left finger never goes back</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>Section 3 told you to move your left finger past the older copy of a letter.</p>
+<p>That instruction hides a question. <em>How do you know where that older copy is?</em></p>
+<p>This section answers it. It also shows you the one bug that almost everybody writes here. The
+bug does not crash. It does not show an error message. It just quietly gives you a number that is
+too big.</p>
+</div>
+
+<p>One thing was skipped over. To move L to just past the older copy, you have to know
+<em>where that older copy is</em>.</p>
+<p>You could search backwards along the line to find it. But then you would be reading letters a
+second time. That is exactly the waste that section 2 was about, and you would lose all the speed
+you just gained.</p>
+
+<p>So you never search back along the line. Instead you write the information down while you
+walk: <em>for each letter, the last position where I saw that letter.</em> With that note, finding
+the older copy takes no searching at all, and no finger ever has to move to the left.</p>
+
+<h3>The left finger does not step. It jumps.</h3>
+
+<p>Every example so far moved the left finger by exactly one place. That is a coincidence of
+those short strings, and it can leave you with the wrong picture in your head.</p>
+
+<p>The rule is <strong>not</strong> "move L one place to the right". The rule is <strong>put L
+just past the older copy</strong>. Sometimes that is one place. Often it is many places at
+once.</p>
+
+<p>Watch what happens on the letters <code>bacabad</code>. Two different things happen here, and
+both of them matter.</p>
+
+{{FIG:far_jump}}
+
+<p><strong>At step 3</strong> the letter <code>a</code> arrives for the second time. Its older
+copy is back at position 1. So L must go to position 2. L was at 0, so it moves
+<strong>two places in one go</strong>. It does not walk there one step at a time, and it does not
+need to look at what it passes over.</p>
+
+<p><strong>At step 4</strong> something different happens. The letter <code>b</code> arrives, and
+you have seen a <code>b</code> before, at position 0. But L is already at position 2. Position 0
+is <em>behind</em> L. That older <code>b</code> was thrown out of the window two steps ago, so it
+is not in your way at all. L does not move.</p>
+
+<p class="callout"><strong>Two questions, not one.</strong> "Have I seen this letter before?" and
+"is that older copy still inside my window?" are different questions. The first one alone is not
+enough to make you move L.</p>
+
+<h3>The mistake that this one line stops</h3>
+
+<p>Here is the mistake that is very easy to make. <strong>The fact that you have seen a letter
+before does not mean that letter is still inside the window.</strong></p>
+
+<p>You just saw this at step 4 of <code>bacabad</code>. Here is the same thing on the shortest
+string that shows it, so you can check every letter by hand.</p>
+
+{{FIG:abba}}
+
+<p>Suppose you move L back to spot 1. You have just moved your left finger
+<strong>backwards</strong>. The <code>b</code> that you had already removed is now inside the
+window again.</p>
+<p>The answer then comes out as 3. The correct answer is 2. Nothing crashes. There is no error
+message. You simply get a number that is wrong.</p>
+
+<p class="callout"><strong>L only ever moves to the right.</strong> If L could move to the
+left, it would put back a letter that had already been removed from the window. The window would
+then no longer be a true record of what is inside it, and the promise from section 1 would be
+broken.</p>
+
+<p>The highlighted test is the line people leave out:</p>
+
+<pre><code><span class="tok-key">def</span> longest_unique(s):
+    last = {}                    <span class="tok-com"># letter → where I last saw it</span>
+    best = left = 0
+    <span class="tok-key">for</span> right, ch <span class="tok-key">in</span> enumerate(s):
+<span class="line-note">        <span class="tok-key">if</span> ch <span class="tok-key">in</span> last <span class="tok-key">and</span> last[ch] &gt;= left:   <span class="tok-com"># seen it AND it's still inside</span></span>
+<span class="line-note">            left = last[ch] + 1              <span class="tok-com"># move L just past the older copy</span></span>
+        last[ch] = right
+        best = max(best, right - left + 1)
+    <span class="tok-key">return</span> best</code></pre>
+
+<div class="callout">
+<p><strong>One piece of Python, in case it is new to you.</strong></p>
+<p><code>enumerate(s)</code> walks through the string. On each step it gives you two things at
+once: the position, and the letter at that position.</p>
+<p>So for the word <code>ab</code> it gives you <code>0</code> and <code>'a'</code>, then
+<code>1</code> and <code>'b'</code>. It saves you from counting the position yourself. That is all
+it does.</p>
+</div>
+
+<h4>The same code, one line at a time</h4>
+
+<p>That block is only six lines, but a lot is packed into them. Here is every line, said in
+ordinary words.</p>
+
+<table class="lines">
+<tr><th class="mono">the line</th><th>what it says</th></tr>
+
+<tr><td class="mono">last = {}</td>
+<td>An empty notebook. For each letter it will hold <strong>the last position where I saw
+it</strong>. Nothing has been seen yet, so it starts empty.</td></tr>
+
+<tr><td class="mono">best = left = 0</td>
+<td>Two counters, both starting at zero. <code>best</code> is the longest good window found so
+far. <code>left</code> is where the left finger is standing.</td></tr>
+
+<tr><td class="mono">for right, ch in enumerate(s)</td>
+<td>Move the right finger along the line. Each turn gives you the position
+(<code>right</code>) and the letter standing there (<code>ch</code>).</td></tr>
+
+<tr><td class="mono">if ch in last<br>and last[ch] &gt;= left</td>
+<td><strong>Two questions, both must be yes.</strong> First: <em>have I seen this letter at all?</em>
+Second: <em>was that sighting at or after my left finger?</em> If both are yes, the older copy is
+still inside the window, and it is in the way.</td></tr>
+
+<tr><td class="mono">left = last[ch] + 1</td>
+<td>Move the left finger to <strong>one place after</strong> the older copy. That pushes the older
+copy out of the window, and keeps everything after it.</td></tr>
+
+<tr><td class="mono">last[ch] = right</td>
+<td>Write down that I have <em>now</em> seen this letter, here, at the right finger's position.
+This overwrites any older note for that letter.</td></tr>
+
+<tr><td class="mono">best = max(best,<br>right - left + 1)</td>
+<td>Measure the window I am holding right now, and keep it if it beats my record.
+<code>right - left + 1</code> is its length.</td></tr>
+</table>
+
+<p class="callout"><strong>Why <code>+ 1</code> appears twice, meaning two different things.</strong>
+In <code>last[ch] + 1</code> it means <em>one place past the older copy</em>. In
+<code>right - left + 1</code> it means <em>count both ends</em>. From position 2 to position 4 is
+three letters, not two. The letter at position 2 counts as well.</p>
+
+<h4>The guard, on its own</h4>
+
+<p>The test <code>last[ch] &gt;= left</code> is called the <strong>guard</strong>. It is the one
+line people leave out, so it is worth taking apart by itself.</p>
+
+<p>Go back to the invariant from section 1: <em>no letter appears twice inside my window</em>. Two
+different lines here have two different jobs, and mixing them up is what causes the bug:</p>
+
+<table class="lines">
+<tr><th class="mono">line</th><th>its job</th></tr>
+<tr><td class="mono">last[ch] &gt;= left</td>
+<td><strong>Asks whether the promise is actually broken.</strong> Have I seen this letter
+<em>inside the window I am holding right now</em>? This line does not fix anything. It only
+decides whether there is anything to fix.</td></tr>
+<tr><td class="mono">left = last[ch] + 1</td>
+<td><strong>Restores the promise.</strong> This is &ldquo;something has to leave&rdquo;. It removes
+the older copy, and nothing beyond it.</td></tr>
+</table>
+
+<p>Leave the guard out and you do the second job when the first job never asked for it. You remove
+letters when nothing was wrong — and because <code>left</code> then jumps <em>backwards</em>, you
+drag a letter back <em>into</em> the window that had already left.</p>
+
+<p class="callout"><strong>The bug does not merely give a wrong number. It breaks the promise
+itself.</strong> Without the guard, the window is allowed to hold a repeated letter while the code
+believes it is valid. On <code>abba</code>, at the last step, the window is literally
+<code>bba</code>. I checked every string of length 0 to 8 over three letters: with the guard the
+invariant holds on all <strong>9,841</strong>; without it, the invariant is broken on
+<strong>7,044</strong> of them.</p>
+
+<p>That is the real reason this line matters. Every other line in the function assumes the window
+is valid. The guard is what makes that assumption true.</p>
+
+<p>The guard asks: <em>is the older copy of this letter at my left finger, or after it?</em></p>
+
+<p>Remember that <code>left</code> is the leftmost position still inside the window. So anything
+<strong>at or after</strong> <code>left</code> is inside. Anything <strong>before</strong>
+<code>left</code> was thrown out earlier.</p>
+
+<table class="lines">
+<tr><th class="mono">if the older copy is…</th><th>then…</th></tr>
+<tr><td class="mono">at or after left<br>(last[ch] &gt;= left)</td>
+<td>It is <strong>inside</strong> the window. It is a real conflict. Move L past it.</td></tr>
+<tr><td class="mono">before left<br>(last[ch] &lt; left)</td>
+<td>It is <strong>outside</strong> already. It cannot conflict with anything.
+<strong>Do not move L.</strong></td></tr>
+</table>
+
+<p>You saw both rows happen in <code>bacabad</code>. Step 3 was the first row. Step 4 was the
+second row.</p>
+
+<h4>The same algorithm in Java</h4>
+
+<p>Section 2 showed method 1 in both languages. Here is the finished sliding window in both, so
+you can compare the shape of the thing you actually want to write.</p>
+
+<div class="langs">
+<div>
+<p class="lang-head">Python</p>
+<pre><code><span class="tok-key">def</span> longest_unique(s):
+    last = {}
+    best = left = 0
+    <span class="tok-key">for</span> right, ch <span class="tok-key">in</span> enumerate(s):
+<span class="line-note">        <span class="tok-key">if</span> ch <span class="tok-key">in</span> last <span class="tok-key">and</span> last[ch] &gt;= left:</span>
+            left = last[ch] + 1
+        last[ch] = right
+        best = max(best, right - left + 1)
+    <span class="tok-key">return</span> best</code></pre>
+</div>
+<div>
+<p class="lang-head">Java</p>
+<pre><code><span class="tok-key">static int</span> longestUnique(String s) {
+    <span class="tok-key">int</span>[] last = <span class="tok-key">new int</span>[128];
+    Arrays.fill(last, -1);
+    <span class="tok-key">int</span> best = 0, left = 0;
+    <span class="tok-key">for</span> (<span class="tok-key">int</span> right = 0; right &lt; s.length(); right++) {
+        <span class="tok-key">char</span> ch = s.charAt(right);
+<span class="line-note">        <span class="tok-key">if</span> (last[ch] &gt;= left) {</span>
+            left = last[ch] + 1;
+        }
+        last[ch] = right;
+        best = Math.max(best, right - left + 1);
+    }
+    <span class="tok-key">return</span> best;
+}</code></pre>
+</div>
+</div>
+
+<p>Look at the highlighted line in each. Python asks <strong>two</strong> questions. Java asks
+<strong>one</strong>. That is not a language trick, and it is worth understanding, because it is
+the same idea wearing different clothes.</p>
+
+<table class="lines">
+<tr><th class="mono">Python</th><th>Java</th></tr>
+<tr><td class="mono">last = {}</td>
+<td>An empty dictionary. A letter is simply <em>absent</em> until it is seen.</td></tr>
+<tr><td class="mono">int[] last = new int[128];<br>Arrays.fill(last, -1);</td>
+<td>An array with one slot per character, every slot preset to <strong>&minus;1</strong>. No letter
+is ever absent. &ldquo;Never seen&rdquo; is stored as a real value.</td></tr>
+</table>
+
+<p>That is why the guards differ. In Python you must first ask <code>ch in last</code>, because
+looking up a letter you have never seen would fail. In Java that question is already answered: an
+unseen letter holds &minus;1, and</p>
+
+<span class="eq">&minus;1 &gt;= left</span>
+
+<p>is false for every possible value of <code>left</code>, because <code>left</code> is never
+negative. The &ldquo;have I seen it?&rdquo; test is <em>built into the number</em>.</p>
+
+<p class="big-idea">Both versions ask the same two questions. Python asks them in two parts. Java
+folds the first question into its starting value, so one comparison answers both. Neither is more
+correct &mdash; but you must know which one you are writing, because forgetting
+<code>ch in last</code> in Python is a crash, while forgetting <code>Arrays.fill</code> in Java is
+a silent wrong answer.</p>
+
+<p class="callout"><strong>That last point is the dangerous one.</strong> A Java <code>int[]</code>
+starts filled with <strong>0</strong>, not &minus;1. Leave out the <code>Arrays.fill</code> and
+every letter claims it was last seen at position 0 &mdash; so the code believes it has already seen
+every character before it starts. It does not crash. It returns a number that is too small.</p>
+
+<p>I measured how bad that is. Across the same 9,841 strings, the version missing
+<code>Arrays.fill</code> disagrees on <strong>759</strong> of them, and it is <em>always</em> too
+small &mdash; never too large. The shortest string that catches it is a single letter:
+<code>"a"</code> returns <strong>0</strong> instead of 1.</p>
+
+<p class="verdict">Both versions were run against every string of length 0 to 8 over the letters
+a, b and c &mdash; <strong>9,841</strong> strings. They agree on every single one.</p>
+
+<p class="verdict">Run on every case, including the nasty ones: <span class="pass">✓</span>
+'abcabcbb'→3 &nbsp; <span class="pass">✓</span> 'bbbbb'→1 &nbsp; <span class="pass">✓</span>
+'pwwkew'→3 &nbsp; <span class="pass">✓</span> 'abba'→2 &nbsp; <span class="pass">✓</span>
+'bacabad'→3 &nbsp; <span class="pass">✓</span>
+'dvdf'→3 &nbsp; <span class="pass">✓</span> 'tmmzuxt'→5 &nbsp; <span class="pass">✓</span> ''→0</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>I keep a note of the last place I saw each letter, so I never have to search backwards. And
+before I move my left finger, I check one thing: is that older copy still <em>inside</em> my
+window? If it is behind my left finger already, I ignore it. My left finger must never move
+backwards.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="five">5. Why it is fast</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>The code has a loop inside a loop. That normally means slow code. This code is not slow.</p>
+<p>This section shows you why, by counting the finger moves and by measuring the
+clock. It is not a comparison with the other methods — section 2 already did that.</p>
+<p>Interviewers ask about this often. The question sounds like this: <em>"your code has a loop
+inside a loop, so isn't it O(n²)?"</em></p>
+<p>By the end of this section you will be able to answer that question.</p>
+</div>
+
+<p>Most sliding window code has a loop inside another loop. That shape usually means slow code.
+Here it does not.</p>
+
+<p>The reason is in how you count the work. Do not count how many times the inner loop runs
+<em>during one step</em>. Instead, count how many moves each finger makes <em>across the whole
+walk, from start to finish</em>.</p>
+
+{{FIG:linear}}
+
+<p>R crosses the line one time. L also crosses the line one time. Neither finger ever moves to
+the left. So the total number of finger moves is about <strong>2 × n</strong>, even though the
+individual steps are very uneven in size.</p>
+
+<p>A single step might move L forward by 400 positions. But that can only happen if 400 letters
+entered the window first, and every letter leaves the window exactly one time.</p>
+
+<h3>Measurement 1: counting the finger moves</h3>
+
+<p>The code below counted every single move that L made while it ran. The input was
+{{MEASURED:moves_input}}. Here are the results:</p>
+
+{{TABLE:moves}}
+
+<p>The total is never more than 2n. And the larger the input is, the closer the total gets to
+exactly 2n.</p>
+
+<p>The first row is slightly below 2 for one reason only. That string is short. It ends before L
+has finished moving forward to catch up with R.</p>
+
+<h3>Measurement 2: the time on the clock</h3>
+
+<p>The measured time agrees with the count of moves. Sixteen times as many letters takes sixteen
+times as long. That means the cost per letter stays flat:</p>
+
+{{TABLE:linear}}
+
+<p class="callout"><strong>Where the comparison with the other methods went.</strong> Section 2
+already measured all three methods against each other, on ordinary text and on the rescan's worst
+case. This section is only about <em>why</em> the window's own cost is flat. That flatness is what
+makes it fast on every input rather than on lucky ones.</p>
+
+<details>
+<summary>The proper name for this argument</summary>
+<p>This argument has a name. It is called <strong>amortised analysis</strong>. The particular
+form used here is called the <em>aggregate method</em>.</p>
+<p>Here is what the aggregate method does. It does not ask "how bad can one single step be?".
+It asks a different question: "how much does the whole run cost in total?" It then divides that
+total by the number of steps.<sup><a href="#src2">2</a></sup> You do not need the term to use
+the idea, but an interviewer may want to hear it. The one-sentence version: <em>"L only moves
+forward, so it moves at most n times over the whole scan, not n times per step."</em></p>
+</details>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>Do not count the inner loop separately for each step. Count each finger across the whole walk
+instead. The right finger crosses the line one time. The left finger crosses the line one time.
+Neither finger ever goes backwards. So the total work is about two moves per letter, no matter how
+uneven it looks at any single step.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="six">6. When to use something else</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>Knowing when a tool does <em>not</em> work is as valuable as knowing how to use it. In an
+interview it may be worth more.</p>
+<p>This section gives you three questions to ask about any problem. If the answer to any one of
+them is no, then a sliding window is the wrong tool. Use something else.</p>
+</div>
+
+<p>Knowing when a tool does <em>not</em> work is a large part of knowing the tool. Ask yourself
+these three questions.</p>
+
+<h3>1. Is it one unbroken run?</h3>
+
+<p>If the problem allows you to skip letters, then the problem is not a sliding window problem.
+Two fingers can only mark one unbroken stretch of the line.</p>
+
+<p class="callout"><strong>The word to watch for is <em>subsequence</em>.</strong> A
+<em>substring</em> is an unbroken piece: <code>bcd</code> from <code>abcde</code>. A
+<em>subsequence</em> allows you to skip letters. <code>ace</code> is a subsequence of
+<code>abcde</code>, and no pair of fingers can mark <code>ace</code> on the line. When you read
+the word "subsequence" in a problem, do not use a sliding window.</p>
+
+<h3>2. Does shrinking always help?</h3>
+
+<p>Moving L to the right assumes one thing. The assumption is this: <em>if the window breaks
+the rule, then removing the leftmost item brings the window closer to obeying the rule.</em></p>
+
+<p>That assumption is true when you are counting letters, and true when you are adding positive
+numbers. The assumption fails as soon as negative numbers are allowed. Removing a
+<code>-5</code> from a window makes the total go <em>up</em>, not
+down.<sup><a href="#src3">3</a></sup></p>
+
+<div class="callout">
+<p><strong>The problem that people get wrong:</strong> "count the runs that add up to k".</p>
+<p>If all the numbers are positive, this is a sliding window problem. If negative numbers are
+allowed, it needs a completely different technique.</p>
+<p>Look at <code>[1, -1, 0]</code> with k = 0. The correct answer is 3. A sliding window answers
+1, and it reports no error at all.</p>
+</div>
+
+<h3>3. Can the window remember what it needs in one number?</h3>
+
+{{FIG:deque}}
+
+<p>Here is the difference. When a letter leaves the window, you can lower its count by one.
+That is easy. But when the biggest value leaves the window, there is no way to undo a maximum.
+Nothing that you stored tells you what the new biggest value is.</p>
+
+<p>So think about a question like "what is the biggest value in each window". The window must
+also keep the second biggest value, and the third biggest, and so on. Those are the values that
+could become the biggest one next.</p>
+
+<p>The structure that holds them has a name: a <strong>monotonic deque</strong>. A deque is a
+queue that you can add to and remove from at both ends. "Monotonic" here means that the values
+inside it are kept in decreasing order. You practise this in rungs 18 and 19 of the ladder.</p>
+
+<p class="big-idea">Do not decide by looking for the word "longest". Decide by asking the three
+questions above.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>Before I reach for a sliding window, I ask three questions.</p>
+<p><strong>One.</strong> Does the answer have to be one unbroken piece? If I am allowed to skip
+items, two fingers cannot describe it, so it is not a window.</p>
+<p><strong>Two.</strong> If my window is bad, does removing the leftmost item always help? With
+letters and with positive numbers, yes. With negative numbers, no. So it is not a window.</p>
+<p><strong>Three.</strong> Can I hold what the window needs to remember in one simple value? A
+count works. A maximum does not, because once the biggest item leaves, no single stored number can
+tell me the next biggest. Then the window must keep several candidates instead.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2>Check yourself</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>These four questions are not a test with a score.</p>
+<p>They are here because of how memory works. Trying to answer a question, before you see the
+answer, is what makes an idea stay with you. Reading the same page a second time does not.</p>
+<p>So please answer each one in your head first, and only then click.</p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">On <code>abba</code>, at the last <code>a</code>: why must L not move to spot 1?</p>
+  <button class="opt" data-correct data-why="Right. L is already at 2, so the old 'a' at spot 0 is behind your finger — outside the window, and not a conflict. Dragging L back to 1 would put the 'b' you already removed back inside, and the promise 'the window is always OK' would quietly become false.">because that old <code>a</code> is already outside the window</button>
+  <button class="opt" data-why="No — the note is updated every step, so it is accurate. The trap is subtler: an accurate spot can still be BEHIND your finger. Accuracy isn't the question; being inside is.">because the note about <code>a</code> is out of date</button>
+  <button class="opt" data-why="No — the window is never empty here. The answer for 'abba' is 2.">because the window is empty by then</button>
+  <button class="opt" data-why="No — 'best' only ever grows, it is never reduced. Any bug here is in L, not in best.">because we already recorded 3</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">Why isn't the inner loop slow?</p>
+  <button class="opt" data-correct data-why="Right. Count across the whole walk, not per step. One step might move L a long way, but only because that many letters went in — and each leaves exactly once. Measured: exactly 2n moves.">because L only moves right, so it crosses the line once in total</button>
+  <button class="opt" data-why="No — it can run many times in one step. It might move L by 400 at once. What it can't do is repeat that, because those 400 letters are gone for good.">because the inner loop runs at most once per step</button>
+  <button class="opt" data-why="No — fast lookups help the constant cost, but say nothing about how many times the inner loop runs. The bound comes from L never going backwards.">because looking things up in a dict is fast</button>
+  <button class="opt" data-why="No — nothing here assumes sorted input. That's a different technique.">because the letters are sorted</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">"Count the runs that add up to k." Window, or not?</p>
+  <button class="opt" data-correct data-why="Right, and this is the recognition that matters. Positive numbers: a window. Negative numbers: shrinking no longer reliably helps, so the shrink rule is meaningless and you need prefix sums. Measured — on [1, -1, 0] looking for 0, the answer is 3 and a window says 1.">depends — can the numbers be negative?</button>
+  <button class="opt" data-why="No. It's an unbroken run and it's a count, which is exactly why it's a trap. Whether shrinking helps is the question that decides it, and negatives break that.">a window — it's an unbroken run and a count</button>
+  <button class="opt" data-why="No — with all-positive numbers this is a textbook window. Ruling it out entirely is the opposite mistake.">never a window</button>
+  <button class="opt" data-why="No — counting is fine. Each position of R contributes (R − L + 1) runs.">not a window, because the answer is a count</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">Why can't a single stored number track "the biggest in the window"?</p>
+  <button class="opt" data-correct data-why="Right. When something leaves the window, you can lower a count by one. But when the biggest value leaves, nothing you stored tells you what the new biggest value is. So the window must also keep the second biggest, the third biggest, and so on. That structure is the monotonic deque.">because once the biggest leaves, nothing tells you the next biggest</button>
+  <button class="opt" data-why="No — comparing is just as cheap as counting. Speed isn't the issue; it's that the step can't be undone when something leaves.">because comparing is slower than counting</button>
+  <button class="opt" data-why="No — a running maximum is fine for a window that only grows. It breaks when the window shrinks from the left, which is what a sliding window does.">because maximums don't work with negative numbers</button>
+  <button class="opt" data-why="No — a dict of counts has the same problem. It says how many of each value are there, not which is biggest, without a scan.">because a dict of counts would work instead</button>
+  <p class="feedback"></p>
+</div>
+
+<!-- ===================================================================== -->
+<h2>Now write it from blank</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This is the most valuable part of the page, and also the least comfortable.</p>
+<p>Reading working code feels like understanding. It is not the same thing.</p>
+<p>There is only one way to find out whether you can write this algorithm. Write it on an empty
+page, with nothing to copy from.</p>
+<p>If you get stuck, that is useful information. It tells you exactly which part of the idea to
+come back to.</p>
+</div>
+
+<p>Reading the code above makes you feel that you know it. Writing the code from an empty page
+is what actually proves that you know it.</p>
+<p>Do not scroll up. First say the promise out loud: <em>everything between L and R is OK</em>.
+Then write the code that keeps that promise.</p>
+
+<div class="recall" data-recall data-must="left,max,enumerate,last">
+  <textarea placeholder="def longest_unique(s):&#10;    ..."></textarea>
+  <button class="btn" data-check>Check</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="next-step">
+  <p><strong>Then start the ladder.</strong> Twenty-three exercises. Each one adds exactly one new
+  detail, and the spacing between them is worked out for you:</p>
+  <pre><code>python3 lessons/ladder.py</code></pre>
+  <p>The ladder tells you which rung is next, and which APPLY problem to open. When you get a
+  rung wrong, it also tells you exactly which mistake that rung was built to catch. The
+  <a href="../reference/sliding-window.html">reference sheet</a> has the whole ladder on one
+  page.</p>
+</div>
+
+<div class="foot">
+
+<h3>Sources</h3>
+<ol class="src">
+<li id="src1"><strong>Two Pointers — USACO Guide.</strong>
+<a href="https://usaco.guide/silver/two-pointers">usaco.guide/silver/two-pointers</a>. States the
+bound directly: <em>"Since both pointers will move at most N times, the overall time complexity is
+O(N)"</em>, and that <em>"the right pointer never has to move leftwards"</em> — §4 and §5 above.</li>
+<li id="src2"><strong>Amortized analysis — Wikipedia.</strong>
+<a href="https://en.wikipedia.org/wiki/Amortized_analysis">en.wikipedia.org/wiki/Amortized_analysis</a>.
+The aggregate method: <em>"determines the upper bound T(n) on the total cost of a sequence of n
+operations, then calculates the amortized cost to be T(n) / n"</em>.</li>
+<li id="src3"><strong>Sliding Window vs Prefix Sum.</strong>
+<a href="https://leetcopilot.dev/leetcode-pattern/sliding-window/sliding-window-vs-prefix-sum">leetcopilot.dev</a>
+and <a href="https://neetcode.io/solutions/subarray-sum-equals-k">neetcode.io — Subarray Sum Equals
+K</a>. Both give the boundary in §6: the technique needs shrinking to reliably help, which negative
+values destroy.</li>
+<li><strong>Every number and every picture here was produced by running code</strong>, not from
+memory. The step-by-step frames are drawn by executing the actual algorithm, so a diagram cannot
+disagree with the code it illustrates.</li>
+</ol>
+
+<h3>Related</h3>
+<ul>
+<li><a href="../reference/sliding-window.html">Reference sheet</a> — the template, the ladder, and
+the four ways it goes wrong. Built to print.</li>
+<li><a href="../learning-records/0001-improvised-instead-of-recognised.md">Learning record 0001</a>
+— the diagnosis behind this whole workspace.</li>
+<li><a href="../learning-records/0003-scope-must-be-stated-not-implied.md">Learning record 0003</a>
+— the coverage gap you spotted, and what closed it.</li>
+<li><a href="../MISSION.md">Mission</a> — why any of this exists.</li>
+</ul>
+
+<div class="ask">
+<strong>I am your teacher here. Ask me anything.</strong> Perhaps a picture does not make sense
+to you. Perhaps you want the two fingers traced over a word that you choose. Perhaps a rung on the
+ladder is not becoming clear. In any of those cases, just say so, and we will go smaller and
+slower. Going back to the smallest detail is the method. It is not a waste of time.
+</div>
+
+</div>
+</div>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

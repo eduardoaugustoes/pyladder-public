@@ -1,0 +1,1043 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P9, second half (object callables, closure binding, exceptions, attributes, first PHPUnit tests, assertions, unified diffs and capstone C3 over illuminate/pipeline's Pipeline; concepts 66-72 and C3 of the course design, slice B9). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0, and every PHPUnit outcome on the vendored PHPUnit 13.4.8.",
+  "deck": "php-b9",
+  "title": "PHP P9: callables, exceptions, attributes and first tests, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/functions.first_class_callable_syntax.php",
+    "https://www.php.net/manual/en/closure.bind.php",
+    "https://www.php.net/manual/en/language.exceptions.php",
+    "https://www.php.net/manual/en/language.attributes.overview.php",
+    "https://docs.phpunit.de/en/13.0/writing-tests-for-phpunit.html",
+    "https://docs.phpunit.de/en/13.0/assertions.html",
+    "https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html",
+    "https://github.com/illuminate/pipeline/blob/93de9765dc1a0c3cdb2d1a969eb62c0ab44151c5/Pipeline.php",
+    "php 8.6.0 (cli) and PHPUnit 13.4.8, outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "property-is-not-a-method",
+      "shape": "distinction",
+      "concept": "php-object-callables",
+      "twin_of": "method-callable-array-map",
+      "front": "What does this print (Warnings aside)?\n\nclass P {\n    public function double(int $n): int {\n        return $n * 2;\n    }\n\n    public function all($xs) {\n        return array_map($this->double, $xs);\n    }\n}\necho implode(\",\", (new P())->all([1, 2]));",
+      "back": "1,2, after a Warning: Undefined property: P::$double. $this->double reads a property; array_map(null, $xs) returns $xs unchanged.",
+      "options": [
+        "1,2",
+        "2,4",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The callback is null, so the list comes back as it was.",
+        "That needs $this->double(...), which passes the method.",
+        "A missing property only warns; nothing throws."
+      ]
+    },
+    {
+      "id": "static-callable-forms",
+      "shape": "distinction",
+      "concept": "php-object-callables",
+      "twin_of": "method-callable-array-map",
+      "front": "What does this print?\n\nclass Str {\n    public static function up(string $s): string {\n        return strtoupper($s);\n    }\n}\necho implode(\"\", array_map([Str::class, 'up'], [\"a\"]));\necho implode(\"\", array_map('Str::up', [\"b\"]));",
+      "back": "AB. [Str::class, 'up'] and 'Str::up' both name the static method; PHP looks it up when array_map calls it.",
+      "options": [
+        "AB",
+        "ab",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Both forms are callables for a static method.",
+        "The callback runs, so both letters are upper case.",
+        "Both forms are valid callables."
+      ]
+    },
+    {
+      "id": "invoke-object-in-map",
+      "shape": "distinction",
+      "concept": "php-object-callables",
+      "twin_of": "method-callable-array-map",
+      "front": "What does this print?\n\nclass Times {\n    public function __construct(private int $k) {}\n\n    public function __invoke(int $n): int {\n        return $n * $this->k;\n    }\n}\necho implode(\",\", array_map(new Times(10), [1, 2]));",
+      "back": "10,20. An object whose class has __invoke is a callable; array_map calls it like a function.",
+      "options": [
+        "1,2",
+        "TypeError",
+        "10,20"
+      ],
+      "answer": 2,
+      "why": [
+        "array_map does call the object.",
+        "An __invoke object is accepted where a callable is expected.",
+        "Correct. Each call runs __invoke with one item."
+      ]
+    },
+    {
+      "id": "fcc-keeps-private-scope",
+      "shape": "distinction",
+      "concept": "php-object-callables",
+      "twin_of": "predict-callable-scope",
+      "front": "What does this print?\n\nclass Vault {\n    private function code(): string {\n        return \"42\";\n    }\n\n    public function opener() {\n        return $this->code(...);\n    }\n}\n$open = (new Vault())->opener();\necho $open();",
+      "back": "42. $this->code(...) was made inside the class, so the Closure may call the private method from anywhere.",
+      "options": [
+        "42",
+        "Error",
+        "nothing"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The Closure keeps the scope where it was written.",
+        "Only [$obj, 'code'] called outside the class would be an Error.",
+        "The Closure is called, and it returns 42."
+      ]
+    },
+    {
+      "id": "array-callable-private-outside",
+      "shape": "distinction",
+      "concept": "php-object-callables",
+      "twin_of": "predict-callable-scope",
+      "front": "What happens?\n\nclass Vault {\n    private function code(): string {\n        return \"42\";\n    }\n}\n$open = [new Vault(), 'code'];\necho $open();",
+      "back": "Error: Call to private method Vault::code() from global scope. An array callable is looked up where it is called, here outside the class.",
+      "options": [
+        "42",
+        "Error",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "Outside the class the private method may not be called.",
+        "Correct. The array only names the method; scope is checked at the call.",
+        "Calling a private method from outside is an Error, not a Warning."
+      ]
+    },
+    {
+      "id": "bind-without-scope",
+      "shape": "distinction",
+      "concept": "php-closure-binding",
+      "twin_of": "closure-bind-reads-private",
+      "front": "What happens?\n\nclass Wallet {\n    public function __construct(private int $cents) {}\n}\n$read = fn() => $this->cents;\n$bound = Closure::bind($read, new Wallet(9));\necho $bound();",
+      "back": "Error: Cannot access private property Wallet::$cents. With no scope argument the closure keeps its old scope, outside Wallet; pass Wallet::class as the third argument.",
+      "options": [
+        "9",
+        "Error",
+        "null"
+      ],
+      "answer": 1,
+      "why": [
+        "$this is the wallet, but the scope is not Wallet.",
+        "Correct. Private access needs the class scope too.",
+        "A private property is refused, not read as null."
+      ]
+    },
+    {
+      "id": "call-binds-and-calls",
+      "shape": "distinction",
+      "concept": "php-closure-binding",
+      "twin_of": "closure-bind-reads-private",
+      "front": "What does this print?\n\nclass Wallet {\n    public function __construct(private int $cents) {}\n}\n$peek = function (int $extra) {\n    return $this->cents + $extra;\n};\necho $peek->call(new Wallet(40), 2);",
+      "back": "42. call() binds the closure to the object, with the object's class as scope, and calls it with the remaining arguments.",
+      "options": [
+        "42",
+        "40",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. call binds and calls in one step.",
+        "The 2 is passed to the closure as $extra.",
+        "call uses the object's own class as scope, so private is allowed."
+      ]
+    },
+    {
+      "id": "bind-returns-a-copy",
+      "shape": "distinction",
+      "concept": "php-closure-binding",
+      "twin_of": "closure-bind-reads-private",
+      "front": "What does this print?\n\nclass Box {\n    public function __construct(public int $n) {}\n}\n$get = fn() => $this->n;\n$bound = Closure::bind($get, new Box(3), Box::class);\necho $bound(), \" \";\necho $get();",
+      "back": "3, then Error: Using $this when not in object context. Closure::bind returns a new closure; $get itself is still unbound.",
+      "options": [
+        "3 3",
+        "3 Error",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "bind does not change the closure it is given.",
+        "Correct. Only the returned copy is bound to the Box.",
+        "The bound copy does see the Box, so 3 prints before the Error."
+      ]
+    },
+    {
+      "id": "static-closure-this-error",
+      "shape": "distinction",
+      "concept": "php-closure-binding",
+      "twin_of": "static-closure-has-no-this",
+      "front": "What happens?\n\nclass Counter {\n    private int $n = 5;\n\n    public function reader() {\n        return static fn() => $this->n;\n    }\n}\n$read = (new Counter())->reader();\necho $read();",
+      "back": "Error: Using $this when not in object context. A static closure has no $this, even when it is made inside a method.",
+      "options": [
+        "5",
+        "0",
+        "Error"
+      ],
+      "answer": 2,
+      "why": [
+        "static removes $this, so the property cannot be reached.",
+        "There is no object to read 0 from.",
+        "Correct. static closures are never bound to an object."
+      ]
+    },
+    {
+      "id": "static-closure-frees-object",
+      "shape": "distinction",
+      "concept": "php-closure-binding",
+      "twin_of": "static-closure-has-no-this",
+      "front": "What does this print?\n\nclass Temp {\n    public function __destruct() {\n        echo \"gone \";\n    }\n\n    public function plain() {\n        return fn() => 1;\n    }\n\n    public function lean() {\n        return static fn() => 1;\n    }\n}\n$a = (new Temp())->plain();\necho \"A \";\n$b = (new Temp())->lean();\necho \"B \";",
+      "back": "A gone B gone. The static closure holds no $this, so its Temp is freed at once; the plain closure keeps its Temp alive until the script ends.",
+      "options": [
+        "gone A gone B",
+        "A gone B gone",
+        "A B gone gone"
+      ],
+      "answer": 1,
+      "why": [
+        "The plain closure holds its object, so the first Temp survives past A.",
+        "Correct. Only the static closure lets its object go right away.",
+        "The second Temp has nothing holding it, so it goes before B."
+      ]
+    },
+    {
+      "id": "bind-instance-to-static-warns",
+      "shape": "distinction",
+      "concept": "php-closure-binding",
+      "twin_of": "static-closure-has-no-this",
+      "front": "What does this print (after any Warning)?\n\nclass Box {}\n$f = static fn() => 1;\n$g = Closure::bind($f, new Box(), Box::class);\nvar_dump($g);",
+      "back": "NULL, after Warning: Cannot bind an instance to a static closure, this will be an error in PHP 9. Binding misuses warn and return null on PHP 8.6.",
+      "options": [
+        "NULL",
+        "int(1)",
+        "Closure"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The bind is refused with a Warning and gives null.",
+        "bind returns a closure or null; it does not call it.",
+        "A static closure cannot take an object, so no closure comes back."
+      ]
+    },
+    {
+      "id": "first-matching-catch-wins",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "catch-invalid-argument",
+      "front": "What does this print?\n\ntry {\n    throw new InvalidArgumentException(\"bad\");\n} catch (Exception $e) {\n    echo \"E\";\n} catch (InvalidArgumentException $e) {\n    echo \"I\";\n}",
+      "back": "E. Catch blocks are tried in order; InvalidArgumentException is an Exception, so the first block takes it and the second never runs.",
+      "options": [
+        "I",
+        "E",
+        "EI"
+      ],
+      "answer": 1,
+      "why": [
+        "The more specific block comes too late.",
+        "Correct. The first matching catch wins.",
+        "Only one catch block runs."
+      ]
+    },
+    {
+      "id": "finally-runs-before-return",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "catch-invalid-argument",
+      "front": "What does this print?\n\nfunction g(): string {\n    try {\n        return \"a\";\n    } finally {\n        echo \"b\";\n    }\n}\necho g();",
+      "back": "ba. The return value is computed, then finally runs (printing b) before g() hands \"a\" back to the echo.",
+      "options": [
+        "ba",
+        "ab",
+        "a"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. finally runs on the way out of the function.",
+        "The echo of g()'s result waits until g() returns, after finally.",
+        "finally always runs, even after a return."
+      ]
+    },
+    {
+      "id": "throw-skips-the-rest",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "catch-invalid-argument",
+      "front": "What does this print?\n\ntry {\n    echo \"1\";\n    throw new RuntimeException(\"x\");\n    echo \"2\";\n} catch (RuntimeException $e) {\n    echo \"3\";\n}\necho \"4\";",
+      "back": "134. The throw leaves the try block at once, so 2 never prints; after the catch block the program goes on.",
+      "options": [
+        "1234",
+        "13",
+        "134"
+      ],
+      "answer": 2,
+      "why": [
+        "Nothing after the throw in the try block runs.",
+        "A caught exception does not stop the program.",
+        "Correct. 1, then the catch prints 3, then 4."
+      ]
+    },
+    {
+      "id": "no-implicit-context",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "rethrow-with-previous",
+      "front": "What does this print?\n\ntry {\n    try {\n        throw new InvalidArgumentException(\"low\");\n    } catch (InvalidArgumentException $e) {\n        throw new RuntimeException(\"high\");\n    }\n} catch (RuntimeException $r) {\n    echo $r->getPrevious() === null ? \"none\" : \"linked\";\n}",
+      "back": "none. PHP links the caught exception only when you pass it as the third constructor argument; Python would have set __context__.",
+      "options": [
+        "linked",
+        "none",
+        "low"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's behaviour, not PHP's.",
+        "Correct. Nothing was passed as previous.",
+        "The echo prints one of the two words."
+      ]
+    },
+    {
+      "id": "previous-chain-message",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "rethrow-with-previous",
+      "front": "What does this print?\n\ntry {\n    try {\n        throw new InvalidArgumentException(\"low\");\n    } catch (InvalidArgumentException $e) {\n        throw new RuntimeException(\"high\", 0, $e);\n    }\n} catch (RuntimeException $r) {\n    echo $r->getMessage(), \"<\", $r->getPrevious()->getMessage();\n}",
+      "back": "high<low. The outer catch gets the RuntimeException; getPrevious() returns the InvalidArgumentException passed as its third argument.",
+      "options": [
+        "high<low",
+        "low<high",
+        "high<"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The wrapper first, then the cause it keeps.",
+        "The caught one is the wrapper, high.",
+        "The cause was passed, so its message is there."
+      ]
+    },
+    {
+      "id": "exception-misses-type-error",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "catch-type-error",
+      "front": "What happens?\n\nfunction area(int $w, int $h): int {\n    return $w * $h;\n}\ntry {\n    echo area(\"wide\", 2);\n} catch (Exception $e) {\n    echo \"caught\";\n}",
+      "back": "Fatal error: Uncaught TypeError: area(): Argument #1 ($w) must be of type int, string given. TypeError is an Error, so catch (Exception) lets it through.",
+      "options": [
+        "caught",
+        "zero",
+        "Fatal"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs catch (TypeError) or catch (Throwable).",
+        "\"wide\" is not numeric, so no conversion to 0 happens.",
+        "Correct. The TypeError is never caught."
+      ]
+    },
+    {
+      "id": "division-by-zero-is-error",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "catch-type-error",
+      "front": "What does this print?\n\ntry {\n    echo intdiv(1, 0);\n} catch (Exception $e) {\n    echo \"exception\";\n} catch (Error $e) {\n    echo \"error\";\n}",
+      "back": "error. intdiv(1, 0) throws DivisionByZeroError, which extends ArithmeticError, an Error, so the Exception block skips it and the Error block catches it.",
+      "options": [
+        "error",
+        "exception",
+        "INF"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. It is an Error, caught by the second block.",
+        "DivisionByZeroError is not an Exception.",
+        "intdiv by zero throws; it never returns INF."
+      ]
+    },
+    {
+      "id": "return-in-finally-deprecated",
+      "shape": "distinction",
+      "concept": "php-exceptions",
+      "twin_of": "catch-type-error",
+      "front": "On PHP 8.6, what does this print (after any Deprecated notice)?\n\nfunction h(): string {\n    try {\n        return \"try\";\n    } finally {\n        return \"finally\";\n    }\n}\necho h();",
+      "back": "finally, after Deprecated: Returning from a finally block is deprecated. The finally return replaces the try's; PHP 8.6 warns because it also swallows exceptions.",
+      "options": [
+        "try",
+        "finally",
+        "both"
+      ],
+      "answer": 1,
+      "why": [
+        "The return in finally overrides it.",
+        "Correct. And PHP 8.6 flags it as deprecated.",
+        "A function returns one value, not both."
+      ]
+    },
+    {
+      "id": "attribute-is-inert",
+      "shape": "distinction",
+      "concept": "php-attributes",
+      "twin_of": "declare-attribute-on-method",
+      "front": "What does this print?\n\n#[Attribute]\nclass Route {\n    public function __construct(public string $path) {\n        echo \"[r]\";\n    }\n}\n\nclass Api {\n    #[Route(\"/users\")]\n    public function users() {\n        return \"list\";\n    }\n}\necho (new Api())->users();",
+      "back": "list. Nothing builds the Route object: its constructor runs only when code calls newInstance() on the attribute.",
+      "options": [
+        "[r]list",
+        "list",
+        "/users"
+      ],
+      "answer": 1,
+      "why": [
+        "That is what a Python decorator would do at definition time.",
+        "Correct. The attribute is inert until read.",
+        "The method returns its own value; the path is only stored."
+      ]
+    },
+    {
+      "id": "unmarked-attribute-class",
+      "shape": "distinction",
+      "concept": "php-attributes",
+      "twin_of": "declare-attribute-on-method",
+      "front": "What happens?\n\nclass Route {\n    public function __construct(public string $path) {}\n}\n\nclass Api {\n    #[Route(\"/users\")]\n    public function users() {}\n}\n$a = (new ReflectionMethod(Api::class, 'users'))->getAttributes();\necho $a[0]->newInstance()->path;",
+      "back": "Error: Attempting to use non-attribute class \"Route\" as attribute. Route lacks #[Attribute], so newInstance() refuses it.",
+      "options": [
+        "/users",
+        "Error",
+        "nothing"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs #[Attribute] above class Route.",
+        "Correct. Only a class marked #[Attribute] can be built from an attribute.",
+        "newInstance() throws before anything is printed."
+      ]
+    },
+    {
+      "id": "attribute-target-checked-late",
+      "shape": "distinction",
+      "concept": "php-attributes",
+      "twin_of": "declare-attribute-on-method",
+      "front": "What does this print?\n\n#[Attribute(Attribute::TARGET_CLASS)]\nclass Entity {}\n\nclass Repo {\n    #[Entity]\n    public function find() {\n        return \"row\";\n    }\n}\necho (new Repo())->find();",
+      "back": "row. Entity may target only classes, but PHP checks that only when newInstance() reads it; calling find() is unaffected.",
+      "options": [
+        "row",
+        "Error",
+        "Fatal"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Targets are checked only when the attribute is built.",
+        "Nothing calls newInstance(), so nothing is checked.",
+        "The class loads; attribute targets are not checked at compile time."
+      ]
+    },
+    {
+      "id": "attribute-named-arguments",
+      "shape": "distinction",
+      "concept": "php-attributes",
+      "twin_of": "read-attribute-reflection",
+      "front": "What does this print?\n\n#[Attribute]\nclass Route {\n    public function __construct(public string $path, public string $verb = \"GET\") {}\n}\n\nclass Api {\n    #[Route(\"/users\", verb: \"POST\")]\n    public function create() {}\n}\n$a = (new ReflectionMethod(Api::class, 'create'))->getAttributes()[0];\necho $a->getArguments()[\"verb\"], \" \", $a->newInstance()->path;",
+      "back": "POST /users. getArguments() keeps a named argument under its name; newInstance() passes them all to the constructor.",
+      "options": [
+        "GET /users",
+        "POST /users",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "The attribute names verb: \"POST\", which replaces the default.",
+        "Correct. The named argument is stored with its name.",
+        "Route is marked #[Attribute], so newInstance() works."
+      ]
+    },
+    {
+      "id": "get-attributes-filtered",
+      "shape": "distinction",
+      "concept": "php-attributes",
+      "twin_of": "read-attribute-reflection",
+      "front": "What does this print?\n\n#[Attribute]\nclass Route {\n    public function __construct(public string $path) {}\n}\n#[Attribute]\nclass Cached {}\n\nclass Api {\n    #[Route(\"/a\")]\n    #[Cached]\n    public function a() {}\n}\n$m = new ReflectionMethod(Api::class, 'a');\necho count($m->getAttributes()), count($m->getAttributes(Route::class));",
+      "back": "21. getAttributes() lists both attributes; with a class name it keeps only those of that class.",
+      "options": [
+        "22",
+        "21",
+        "11"
+      ],
+      "answer": 1,
+      "why": [
+        "The class argument filters the list.",
+        "Correct. Two in all, one Route.",
+        "Without an argument every attribute is listed."
+      ]
+    },
+    {
+      "id": "override-without-parent",
+      "shape": "distinction",
+      "concept": "php-attributes",
+      "twin_of": "read-attribute-reflection",
+      "front": "What happens?\n\nclass Animal {\n    public function sound(): string {\n        return \"...\";\n    }\n}\n\nclass Dog extends Animal {\n    #[\\Override]\n    public function sund(): string {\n        return \"woof\";\n    }\n}\necho (new Dog())->sund();",
+      "back": "Fatal error: Dog::sund() has #[\\Override] attribute, but no matching parent method exists. The engine reads #[\\Override] itself, so the misspelling is caught when the class loads.",
+      "options": [
+        "woof",
+        "...",
+        "Fatal"
+      ],
+      "answer": 2,
+      "why": [
+        "The class never loads, so nothing is printed.",
+        "sund is a new method; sound is never called.",
+        "Correct. #[\\Override] is one of the attributes PHP checks itself."
+      ]
+    },
+    {
+      "id": "no-discard-warns",
+      "shape": "distinction",
+      "concept": "php-attributes",
+      "twin_of": "read-attribute-reflection",
+      "front": "On PHP 8.5 or later, what does this print (Warnings aside)?\n\n#[\\NoDiscard]\nfunction save(): bool {\n    return true;\n}\nsave();\necho \"done\";",
+      "back": "done, after Warning: The return value of function save() should either be used or intentionally ignored by casting it as (void). The engine reads #[\\NoDiscard]; the program goes on.",
+      "options": [
+        "done",
+        "Fatal",
+        "1done"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. It warns about the unused result and carries on.",
+        "It is a Warning, not an error.",
+        "The result of save() is not printed."
+      ]
+    },
+    {
+      "id": "docblock-test-ignored",
+      "shape": "distinction",
+      "concept": "php-phpunit-first-test",
+      "twin_of": "phpunit-first-test",
+      "front": "PHPUnit 13 runs this file. How many tests does it report?\n\nclass AddTest extends TestCase {\n    /** @test */\n    public function addsZero(): void {\n        $this->assertSame(2, add(2, 0));\n    }\n\n    public function testAddsTwo(): void {\n        $this->assertSame(5, add(2, 3));\n    }\n}",
+      "back": "1. Since PHPUnit 12 the /** @test */ docblock is ignored, so addsZero is a plain method; only testAddsTwo runs. Mark it #[Test] or rename it testAddsZero.",
+      "options": [
+        "2",
+        "0",
+        "1"
+      ],
+      "answer": 2,
+      "why": [
+        "That was true up to PHPUnit 11, which read the docblock.",
+        "testAddsTwo has the prefix, so it runs.",
+        "Correct. Only the test-prefixed method runs."
+      ]
+    },
+    {
+      "id": "assert-same-message-order",
+      "shape": "distinction",
+      "concept": "php-phpunit-first-test",
+      "twin_of": "phpunit-first-test",
+      "front": "add() has a bug and returns 6 for add(2, 3). What does PHPUnit print for this test?\n\npublic function testAdds(): void {\n    $this->assertSame(5, add(2, 3));\n}",
+      "back": "Failed asserting that 6 is identical to 5. The message names the actual value first and the expected one last; in the call it is the other way round.",
+      "options": [
+        "6 is identical to 5",
+        "5 is identical to 6",
+        "6 is equal to 5"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Actual first in the message, expected last.",
+        "The message starts with the value add() returned.",
+        "assertSame says identical; equal is assertEquals's word."
+      ]
+    },
+    {
+      "id": "no-test-prefix",
+      "shape": "distinction",
+      "concept": "php-phpunit-first-test",
+      "twin_of": "phpunit-first-test",
+      "front": "PHPUnit 13 runs this file. What does it report?\n\nclass AddTest extends TestCase {\n    public function checkAdds(): void {\n        $this->assertSame(5, add(2, 3));\n    }\n}",
+      "back": "No tests found in class \"AddTest\" (a runner warning), then No tests executed!, and a failing exit code. checkAdds has neither the test prefix nor #[Test].",
+      "options": [
+        "No tests",
+        "OK (1 test)",
+        "a failure"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. No method qualifies as a test.",
+        "checkAdds is not a test method.",
+        "Nothing runs, so nothing can fail."
+      ]
+    },
+    {
+      "id": "bare-assert-is-risky",
+      "shape": "distinction",
+      "concept": "php-phpunit-first-test",
+      "twin_of": "phpunit-edge-case",
+      "front": "Which letter does PHPUnit print for this test (add is correct)?\n\npublic function testAdds(): void {\n    assert(add(2, 3) === 5);\n}",
+      "back": "R: risky, This test did not perform any assertions. PHPUnit counts only $this->assert...() calls; with --fail-on-risky the run fails.",
+      "options": [
+        ".",
+        "R",
+        "F"
+      ],
+      "answer": 1,
+      "why": [
+        "A pass needs at least one PHPUnit assertion.",
+        "Correct. The bare assert is not counted.",
+        "Nothing failed: the assert holds."
+      ]
+    },
+    {
+      "id": "first-failure-ends-method",
+      "shape": "distinction",
+      "concept": "php-phpunit-first-test",
+      "twin_of": "phpunit-edge-case",
+      "front": "How many assertions does PHPUnit count for this test?\n\npublic function testTwo(): void {\n    $this->assertSame(1, 2);\n    $this->assertSame(3, 3);\n}",
+      "back": "1. The first assertion fails and throws, which ends the method; the second never runs. Put separate behaviours in separate test methods.",
+      "options": [
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "The second line is never reached.",
+        "Correct. A failing assertion ends the test method.",
+        "The failing assertion itself is counted."
+      ]
+    },
+    {
+      "id": "edge-mutant-survives",
+      "shape": "distinction",
+      "concept": "php-phpunit-first-test",
+      "twin_of": "phpunit-edge-case",
+      "front": "discount() takes 10 off totals of 100 or more. The only test is $this->assertSame(140, discount(150)). Which broken version still passes it?\n\nA: $total > 100 ? $total - 10 : $total\nB: $total\nC: $total >= 100 ? $total - 1 : $total",
+      "back": "A. It differs only at exactly 100, which the test never tries. Test the edge itself: $this->assertSame(90, discount(100)).",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Only a test at 100 tells >= from >.",
+        "B returns 150, not 140, so the test fails.",
+        "C returns 149, not 140, so the test fails."
+      ]
+    },
+    {
+      "id": "equals-vs-same-int-string",
+      "shape": "distinction",
+      "concept": "php-phpunit-assertions",
+      "twin_of": "assert-same-catches-type",
+      "front": "Which of these two assertions fails?\n\nA: $this->assertEquals(1, \"1\");\nB: $this->assertSame(1, \"1\");",
+      "back": "Only B: Failed asserting that '1' is identical to 1. assertEquals compares like ==, where 1 and \"1\" are equal.",
+      "options": [
+        "A",
+        "both",
+        "B"
+      ],
+      "answer": 2,
+      "why": [
+        "assertEquals is loose, so A passes.",
+        "A passes: 1 == \"1\" in PHP.",
+        "Correct. assertSame needs the same type."
+      ]
+    },
+    {
+      "id": "equals-ignores-key-order",
+      "shape": "distinction",
+      "concept": "php-phpunit-assertions",
+      "twin_of": "assert-same-catches-type",
+      "front": "Which of these two assertions fails?\n\nA: $this->assertEquals([\"a\" => 1, \"b\" => 2], [\"b\" => 2, \"a\" => 1]);\nB: $this->assertSame([\"a\" => 1, \"b\" => 2], [\"b\" => 2, \"a\" => 1]);",
+      "back": "Only B: Failed asserting that two arrays are identical. assertSame needs the keys in the same order; assertEquals compares key by key.",
+      "options": [
+        "A",
+        "B",
+        "both"
+      ],
+      "answer": 1,
+      "why": [
+        "assertEquals does not care about the order of string keys.",
+        "Correct. Identical arrays have the same order.",
+        "A passes: the same keys hold the same values."
+      ]
+    },
+    {
+      "id": "equals-zero-empty-string",
+      "shape": "distinction",
+      "concept": "php-phpunit-assertions",
+      "twin_of": "assert-same-catches-type",
+      "front": "On PHP 8, does this pass?\n\n$this->assertEquals(0, \"\");",
+      "back": "No: Failed asserting that '' matches expected 0. Since PHP 8, 0 == \"\" is false, and assertEquals follows it.",
+      "options": [
+        "no",
+        "yes",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. PHP 8 compares a non-numeric string to 0 as strings.",
+        "That was PHP 7's 0 == \"\".",
+        "It is an ordinary assertion failure."
+      ]
+    },
+    {
+      "id": "assert-true-needs-true",
+      "shape": "distinction",
+      "concept": "php-phpunit-assertions",
+      "twin_of": "assert-same-catches-type",
+      "front": "Does this pass?\n\n$this->assertTrue(1);",
+      "back": "No: Failed asserting that 1 is true. assertTrue accepts only the value true, not a truthy one.",
+      "options": [
+        "no",
+        "yes",
+        "Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Only true itself passes.",
+        "1 is truthy, but assertTrue is strict.",
+        "It is an ordinary assertion failure."
+      ]
+    },
+    {
+      "id": "equals-float-no-tolerance",
+      "shape": "distinction",
+      "concept": "php-phpunit-assertions",
+      "twin_of": "assert-equals-with-delta",
+      "front": "Does this pass?\n\n$this->assertEquals(0.3, 0.1 + 0.2);",
+      "back": "No: Failed asserting that 0.30000000000000004 matches expected 0.3. assertEquals has no tolerance; use assertEqualsWithDelta(0.3, 0.1 + 0.2, 0.0001).",
+      "options": [
+        "yes",
+        "no",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "The sum is not exactly 0.3.",
+        "Correct. Floats need the Delta form.",
+        "It is an ordinary assertion failure."
+      ]
+    },
+    {
+      "id": "delta-too-wide",
+      "shape": "distinction",
+      "concept": "php-phpunit-assertions",
+      "twin_of": "assert-equals-with-delta",
+      "front": "A buggy total() returns 0.35 for [0.1, 0.2]. Which assertion still passes?\n\nA: $this->assertEqualsWithDelta(0.3, total([0.1, 0.2]), 0.1);\nB: $this->assertEqualsWithDelta(0.3, total([0.1, 0.2]), 0.001);",
+      "back": "A. A delta of 0.1 accepts anything within 0.1 of 0.3, so the bug hides; 0.001 catches it.",
+      "options": [
+        "A",
+        "B",
+        "neither"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The delta is wider than the bug.",
+        "0.35 is 0.05 away, more than 0.001.",
+        "A's delta of 0.1 accepts 0.35."
+      ]
+    },
+    {
+      "id": "no-assert-almost-equal",
+      "shape": "distinction",
+      "concept": "php-phpunit-assertions",
+      "twin_of": "assert-equals-with-delta",
+      "front": "What does PHPUnit report for this test?\n\npublic function testTotal(): void {\n    $this->assertAlmostEqual(0.3, 0.1 + 0.2);\n}",
+      "back": "E, an error: Call to undefined method TotalTest::assertAlmostEqual(). That is unittest's name; PHPUnit's is assertEqualsWithDelta.",
+      "options": [
+        ".",
+        "F",
+        "E"
+      ],
+      "answer": 2,
+      "why": [
+        "The method does not exist, so nothing passes.",
+        "F is a failed assertion; here no assertion ran.",
+        "Correct. Calling an unknown method is an Error."
+      ]
+    },
+    {
+      "id": "hunk-header-new-side",
+      "shape": "distinction",
+      "concept": "reading-unified-diffs",
+      "twin_of": "hunk-new-line-number",
+      "front": "In the hunk header @@ -10,4 +12,5 @@, where does the new side start, and how many lines does it show?",
+      "back": "Line 12, 5 lines. The - part describes the old file (from line 10, 4 lines); the + part the new file.",
+      "options": [
+        "12, 5 lines",
+        "10, 4 lines",
+        "12, 4 lines"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. +12,5 is the new side.",
+        "-10,4 is the old side.",
+        "The count after +12 is 5."
+      ]
+    },
+    {
+      "id": "header-counts",
+      "shape": "distinction",
+      "concept": "reading-unified-diffs",
+      "twin_of": "hunk-new-line-number",
+      "front": "A hunk starting at line 20 in both files has 2 context lines, 1 - line and 2 + lines. What is its header?",
+      "back": "@@ -20,3 +20,4 @@. The old side shows context plus - lines (3); the new side context plus + lines (4).",
+      "options": [
+        "@@ -20,1 +20,2 @@",
+        "@@ -20,5 +20,5 @@",
+        "@@ -20,3 +20,4 @@"
+      ],
+      "answer": 2,
+      "why": [
+        "The context lines belong to both sides too.",
+        "Each side counts only the lines it holds.",
+        "Correct. Context counts on both sides."
+      ]
+    },
+    {
+      "id": "added-line-number",
+      "shape": "distinction",
+      "concept": "reading-unified-diffs",
+      "twin_of": "hunk-new-line-number",
+      "front": "Which line of the new file is the + line?\n\n@@ -30,4 +41,4 @@\n a\n b\n-c\n+C\n d",
+      "back": "43. a is 41 and b is 42 in the new file; -c is not in the new file, so +C takes 43.",
+      "options": [
+        "44",
+        "43",
+        "32"
+      ],
+      "answer": 1,
+      "why": [
+        "That counts the - line as a new-file line.",
+        "Correct. Start at +41 and skip the - line.",
+        "That is the old side's numbering."
+      ]
+    },
+    {
+      "id": "which-file-is-new",
+      "shape": "distinction",
+      "concept": "reading-unified-diffs",
+      "twin_of": "diff-fix-the-bug",
+      "front": "A diff opens with these two lines. Which one names the file after the change?\n\n--- a/src/Cart.php\n+++ b/src/Cart.php",
+      "back": "The +++ line. --- names the old file and +++ the new one, matching the - and + lines below.",
+      "options": [
+        "the --- line",
+        "the +++ line",
+        "neither"
+      ],
+      "answer": 1,
+      "why": [
+        "--- is the file before the change.",
+        "Correct. + lines are in the new file.",
+        "The +++ line names it, here b/src/Cart.php."
+      ]
+    },
+    {
+      "id": "green-test-same-on-both",
+      "shape": "distinction",
+      "concept": "reading-unified-diffs",
+      "twin_of": "diff-fix-the-bug",
+      "front": "The diff changes\n-    return $sum - intdiv($sum * $p, 100);\n+    return $sum - intdiv($sum, 100) * $p;\nand adds a test of $sum = 1000, $p = 10. Does that test catch the bug?",
+      "back": "No. Both lines give 900 for 1000 and 10; they differ only when $sum is not a multiple of 100 (250 gives 225 on the old line, 230 on the new).",
+      "options": [
+        "yes",
+        "no",
+        "partly"
+      ],
+      "answer": 1,
+      "why": [
+        "Its input gives the same answer on both lines.",
+        "Correct. Test a total that is not a round hundred.",
+        "A test either fails on the bug or it does not; this one does not."
+      ]
+    },
+    {
+      "id": "spot-the-bug-stock",
+      "shape": "distinction",
+      "concept": "reading-unified-diffs",
+      "twin_of": "diff-fix-the-bug",
+      "front": "Which marked line (A-D, letters added in front of the diff) introduces a bug that the new test misses?\n\n   --- a/src/Stock.php\n   +++ b/src/Stock.php\n   @@ -1,3 +1,3 @@\n    function in_stock(array $counts, string $sku): bool {\nA) -    return ($counts[$sku] ?? 0) > 0;\nB) +    return isset($counts[$sku]);\n    }\n   --- a/tests/StockTest.php\n   +++ b/tests/StockTest.php\n   @@ -4,2 +4,5 @@\n    class StockTest extends TestCase {\nC) +    public function testKnownSku(): void {\nD) +        $this->assertTrue(in_stock([\"pen\" => 3], \"pen\"));\n   +    }\n    }",
+      "back": "B. isset($counts[$sku]) is true for [\"pen\" => 0], so a sold-out item counts as in stock. The test only tries a count of 3, where both lines agree.",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": 1,
+      "why": [
+        "A is the removed line; it handled a count of 0.",
+        "Correct. isset ignores the count itself.",
+        "C only names the test.",
+        "D passes on both versions, so it proves nothing about the change."
+      ]
+    },
+    {
+      "id": "c3-why-reverse",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-pipeline",
+      "twin_of": "predict-pipeline-onion",
+      "front": "then() reverses the pipes on line 131. Pipes are [Auth, Log]. Which pipe sees the request first?",
+      "back": "Auth. The reduce starts from the destination and wraps it in Log, then in Auth, so Auth is the outermost layer and runs first; list order is run order.",
+      "options": [
+        "Auth",
+        "Log",
+        "neither"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The reverse makes list order the run order.",
+        "Log would run first only without array_reverse.",
+        "The outermost layer always runs first."
+      ],
+      "snapshot": {
+        "id": "illuminate-pipeline",
+        "lines": [
+          128,
+          143
+        ]
+      }
+    },
+    {
+      "id": "c3-carry-returns",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-pipeline",
+      "twin_of": "predict-pipeline-onion",
+      "front": "What does the closure returned by carry() on line 194 return when array_reduce calls it with ($stack, $pipe)?",
+      "back": "Another closure (line 195): one that takes $passable and calls the pipe with it and $stack. carry() returns a closure that makes closures.",
+      "options": [
+        "a value",
+        "an array",
+        "a closure"
+      ],
+      "answer": 2,
+      "why": [
+        "Nothing runs a pipe until the finished onion is called.",
+        "It wraps one closure in another; no array is built.",
+        "Correct. Line 195 returns function ($passable) use ($stack, $pipe)."
+      ],
+      "snapshot": {
+        "id": "illuminate-pipeline",
+        "lines": [
+          192,
+          201
+        ]
+      }
+    },
+    {
+      "id": "c3-object-pipe-method",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-pipeline",
+      "twin_of": "write-closure-pipeline",
+      "front": "A pipe is an object of a class that has a handle($request, $next) method and is not callable. $this->method is 'handle', the default. Which line runs the pipe?",
+      "back": "Line 219: $pipe->{$this->method}(...$parameters), here $pipe->handle($passable, $stack). Line 220 runs only when no such method exists. It calls the object itself, for a pipe given by class name and built by the container; a callable object never gets here, since line 201 runs it.",
+      "options": [
+        "219",
+        "220",
+        "201"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. method_exists is true, so the method named by $this->method runs.",
+        "That branch is for an object without a handle method.",
+        "Line 201 is for a pipe that is_callable, such as a closure."
+      ],
+      "snapshot": {
+        "id": "illuminate-pipeline",
+        "lines": [
+          211,
+          222
+        ]
+      }
+    },
+    {
+      "id": "c3-finally-property-call",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-pipeline",
+      "twin_of": "write-closure-pipeline",
+      "front": "Line 140 writes ($this->finally)($this->passable). The class also has a method named finally() (line 163). What do the parentheses around $this->finally call?",
+      "back": "The closure stored in the property $finally. Without them, $this->finally($this->passable) would call the method finally(), which only stores a callback.",
+      "options": [
+        "the property",
+        "the method",
+        "neither"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. (expr)(args) calls whatever the expression holds.",
+        "That is what $this->finally($this->passable) does, without the parentheses around $this->finally.",
+        "It calls the closure stored in the property."
+      ],
+      "snapshot": {
+        "id": "illuminate-pipeline",
+        "lines": [
+          134,
+          142
+        ]
+      }
+    },
+    {
+      "id": "c3-destination-throws",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-pipeline",
+      "twin_of": "write-closure-pipeline",
+      "front": "The destination throws a RuntimeException. prepareDestination() catches it as a Throwable. In this class, what does handleException() (lines 321-324) do with it?",
+      "back": "It throws it again: the base handleException() just rethrows. A subclass can override it to turn exceptions into responses.",
+      "options": [
+        "swallows it",
+        "logs it",
+        "rethrows it"
+      ],
+      "answer": 2,
+      "why": [
+        "Its body is throw $e;.",
+        "Nothing here writes a log.",
+        "Correct. The base class rethrows; subclasses may do more."
+      ],
+      "snapshot": {
+        "id": "illuminate-pipeline",
+        "lines": [
+          176,
+          185
+        ]
+      }
+    },
+    {
+      "id": "c3-reduce-without-reverse",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-pipeline",
+      "twin_of": "predict-pipeline-onion",
+      "front": "What does this print?\n\n$carry = function ($stack, $pipe) {\n    return function ($passable) use ($stack, $pipe) {\n        return $pipe($passable, $stack);\n    };\n};\n$pipes = [fn($s, $n) => $n($s . \"a\"), fn($s, $n) => $n($s . \"b\")];\n$onion = array_reduce($pipes, $carry, fn($s) => $s . \"!\");\necho $onion(\"x\");",
+      "back": "xba!. Without array_reverse the last pipe is folded last, so it is the outermost layer and runs first.",
+      "options": [
+        "xba!",
+        "xab!",
+        "x!ab"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The fold order decides which pipe is outermost.",
+        "That needs array_reverse($pipes), as then() does.",
+        "The destination runs last, after both pipes."
+      ]
+    },
+    {
+      "id": "c3-onion-after-next",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-pipeline",
+      "twin_of": "write-closure-pipeline",
+      "front": "What does this print?\n\n$carry = function ($stack, $pipe) {\n    return function ($passable) use ($stack, $pipe) {\n        return $pipe($passable, $stack);\n    };\n};\n$pipes = [\n    fn($s, $n) => $n($s) . \"1\",\n    fn($s, $n) => $n($s) . \"2\",\n];\n$onion = array_reduce(array_reverse($pipes), $carry, fn($s) => $s);\necho $onion(\"x\");",
+      "back": "x21. Both pipes add after $next returns, so the inner pipe (2) adds first on the way out, then the outer one (1).",
+      "options": [
+        "x12",
+        "x21",
+        "12x"
+      ],
+      "answer": 1,
+      "why": [
+        "Code after $next runs on the way out, innermost first.",
+        "Correct. The outer pipe finishes last.",
+        "Both pipes add after the value, not before it."
+      ]
+    }
+  ]
+}

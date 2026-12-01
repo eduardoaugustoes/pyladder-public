@@ -1,0 +1,217 @@
+[
+  {
+    "id": 1,
+    "rule": "alpha-assign-int-literal",
+    "grader_type": "parse",
+    "name_pool": [
+      "age",
+      "count",
+      "score",
+      "quantity",
+      "year",
+      "total",
+      "level"
+    ],
+    "value_pool": [
+      "42",
+      "0",
+      "7",
+      "100",
+      "256",
+      "-3",
+      "1000"
+    ],
+    "difficulty": 1,
+    "ladder_order": 100,
+    "prerequisites": [],
+    "ast_matcher_spec": {
+      "kind": "node",
+      "node": "Assign",
+      "constraints": [
+        {
+          "check": "target_count",
+          "count": 1
+        },
+        {
+          "check": "target_name_is",
+          "name": "{name}"
+        },
+        {
+          "check": "constant_type_is",
+          "type": "int"
+        }
+      ]
+    },
+    "prompt_template": "Assign the integer {value} to a variable named {name}.",
+    "run_spec": null,
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+      "correct": "{name} = {value}\n",
+      "wrong": "{name} = \"{value}\"\n"
+    },
+    "complexity": {
+      "sizes": {},
+      "time": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "space": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "why": "Assigns an int literal to a name. One store of a literal into a name. The literal is built once at compile time and kept in the code object, so running the line does fixed work."
+    }
+  },
+  {
+    "id": 2,
+    "rule": "alpha-comment-line",
+    "grader_type": "parse",
+    "name_pool": [
+      "note",
+      "todo",
+      "reminder",
+      "explanation",
+      "header",
+      "marker",
+      "hint"
+    ],
+    "value_pool": [
+      "initialize the counter",
+      "TODO: fix later",
+      "this is a comment",
+      "explain the logic here",
+      "configuration section",
+      "do not edit below",
+      "step one"
+    ],
+    "difficulty": 1,
+    "ladder_order": 200,
+    "prerequisites": [],
+    "ast_matcher_spec": {
+      "kind": "comment",
+      "says": "{value}"
+    },
+    "prompt_template": "Write a single-line comment that says: {value}",
+    "run_spec": null,
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+      "correct": "# {value}\n",
+      "wrong": "\"{value}\"\n"
+    },
+    "complexity": {
+      "sizes": {},
+      "time": "n/a",
+      "space": "n/a",
+      "why": "A comment is dropped by the tokenizer. No bytecode is produced, so nothing runs."
+    }
+  },
+  {
+    "id": 3,
+    "rule": "alpha-assign-float-literal",
+    "grader_type": "parse",
+    "name_pool": [
+      "price",
+      "temperature",
+      "pi",
+      "ratio",
+      "weight",
+      "average",
+      "rate"
+    ],
+    "value_pool": [
+      "3.14",
+      "0.5",
+      "9.81",
+      "-2.5",
+      "100.0",
+      "0.001",
+      "2.718"
+    ],
+    "difficulty": 1,
+    "ladder_order": 300,
+    "prerequisites": [],
+    "ast_matcher_spec": {
+      "kind": "node",
+      "node": "Assign",
+      "constraints": [
+        {
+          "check": "target_count",
+          "count": 1
+        },
+        {
+          "check": "target_name_is",
+          "name": "{name}"
+        },
+        {
+          "check": "constant_type_is",
+          "type": "float"
+        }
+      ]
+    },
+    "prompt_template": "Assign the floating-point number {value} to a variable named {name}.",
+    "run_spec": null,
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+      "correct": "{name} = {value}\n",
+      "wrong": "{name} = 9\n"
+    },
+    "complexity": {
+      "sizes": {},
+      "time": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "space": {
+        "best": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "average": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        },
+        "worst": {
+          "bound": "Θ(1)",
+          "when": "any input: the values are fixed in the source"
+        }
+      },
+      "why": "Assigns a float literal to a name. One store of a literal into a name. The literal is built once at compile time and kept in the code object, so running the line does fixed work."
+    }
+  }
+]

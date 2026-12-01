@@ -1,0 +1,3803 @@
+{
+  "1": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "10": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "100": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "101": {
+    "complexity_problems": [],
+    "leak": 8,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "102": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "103": {
+    "complexity_problems": [],
+    "leak": 16,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "105": {
+    "complexity_problems": [],
+    "leak": 25,
+    "leak_reasons": [
+      "names a decorator"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "106": {
+    "complexity_problems": [],
+    "leak": 24,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "107": {
+    "complexity_problems": [],
+    "leak": 41,
+    "leak_reasons": [
+      "names a decorator",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "108": {
+    "complexity_problems": [],
+    "leak": 22,
+    "leak_reasons": [
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "109": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "11": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "110": {
+    "complexity_problems": [],
+    "leak": 76,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "names the exact stdlib class",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "111": {
+    "complexity_problems": [],
+    "leak": 89,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "names the exact stdlib class",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "112": {
+    "complexity_problems": [],
+    "leak": 23,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "113": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "114": {
+    "complexity_problems": [],
+    "leak": 37,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "12": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "120": {
+    "complexity_problems": [],
+    "leak": 8,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "121": {
+    "complexity_problems": [],
+    "leak": 65,
+    "leak_reasons": [
+      "names a decorator",
+      "says 'using/via <mechanism>'",
+      "dictates an exact keyword/value",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "122": {
+    "complexity_problems": [],
+    "leak": 75,
+    "leak_reasons": [
+      "names a decorator",
+      "says 'using/via <mechanism>'",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "123": {
+    "complexity_problems": [],
+    "leak": 76,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "names the exact stdlib class",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "124": {
+    "complexity_problems": [],
+    "leak": 52,
+    "leak_reasons": [
+      "names the exact stdlib class",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "125": {
+    "complexity_problems": [],
+    "leak": 86,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "names a dunder to write",
+      "spells out super() call",
+      "dictates the exact attribute assignment",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "126": {
+    "complexity_problems": [],
+    "leak": 45,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "dictates an exact keyword/value",
+      "names a dunder to write",
+      "dictates the exact attribute assignment"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "127": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "128": {
+    "complexity_problems": [],
+    "leak": 37,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "129": {
+    "complexity_problems": [],
+    "leak": 22,
+    "leak_reasons": [
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "13": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "130": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "131": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "132": {
+    "complexity_problems": [],
+    "leak": 30,
+    "leak_reasons": [
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "133": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "134": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "135": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "136": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "137": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "14": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "142": {
+    "complexity_problems": [],
+    "leak": 16,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "143": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "144": {
+    "complexity_problems": [],
+    "leak": 32,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "145": {
+    "complexity_problems": [],
+    "leak": 67,
+    "leak_reasons": [
+      "names a decorator",
+      "dictates an exact keyword/value",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "146": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "147": {
+    "complexity_problems": [],
+    "leak": 60,
+    "leak_reasons": [
+      "names the exact stdlib class",
+      "names a dunder to write",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "148": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "149": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "15": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "150": {
+    "complexity_problems": [],
+    "leak": 42,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "151": {
+    "complexity_problems": [],
+    "leak": 49,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "dictates an exact keyword/value",
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "152": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "153": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "154": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "155": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "156": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "157": {
+    "complexity_problems": [],
+    "leak": 40,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "158": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "16": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "161": {
+    "complexity_problems": [],
+    "leak": 25,
+    "leak_reasons": [
+      "names a decorator"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "162": {
+    "complexity_problems": [],
+    "leak": 70,
+    "leak_reasons": [
+      "names a decorator",
+      "names an exact method/constructor call",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "163": {
+    "complexity_problems": [],
+    "leak": 67,
+    "leak_reasons": [
+      "names a decorator",
+      "dictates an exact keyword/value",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "164": {
+    "complexity_problems": [],
+    "leak": 99,
+    "leak_reasons": [
+      "names a decorator",
+      "says 'using/via <mechanism>'",
+      "dictates an exact keyword/value",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "165": {
+    "complexity_problems": [],
+    "leak": 63,
+    "leak_reasons": [
+      "names a decorator",
+      "names the exact stdlib class",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "166": {
+    "complexity_problems": [],
+    "leak": 23,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "167": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "168": {
+    "complexity_problems": [],
+    "leak": 50,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "names the exact stdlib class",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "169": {
+    "complexity_problems": [],
+    "leak": 25,
+    "leak_reasons": [
+      "names a decorator"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "17": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "170": {
+    "complexity_problems": [],
+    "leak": 30,
+    "leak_reasons": [
+      "names the exact stdlib class",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "171": {
+    "complexity_problems": [],
+    "leak": 25,
+    "leak_reasons": [
+      "names a decorator"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "172": {
+    "complexity_problems": [],
+    "leak": 16,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "173": {
+    "complexity_problems": [],
+    "leak": 30,
+    "leak_reasons": [
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "174": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "175": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "176": {
+    "complexity_problems": [],
+    "leak": 40,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "177": {
+    "complexity_problems": [],
+    "leak": 40,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "178": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "179": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "18": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "180": {
+    "complexity_problems": [],
+    "leak": 55,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "181": {
+    "complexity_problems": [],
+    "leak": 23,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "182": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "183": {
+    "complexity_problems": [],
+    "leak": 54,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "dictates an exact keyword/value",
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "184": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "185": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "186": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "187": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "188": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "189": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "19": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "190": {
+    "complexity_problems": [],
+    "leak": 40,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "191": {
+    "complexity_problems": [],
+    "leak": 100,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "dictates an exact keyword/value",
+      "names a dunder to write",
+      "spells out super() call",
+      "dictates the exact attribute assignment"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "192": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "193": {
+    "complexity_problems": [],
+    "leak": 60,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "194": {
+    "complexity_problems": [],
+    "leak": 40,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "195": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "196": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "197": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "198": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "199": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "2": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "20": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "200": {
+    "complexity_problems": [],
+    "leak": 16,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "201": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "202": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "203": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "204": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "205": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "206": {
+    "complexity_problems": [],
+    "leak": 53,
+    "leak_reasons": [
+      "names a decorator",
+      "quotes an exact API call",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "207": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "208": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "209": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "21": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "210": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "211": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "212": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "213": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "214": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "215": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "216": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "217": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "218": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "219": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "22": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "220": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "221": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "222": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "223": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "224": {
+    "complexity_problems": [],
+    "leak": 30,
+    "leak_reasons": [
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "225": {
+    "complexity_problems": [],
+    "leak": 54,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "226": {
+    "complexity_problems": [],
+    "leak": 30,
+    "leak_reasons": [
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "227": {
+    "complexity_problems": [],
+    "leak": 30,
+    "leak_reasons": [
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "228": {
+    "complexity_problems": [],
+    "leak": 54,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "229": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "23": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "230": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "231": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "232": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "233": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "234": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "235": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "236": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "237": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "238": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "239": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "24": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "240": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "241": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "242": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "243": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "244": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "245": {
+    "complexity_problems": [],
+    "leak": 22,
+    "leak_reasons": [
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "246": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "247": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "248": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "249": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "25": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "250": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "251": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "252": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "253": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "254": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "255": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "256": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "257": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "258": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "259": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "26": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "260": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "261": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "262": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "263": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "264": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "265": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "266": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "267": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "268": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "269": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "27": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "270": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "271": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "272": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "273": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "274": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "275": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "276": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "277": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "278": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "279": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "28": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "280": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "281": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "282": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "283": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "284": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "285": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "286": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "287": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "288": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "289": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "29": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "290": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "291": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "292": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "293": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "294": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "295": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "296": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "297": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "298": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "299": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "3": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "30": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "300": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "301": {
+    "complexity_problems": [],
+    "leak": 8,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "302": {
+    "complexity_problems": [],
+    "leak": 8,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "303": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "304": {
+    "complexity_problems": [],
+    "leak": 8,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "305": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "306": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "307": {
+    "complexity_problems": [],
+    "leak": 24,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "308": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "309": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "31": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "310": {
+    "complexity_problems": [],
+    "leak": 45,
+    "leak_reasons": [
+      "names a decorator",
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "311": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "312": {
+    "complexity_problems": [],
+    "leak": 35,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "313": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "314": {
+    "complexity_problems": [],
+    "leak": 35,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "315": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "316": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "317": {
+    "complexity_problems": [],
+    "leak": 35,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "318": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "319": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "32": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "320": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "321": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "322": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "323": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "324": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "325": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "326": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "327": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "328": {
+    "complexity_problems": [],
+    "leak": 16,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "329": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "33": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "quotes an exact API call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "330": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "331": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "332": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "333": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "334": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "335": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "336": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "337": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "338": {
+    "complexity_problems": [],
+    "leak": 35,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "339": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "34": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "340": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "341": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "342": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "343": {
+    "complexity_problems": [],
+    "leak": 27,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "344": {
+    "complexity_problems": [],
+    "leak": 24,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "345": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "346": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "347": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "348": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "349": {
+    "complexity_problems": [],
+    "leak": 27,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "35": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "350": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "351": {
+    "complexity_problems": [],
+    "leak": 27,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "352": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "353": {
+    "complexity_problems": [],
+    "leak": 35,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "354": {
+    "complexity_problems": [],
+    "leak": 35,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "355": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "356": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "357": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "358": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "359": {
+    "complexity_problems": [],
+    "leak": 27,
+    "leak_reasons": [
+      "names an exact method/constructor call",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "36": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "360": {
+    "complexity_problems": [],
+    "leak": 88,
+    "leak_reasons": [
+      "names a decorator",
+      "names a dunder to write",
+      "run_spec.signature scaffolds the mechanism"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "361": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "362": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "363": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "364": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "365": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "366": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "367": {
+    "complexity_problems": [],
+    "leak": 16,
+    "leak_reasons": [
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "368": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "369": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "37": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "370": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "371": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "372": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "373": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "374": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "375": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "376": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "377": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "378": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "379": {
+    "complexity_problems": [],
+    "leak": 33,
+    "leak_reasons": [
+      "names a decorator",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "38": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "380": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "381": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "382": {
+    "complexity_problems": [],
+    "leak": 30,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "names a dunder to write",
+      "dictates the exact attribute assignment"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "383": {
+    "complexity_problems": [],
+    "leak": 24,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "384": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "385": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "386": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "387": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "388": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "389": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "39": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "390": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "391": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "392": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "393": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "394": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "395": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "396": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "397": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "398": {
+    "complexity_problems": [],
+    "leak": 44,
+    "leak_reasons": [
+      "quotes an exact API call",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "399": {
+    "complexity_problems": [],
+    "leak": 12,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "4": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "40": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "400": {
+    "complexity_problems": [],
+    "leak": 44,
+    "leak_reasons": [
+      "quotes an exact API call",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "401": {
+    "complexity_problems": [],
+    "leak": 15,
+    "leak_reasons": [
+      "names an exact method/constructor call"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "402": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "403": {
+    "complexity_problems": [],
+    "leak": 42,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "names the exact stdlib class"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "404": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "405": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "406": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "407": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "408": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "409": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "41": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "410": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "411": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "412": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "413": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "414": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "415": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "416": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "417": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "418": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "419": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "42": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "420": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "421": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "422": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "423": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "424": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "425": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "426": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "427": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "428": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "43": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "434": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "435": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "436": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "437": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "438": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "dictates an exact keyword/value",
+      "names a dunder to write"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "439": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "44": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "440": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "441": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "442": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "443": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "444": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "445": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "446": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "447": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "448": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "449": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "45": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "450": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "451": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "452": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "453": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "454": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "455": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "456": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "457": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "458": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "459": {
+    "complexity_problems": [],
+    "leak": 24,
+    "leak_reasons": [
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "46": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "460": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "461": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "462": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "463": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "464": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "465": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "466": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "467": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "468": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "469": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "47": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "470": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "471": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "472": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "473": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "474": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "475": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "476": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "477": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "478": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "479": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "48": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "480": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "481": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "482": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "483": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "484": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "485": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "486": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "487": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "488": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "489": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "49": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "490": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "491": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "492": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "493": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "494": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "495": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "496": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "497": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "498": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "499": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "5": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "50": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "500": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "501": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "502": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "503": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "504": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "505": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "51": {
+    "complexity_problems": [],
+    "leak": 32,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "52": {
+    "complexity_problems": [],
+    "leak": 32,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'",
+      "dictates an exact keyword/value"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "53": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "54": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "55": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "56": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "57": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "58": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "59": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "6": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "60": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "61": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "62": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "63": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "64": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "65": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "66": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "67": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "68": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "69": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "7": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "70": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "71": {
+    "complexity_problems": [],
+    "leak": 40,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "72": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "73": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "74": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "75": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "76": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "77": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "78": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "79": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "8": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "80": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "81": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "82": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "83": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "84": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "85": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "86": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "87": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "88": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "89": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "9": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "90": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "91": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "92": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "93": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "94": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "95": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "96": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "97": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "98": {
+    "complexity_problems": [],
+    "leak": 20,
+    "leak_reasons": [
+      "says 'using/via <mechanism>'"
+    ],
+    "promise_gaps": [],
+    "promises_kept": true
+  },
+  "99": {
+    "complexity_problems": [],
+    "leak": 0,
+    "leak_reasons": [],
+    "promise_gaps": [],
+    "promises_kept": true
+  }
+}

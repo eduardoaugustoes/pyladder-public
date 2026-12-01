@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The max family</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/story.css">
+<link rel="stylesheet" href="../assets/pyrun.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Lesson 05 · Python fluency · max and key, part 4 of 4</p>
+<h1>The family around max</h1>
+<p class="standfirst">Some problems look like <code>max</code> problems but ask for something a
+little different: the smallest, a safe answer for an empty list, the top three, or a number kept
+inside a range. Each one has its own tool. This page shows which tool fits which question.</p>
+
+<nav class="toc">
+  <strong>The whole idea, in five steps</strong>
+  <ol>
+    <li><a href="#one">min: the same loop, the other direction</a></li>
+    <li><a href="#two">An empty list: default</a></li>
+    <li><a href="#three">Separate values, and unpacking a list with *</a></li>
+    <li><a href="#four">The top n: heapq.nlargest</a></li>
+    <li><a href="#five">Keeping a number inside a range</a></li>
+  </ol>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="one">1. min: the same loop, the other direction</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>When the question says "smallest", use <code>min</code>. Everything from lessons 02 to 04
+works with it.</p>
+</div>
+
+<p><code>min</code> is the loop from <a href="0002-max-is-a-loop.html#one">lesson 02</a> with
+<code>&lt;</code> in place of <code>&gt;</code>. It takes the same <code>key</code> and the same
+<code>default</code>. On a tie it also keeps the first item.<a href="#src1"><sup>1</sup></a></p>
+
+<pre><code>d = {"a": 3, "b": 1, "c": 7}
+min(d, key=d.get)          <span class="tok-com"># → 'b'   the key with the smallest value</span>
+min([5, 1, 8, 1])          <span class="tok-com"># → 1</span></code></pre>
+
+<p>Do not reach for a minus sign to turn <code>max</code> into <code>min</code>. A minus sign is only
+for <strong>one position</strong> inside a tuple key, as in <a
+href="0004-how-python-compares.html#three">lesson 04</a>. For the whole direction, change the tool.</p>
+
+<p>To get the <em>last</em> smallest, use the index as a tie-breaker again. But now the tool keeps
+the <em>smaller</em> key, so the index needs a minus to make the later index win:</p>
+<pre><code>nums = [5, 1, 8, 1, 3]
+min(range(len(nums)), key=<span class="tok-key">lambda</span> i: (nums[i], -i))   <span class="tok-com"># → 3</span></code></pre>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>For "smallest" I use <code>min</code>, with the same key and default as <code>max</code>. A
+minus sign is for one position in a tuple key, not for turning the whole direction around.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="two">2. An empty list: default</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>An empty list has no largest item. This section shows what <code>max</code> does then, and
+how to choose the answer yourself.</p>
+</div>
+
+<pre><code>max([])                    <span class="tok-com"># ValueError: max() iterable argument is empty</span>
+max([], default=None)      <span class="tok-com"># → None</span>
+max([], default=0)         <span class="tok-com"># → 0</span></code></pre>
+
+<p><code>default</code> is only used when there are no items. It changes nothing else.</p>
+
+<p><strong>One rule of punctuation.</strong> A generator expression (shape B in <a
+href="0002-max-is-a-loop.html#three">lesson 02</a>) can drop its own brackets only when it is the
+<em>only</em> thing inside the call. With <code>default</code> or <code>key</code> beside it, it
+needs its own brackets:</p>
+<pre><code>max(len(w) <span class="tok-key">for</span> w <span class="tok-key">in</span> words, default=0)     <span class="tok-com"># SyntaxError: Generator expression must be parenthesized</span>
+max((len(w) <span class="tok-key">for</span> w <span class="tok-key">in</span> words), default=0)   <span class="tok-com"># → 0 when words is empty</span></code></pre>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>An empty list makes <code>max</code> raise <code>ValueError</code>. If I want an answer
+instead, I pass <code>default=</code>, and that value comes back only when the list is empty.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="three">3. Separate values, and unpacking a list with *</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p><code>max</code> has a second form: separate values instead of one list. This section shows
+the rules for that form.</p>
+</div>
+
+<p>The documentation lists two forms.<a href="#src1"><sup>1</sup></a></p>
+<pre><code>max(iterable, *, key=None, default=...)   <span class="tok-com"># one collection</span>
+max(a, b, *more, key=None)                <span class="tok-com"># two or more separate values</span></code></pre>
+
+<pre><code>max(3, 8)                  <span class="tok-com"># → 8</span>
+max(5)                     <span class="tok-com"># TypeError: 'int' object is not iterable  (one value must be a collection)</span>
+max(1, 2, default=0)       <span class="tok-com"># TypeError: Cannot specify a default for max() with multiple positional arguments</span></code></pre>
+
+<p>The second form can never be empty, because you must give at least two values. That is why it
+refuses <code>default</code>.</p>
+
+<p>The star <code>*</code> takes a list apart into separate values. So you can mix fixed values
+with a list that might be empty:</p>
+<pre><code>max(3, 8, *[5, 12])        <span class="tok-com"># → 12   the same as max(3, 8, 5, 12)</span>
+max(3, 8, *[])             <span class="tok-com"># → 8    the list added nothing, but 3 and 8 are still there</span>
+max(*[])                   <span class="tok-com"># TypeError: max expected at least 1 argument, got 0</span></code></pre>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p><code>max</code> takes one collection, or two or more separate values. <code>default</code>
+works only with the collection form. <code>*</code> takes a list apart into separate values, which
+is safe as long as some fixed values are also there.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="four">4. The top n: heapq.nlargest</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p><code>max</code> always gives back one item. This section is for "the top three".</p>
+</div>
+
+<pre><code><span class="tok-key">import</span> heapq
+scores = [70, 95, 88, 60, 91]
+heapq.nlargest(3, scores)                          <span class="tok-com"># → [95, 91, 88]   a list, biggest first</span>
+heapq.nlargest(2, people, key=<span class="tok-key">lambda</span> p: p[1])   <span class="tok-com"># the same key as max</span>
+heapq.nsmallest(2, scores)                         <span class="tok-com"># → [60, 70]</span></code></pre>
+
+<p>The documentation says <code>nlargest</code> is equivalent to <code>sorted(iterable, key=key,
+reverse=True)[:n]</code>, and it adds: <em>"when <code>n==1</code>, it is more efficient to use the
+built-in <code>min()</code> and <code>max()</code> functions."</em><a href="#src2"><sup>2</sup></a>
+So the rule of thumb is: one item, <code>max</code>. A few items, <code>nlargest</code>. Everything
+in order, <code>sorted</code>.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>For one item I use <code>max</code>. For the top n I use <code>heapq.nlargest(n, items)</code>,
+which gives back a list and takes the same key. For the bottom n, <code>nsmallest</code>.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="five">5. Keeping a number inside a range</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>"Keep <code>x</code> between <code>lo</code> and <code>hi</code>" is called clamping. It is
+<code>min</code> and <code>max</code> used together. This section shows how to read it.</p>
+</div>
+
+<pre><code>max(lo, min(x, hi))</code></pre>
+
+<p>Read it from the inside out.</p>
+<ul>
+<li><code>min(x, hi)</code>: if <code>x</code> is above <code>hi</code>, this gives
+<code>hi</code>. So the result is never too big.</li>
+<li><code>max(lo, …)</code>: if that result is below <code>lo</code>, this gives <code>lo</code>.
+So the result is never too small.</li>
+</ul>
+
+<p>With <code>lo=0</code> and <code>hi=10</code>: <code>-5 → 0</code>, <code>15 → 10</code>,
+<code>7 → 7</code>. The names can feel backwards. <code>min</code> sets the <em>upper</em> limit,
+and <code>max</code> sets the <em>lower</em> limit.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>To clamp, I write <code>max(lo, min(x, hi))</code>. <code>min</code> with <code>hi</code> cuts
+off the top. <code>max</code> with <code>lo</code> cuts off the bottom.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2>Practice: mixed</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>These exercises mix all four lessons. Mixing is on purpose. In a real problem nobody tells you
+which lesson it belongs to. Choosing the tool is part of the skill.</p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">What does <code>max([], default=0, key=len)</code> return?</p>
+  <button class="opt" data-correct data-why="Right. The list is empty, so the key never runs and the default comes back.">0</button>
+  <button class="opt" data-why="No. default exists exactly to prevent this error.">ValueError</button>
+  <button class="opt" data-why="No. default and key can be used together in the collection form.">TypeError</button>
+  <button class="opt" data-why="No. default was set to 0, so 0 comes back, not None.">None</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="min(prices, key=prices.get)">
+  <p class="task">1. <code>prices</code> is a dict of name → price. Return the name of the
+  <strong>cheapest</strong> thing. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+prices = {"tea": 3, "cake": 5, "water": 1}      ||| "water"
+prices = {"a": 2, "b": 2}                       ||| "a"
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max((len(w) for w in words), default=0)">
+  <p class="task">2. Return the length of the longest word in <code>words</code>, or
+  <code>0</code> if the list is empty.</p>
+  <script type="text/plain" data-tests>
+words = ["pear", "banana", "kiwi"]     ||| 6
+words = []                             ||| 0
+words = ["a"]                          ||| 1
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="heapq.nsmallest(2, times)">
+  <p class="task">3. <code>times</code> is a list of race times in seconds. Return the
+  <strong>two fastest</strong> times (smallest numbers), fastest first. <code>heapq</code> is
+  already imported.</p>
+  <script type="text/plain" data-tests>
+times = [12.4, 11.9, 13.0, 12.1]     ||| [11.9, 12.1]
+times = [9.8, 9.8, 10.0]             ||| [9.8, 9.8]
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(0, min(volume, 100))">
+  <p class="task">4. Keep <code>volume</code> between <code>0</code> and <code>100</code>.</p>
+  <script type="text/plain" data-tests>
+volume = 140      ||| 100
+volume = -20      ||| 0
+volume = 55       ||| 55
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="min(range(len(nums)), key=lambda i: (nums[i], -i))">
+  <p class="task">5. Return the index of the <strong>smallest</strong> number in
+  <code>nums</code>. If it appears more than once, the index of the <strong>last</strong> one.</p>
+  <script type="text/plain" data-tests>
+nums = [5, 1, 8, 1, 3]     ||| 3
+nums = [2, 7]              ||| 0
+nums = [4, 4, 4]           ||| 2
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(names, key=lambda n: n.lower())">
+  <p class="task">6. <code>names</code> is a list of player names. Return the name that comes last
+  alphabetically, ignoring case. This time, write the machine yourself as a lambda, instead of
+  handing over <code>str.lower</code>. (The checker cannot tell the two apart. Both pass. The
+  practice is in writing the lambda.)</p>
+  <script type="text/plain" data-tests>
+names = ["amy", "Zed", "bob"]     ||| "Zed"
+names = ["B", "a"]                ||| "B"
+  </script>
+</div>
+
+<div class="next-step">
+  <p><strong>That is the whole series.</strong> Keep the <a href="../reference/max-and-key.html">reference
+  sheet</a> open for a day or two. Then tell me you are ready, and we will do the next assessment.
+  It will be a fresh set of questions that you have not seen, with no feedback until the end,
+  like the first two rounds.</p>
+</div>
+
+<div class="foot">
+
+<h3>Read this first</h3>
+<p>The <code>min</code> entry sits right below <code>max</code>. Read both, and notice that they
+are the same text with one word changed: <a
+href="https://docs.python.org/3/library/functions.html#min">docs.python.org — min()</a>.</p>
+
+<h3>Sources</h3>
+<ol class="src">
+<li id="src1"><strong>Built-in functions: max() and min().</strong>
+<a href="https://docs.python.org/3/library/functions.html#max">docs.python.org/3/library/functions.html#max</a>.
+Both forms, <code>default</code> (<em>"an object to return if the provided iterable is
+empty"</em>), and the tie rule for <code>min</code>: <em>"If multiple items are minimal, the
+function returns the first one encountered."</em></li>
+<li id="src2"><strong>heapq — nlargest and nsmallest.</strong>
+<a href="https://docs.python.org/3/library/heapq.html#heapq.nlargest">docs.python.org/3/library/heapq.html#heapq.nlargest</a>.
+Equivalent to <code>sorted(iterable, key=key, reverse=True)[:n]</code>, and <em>"when
+<code>n==1</code>, it is more efficient to use the built-in <code>min()</code> and
+<code>max()</code> functions."</em></li>
+<li><strong>Every output on this page was produced by running it.</strong> See
+<code>lessons/checks/max_and_key.py</code>.</li>
+</ol>
+
+<h3>Related</h3>
+<ul>
+<li><a href="0002-max-is-a-loop.html">Lesson 02</a> · <a href="0003-hand-over-the-function.html">Lesson 03</a> ·
+<a href="0004-how-python-compares.html">Lesson 04</a></li>
+<li><a href="../reference/max-and-key.html">Reference sheet: max and key</a></li>
+</ul>
+
+<div class="ask">
+<strong>I am your teacher here. Ask me anything.</strong> If you are not sure which tool fits a
+problem, describe the problem to me in one sentence and we will pick the tool together.
+</div>
+
+</div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/pyrun.js"></script>
+</body>
+</html>

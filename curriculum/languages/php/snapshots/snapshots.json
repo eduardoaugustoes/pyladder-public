@@ -1,0 +1,44 @@
+{
+  "schema_note": "Vendored file snapshots (engine item E18, pyladder_sidecar/recall/snapshots.py): public files pinned at one commit for capstone cards (course design section 5). Each file sits byte-for-byte as upstream under <dir>/<path>, beside its licence file. `blob` and `licence_blob` are the git blob ids (`git hash-object`, and GitHub's contents API `sha` at that commit); a changed byte or an unlisted file stops every deck from loading, so re-vendor from upstream instead of editing. Only licences that allow excerpts are accepted (decision Q9); `copyright` must be a line of the licence file. A card quotes lines with `\"snapshot\": {\"id\": ..., \"lines\": [first, last]}` (at most 60 lines), and the excerpt opens with the repo, a permalink to the lines at the commit, and the licence.",
+  "snapshots": [
+    {
+      "id": "composer-semver-version-parser",
+      "repo": "https://github.com/composer/semver",
+      "commit": "e6f8ac797a0cb36d71d8aaf8388798dadb431c97",
+      "dir": "composer-semver-e6f8ac7",
+      "path": "src/VersionParser.php",
+      "blob": "6a7473acc282470552220cf561b6358189c07ec6",
+      "licence": "MIT",
+      "licence_path": "LICENSE",
+      "licence_blob": "466975862624c73fa7ba3d55e0e05f7be6d6e0a6",
+      "copyright": "Copyright (C) 2015 Composer",
+      "used_by": "C1"
+    },
+    {
+      "id": "composer-classloader",
+      "repo": "https://github.com/composer/composer",
+      "commit": "7d519e57e48c87bb871431940b7cd2564571fca4",
+      "dir": "composer-composer-7d519e5",
+      "path": "src/Composer/Autoload/ClassLoader.php",
+      "blob": "7824d8f7eafe8db890975f0fa2dfab31435900da",
+      "licence": "MIT",
+      "licence_path": "LICENSE",
+      "licence_blob": "62ecfd8d0046b60517ea7370300f52744f1ab85d",
+      "copyright": "Copyright (c) Nils Adermann, Jordi Boggiano",
+      "used_by": "C2"
+    },
+    {
+      "id": "illuminate-pipeline",
+      "repo": "https://github.com/illuminate/pipeline",
+      "commit": "93de9765dc1a0c3cdb2d1a969eb62c0ab44151c5",
+      "dir": "illuminate-pipeline-93de976",
+      "path": "Pipeline.php",
+      "blob": "dd29236a96d6a0dd7469a83bef92489c017000f6",
+      "licence": "MIT",
+      "licence_path": "LICENSE.md",
+      "licence_blob": "79810c848f8bdbd8f1629f46079ad482f33fc371",
+      "copyright": "Copyright (c) Taylor Otwell",
+      "used_by": "C3"
+    }
+  ]
+}

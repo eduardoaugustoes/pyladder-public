@@ -1,0 +1,27 @@
+{
+  "deck": "alpha-deck",
+  "title": "Alpha-Deck fixture deck",
+  "sources": [
+    "test fixture"
+  ],
+  "cards": [
+    {
+      "id": "alpha-deck-card-1",
+      "shape": "term",
+      "front": "alpha-deck front 1",
+      "back": "alpha-deck back 1",
+      "tags": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "alpha-deck-card-2",
+      "shape": "term",
+      "front": "alpha-deck front 2",
+      "back": "alpha-deck back 2",
+      "tags": [
+        "fixture"
+      ]
+    }
+  ]
+}

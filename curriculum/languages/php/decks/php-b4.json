@@ -1,0 +1,394 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P6 (references, closures and use, arrow functions, callables; concepts 38-41 of the course design, slice B4). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b4",
+  "title": "PHP P6: references and closures, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/language.references.php",
+    "https://www.php.net/manual/en/functions.anonymous.php",
+    "https://www.php.net/manual/en/functions.arrow.php",
+    "https://www.php.net/manual/en/language.types.callable.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "dangling-reference-loop",
+      "shape": "distinction",
+      "concept": "php-references",
+      "twin_of": "foreach-by-reference-doubles",
+      "front": "What does this print?\n\n$xs = [1, 2, 3];\nforeach ($xs as &$v) {\n}\nforeach ($xs as $v) {\n}\necho implode(\",\", $xs);",
+      "back": "1,2,2. After the first loop $v still points at $xs[2], so the second loop assigns 1, 2, then 2 into it.",
+      "options": [
+        "1,2,3",
+        "1,2,2",
+        "3,3,3"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs unset($v) between the loops.",
+        "Correct. The second loop writes into the last element.",
+        "Only the last element is shared with $v."
+      ]
+    },
+    {
+      "id": "foreach-copy-variable",
+      "shape": "distinction",
+      "concept": "php-references",
+      "twin_of": "foreach-by-reference-doubles",
+      "front": "What does this print?\n\n$xs = [1, 2];\nforeach ($xs as $v) {\n    $v = 0;\n}\necho implode(\",\", $xs);",
+      "back": "1,2. Without &, $v is a copy of each element.",
+      "options": [
+        "1,2",
+        "0,0",
+        "0,2"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Assigning to the copy changes nothing.",
+        "That needs foreach ($xs as &$v).",
+        "No element is changed."
+      ]
+    },
+    {
+      "id": "reference-alias",
+      "shape": "distinction",
+      "concept": "php-references",
+      "twin_of": "inc-by-reference",
+      "front": "What does this print?\n\n$a = 1;\n$b = &$a;\n$b = 5;\necho $a;",
+      "back": "5. $b = &$a makes $b another name for $a.",
+      "options": [
+        "1",
+        "5",
+        "6"
+      ],
+      "answer": 1,
+      "why": [
+        "Without & it would stay 1; here the two names share.",
+        "Correct. Both names are one variable.",
+        "$b is set to 5, not increased."
+      ]
+    },
+    {
+      "id": "copy-parameter-unchanged",
+      "shape": "distinction",
+      "concept": "php-references",
+      "twin_of": "inc-by-reference",
+      "front": "What does this print?\n\nfunction inc($n) {\n    $n++;\n}\n$c = 1;\ninc($c);\necho $c;",
+      "back": "1. Without &, $n is a copy; the caller's $c keeps its value.",
+      "options": [
+        "2",
+        "1",
+        "null"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs function inc(&$n).",
+        "Correct. The function changed its copy.",
+        "$c keeps the 1 it held."
+      ]
+    },
+    {
+      "id": "reference-not-for-speed",
+      "shape": "distinction",
+      "concept": "php-references",
+      "twin_of": "inc-by-reference",
+      "front": "A function only reads a large array parameter. Does writing it as &$xs make the call faster?",
+      "back": "No. An array passed by value is not copied until the function writes to it, so & saves nothing; it only lets the function change the caller's array.",
+      "options": [
+        "No: copies are lazy",
+        "Yes: no copy is made",
+        "Yes: & is faster"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The copy happens on the first write, if ever.",
+        "Without &, no copy is made either, until a write.",
+        "& changes who can write, not the speed of reading."
+      ]
+    },
+    {
+      "id": "use-copies-at-creation",
+      "shape": "distinction",
+      "concept": "php-closures-use",
+      "twin_of": "closures-in-loop-keep-own-value",
+      "front": "What does this print?\n\n$x = 1;\n$f = function () use ($x) {\n    return $x;\n};\n$x = 2;\necho $f();",
+      "back": "1. use ($x) copied 1 when the closure was created.",
+      "options": [
+        "2",
+        "1",
+        "null"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's late binding.",
+        "Correct. The copy was taken at creation.",
+        "use brings $x in, so it is defined."
+      ]
+    },
+    {
+      "id": "use-reference-sees-change",
+      "shape": "distinction",
+      "concept": "php-closures-use",
+      "twin_of": "counter-closure-by-reference",
+      "front": "What does this print?\n\n$x = 1;\n$f = function () use (&$x) {\n    return $x;\n};\n$x = 2;\necho $f();",
+      "back": "2. use (&$x) shares the variable, so the closure sees the later value.",
+      "options": [
+        "1",
+        "null",
+        "2"
+      ],
+      "answer": 2,
+      "why": [
+        "That is use ($x), without &.",
+        "use brings $x in, so it is defined.",
+        "Correct. & shares the variable."
+      ]
+    },
+    {
+      "id": "use-copy-restarts",
+      "shape": "distinction",
+      "concept": "php-closures-use",
+      "twin_of": "counter-closure-by-reference",
+      "front": "What does this print?\n\n$n = 0;\n$tick = function () use ($n) {\n    $n++;\n    return $n;\n};\n$tick();\necho $tick(), $n;",
+      "back": "10. Each call starts from the copied 0 and returns 1; the outer $n stays 0.",
+      "options": [
+        "22",
+        "10",
+        "20"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs use (&$n).",
+        "Correct. Every call starts from the copy.",
+        "The second call also starts from 0."
+      ]
+    },
+    {
+      "id": "loop-closures-by-reference",
+      "shape": "distinction",
+      "concept": "php-closures-use",
+      "twin_of": "closures-in-loop-keep-own-value",
+      "front": "What does this print?\n\n$fs = [];\nforeach ([1, 2, 3] as $i) {\n    $fs[] = function () use (&$i) {\n        return $i;\n    };\n}\necho $fs[0](), $fs[2]();",
+      "back": "33. Every closure shares the one $i, which ends the loop as 3.",
+      "options": [
+        "13",
+        "11",
+        "33"
+      ],
+      "answer": 2,
+      "why": [
+        "That is use ($i), which copies each value.",
+        "The closures see $i after the loop.",
+        "Correct. & shares the last value."
+      ]
+    },
+    {
+      "id": "closure-sees-no-outer",
+      "shape": "distinction",
+      "concept": "php-closures-use",
+      "twin_of": "counter-closure-by-reference",
+      "front": "What does this print?\n\n$m = 5;\n$f = function () {\n    return $m;\n};\nvar_dump($f());",
+      "back": "NULL, after a Warning: Undefined variable $m. A closure sees only its parameters and its use list.",
+      "options": [
+        "int(5)",
+        "NULL",
+        "int(0)"
+      ],
+      "answer": 1,
+      "why": [
+        "Without use ($m), $m is not visible inside.",
+        "Correct. Warning, then NULL.",
+        "An undefined variable reads as null, not 0."
+      ]
+    },
+    {
+      "id": "fn-captures-at-creation",
+      "shape": "distinction",
+      "concept": "php-arrow-fn",
+      "twin_of": "arrow-fn-captures-outer",
+      "front": "What does this print?\n\n$k = 1;\n$f = fn() => $k;\n$k = 2;\necho $f();",
+      "back": "1. fn copied $k when it was created.",
+      "options": [
+        "1",
+        "2",
+        "null"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The capture is a copy.",
+        "That is Python's lambda.",
+        "fn captures $k by itself."
+      ]
+    },
+    {
+      "id": "fn-assignment-stays-inside",
+      "shape": "distinction",
+      "concept": "php-arrow-fn",
+      "twin_of": "arrow-fn-cannot-change-outer",
+      "front": "What does this print?\n\n$t = 0;\n$f = fn() => $t = 5;\necho $f(), $t;",
+      "back": "50. The call returns 5; the outer $t keeps 0.",
+      "options": [
+        "55",
+        "50",
+        "05"
+      ],
+      "answer": 1,
+      "why": [
+        "The assignment changed fn's own copy.",
+        "Correct. 5 from the call, 0 from $t.",
+        "The call returns the assigned 5."
+      ]
+    },
+    {
+      "id": "fn-single-expression",
+      "shape": "distinction",
+      "concept": "php-arrow-fn",
+      "twin_of": "arrow-fn-captures-outer",
+      "front": "What happens when PHP runs this file?\n\n<?php\n$f = fn($x) => { return $x; };",
+      "back": "Parse error: syntax error, unexpected token \"{\". An arrow function's body is one expression.",
+      "options": [
+        "returns $x",
+        "Parse error",
+        "returns null"
+      ],
+      "answer": 1,
+      "why": [
+        "The file does not compile.",
+        "Correct. No braces after =>.",
+        "The file does not compile."
+      ]
+    },
+    {
+      "id": "fn-later-change-unseen",
+      "shape": "distinction",
+      "concept": "php-arrow-fn",
+      "twin_of": "arrow-fn-cannot-change-outer",
+      "front": "What does this print?\n\n$total = 0;\n$add = fn($x) => $total + $x;\n$total = 10;\necho $add(1);",
+      "back": "1. $add copied $total while it was 0.",
+      "options": [
+        "11",
+        "null",
+        "1"
+      ],
+      "answer": 2,
+      "why": [
+        "That is call-time lookup, as in Python.",
+        "$total is captured, so it is defined.",
+        "Correct. The copy holds 0."
+      ]
+    },
+    {
+      "id": "nested-fn-captures",
+      "shape": "distinction",
+      "concept": "php-arrow-fn",
+      "twin_of": "arrow-fn-captures-outer",
+      "front": "What does this print?\n\n$k = 3;\n$make = fn($x) => fn($y) => $x + $y + $k;\n$add1 = $make(1);\necho $add1(2);",
+      "back": "6. The inner fn captures $x from the outer one and $k from the file.",
+      "options": [
+        "3",
+        "6",
+        "4"
+      ],
+      "answer": 1,
+      "why": [
+        "$k is captured too.",
+        "Correct. 1 + 2 + 3.",
+        "$y is 2, not 0."
+      ]
+    },
+    {
+      "id": "bare-name-is-constant",
+      "shape": "distinction",
+      "concept": "php-callables",
+      "twin_of": "first-class-callable-argument",
+      "front": "What happens when PHP runs this file?\n\n<?php\n$f = strtoupper;\necho $f(\"a\");",
+      "back": "Error: Undefined constant \"strtoupper\". A bare name is read as a constant.",
+      "options": [
+        "prints A",
+        "prints a",
+        "Error"
+      ],
+      "answer": 2,
+      "why": [
+        "The first line fails before any call.",
+        "The first line fails before any call.",
+        "Correct. Write strtoupper(...) or 'strtoupper'."
+      ]
+    },
+    {
+      "id": "string-name-is-callable",
+      "shape": "distinction",
+      "concept": "php-callables",
+      "twin_of": "first-class-callable-argument",
+      "front": "What does this print?\n\n$f = 'strrev';\necho $f(\"abc\");",
+      "back": "cba. A string holding a function's name can be called.",
+      "options": [
+        "abc",
+        "cba",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "strrev reverses the string.",
+        "Correct. The string names strrev.",
+        "A string naming a function is callable."
+      ]
+    },
+    {
+      "id": "is-callable-values",
+      "shape": "distinction",
+      "concept": "php-callables",
+      "twin_of": "callable-parameter-applied",
+      "front": "What does this print?\n\nvar_dump(is_callable(strlen(...)));\nvar_dump(is_callable('nope'));",
+      "back": "bool(true) then bool(false). No function is named nope.",
+      "options": [
+        "true, false",
+        "true, true",
+        "false, false"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. strlen(...) is a closure.",
+        "A name must name a real function.",
+        "strlen(...) makes a closure."
+      ]
+    },
+    {
+      "id": "call-user-func-args",
+      "shape": "distinction",
+      "concept": "php-callables",
+      "twin_of": "callable-parameter-applied",
+      "front": "What does this print?\n\necho call_user_func('str_repeat', \"ab\", 2);",
+      "back": "abab. call_user_func passes \"ab\" and 2 on to str_repeat.",
+      "options": [
+        "ab2",
+        "Error",
+        "abab"
+      ],
+      "answer": 2,
+      "why": [
+        "2 is the repeat count.",
+        "A string naming a function is callable.",
+        "Correct. str_repeat(\"ab\", 2)."
+      ]
+    },
+    {
+      "id": "callable-type-rejects",
+      "shape": "distinction",
+      "concept": "php-callables",
+      "twin_of": "callable-parameter-applied",
+      "front": "What happens when PHP runs this file?\n\n<?php\nfunction run(callable $f) {\n    return $f();\n}\necho run('nope');",
+      "back": "Fatal error: Uncaught TypeError: run(): Argument #1 ($f) must be of type callable, string given.",
+      "options": [
+        "TypeError",
+        "prints nope",
+        "Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. 'nope' names no function.",
+        "The call fails before the body runs.",
+        "A wrong argument type stops the script."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1908 @@
+{
+  "schema_note": "RECALL deck: backup and recovery vocabulary. Authored card-by-card from a working glossary and a decision framework, per docs/superpowers/specs/2026-09-17-recall-mode-design.md. A card is a retrieval cue over experience already had, NOT the learning itself — the hands-on work supplies the understanding, the card attaches the canonical word to it.\n\nShapes: `term` (meaning of a named thing), `name` (the canonical term for a description — the direction BRD 1.3 identifies as the real gap), `distinction` (which of two/three applies, and why), `cloze` (a value or word in context), `steer` (the conversational move).\n\nNO `levels` key. Levels were considered and rejected: this content is organised by register (nouns / events / situations / principles) and by topic, neither of which is a difficulty ladder. `tags` carry the grouping instead.\n\nGates every card must pass (see the spec's gate table, plus two it omits): option-length spread <= 6; answer index in range; len(why) == len(options); >= 3 options, none duplicated; shape coherence (distinction has options, cloze blank is a substring of back and absent from front); unique id and front; no derived fields (`created`, `deck`). AND, corpus-wide, the answer-position balance check ported from validate_concepts.py:128-145 — no single index may hold > 60% of answers, because position alone then scores the deck. That gate caught this deck's first draft at 100% index-1 and a later draft at 68%.\n\nNot machine-checkable, and the defect that slipped every structural gate: the `why` at the answer index must actually be ABOUT the option at that index. Reordering options without moving the answer index leaves a card that passes every check and teaches the wrong answer.",
+  "deck": "backup",
+  "title": "Backup and recovery",
+  "sources": [
+    "Backup and Recovery — working glossary (nouns, events, situations, principles)",
+    "Backup and Recovery — decision framework (stages 0-10)"
+  ],
+  "cards": [
+    {
+      "id": "durability-vs-recoverability",
+      "shape": "distinction",
+      "front": "Eleven nines of durability. Are you protected against deleting a table?",
+      "back": "No. Durability is the probability the provider does not lose bytes it was asked to keep. Recoverability is returning to a state BEFORE a legitimate, authenticated, correctly-executed destructive operation. Eleven nines means your DELETE was durably applied — it protects the provider's copy of your mistake.",
+      "options": [
+        "No — it protects their copy of it",
+        "Yes — that is what durability is",
+        "Only with versioning switched on"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The DELETE was authenticated and correct; durability guarantees it was applied and kept.",
+        "Durability is about not losing bytes it was asked to keep — it was asked to remove these.",
+        "Versioning is a real answer, but it is a recoverability control, not what durability provides."
+      ],
+      "tags": [
+        "distinctions",
+        "objectives"
+      ]
+    },
+    {
+      "id": "replication-vs-backup",
+      "shape": "distinction",
+      "front": "What does replication defend against, and what can it never defend against?",
+      "back": "Host and hardware failure only. Replication propagates corruption at the speed of light — a DROP TABLE reaches the replica in milliseconds. Backups have a TIME DIMENSION: you choose a past state. Replicas have none.",
+      "options": [
+        "Data loss; never a region outage",
+        "Hardware failure; never a bad write",
+        "Corruption; never a hardware fault"
+      ],
+      "answer": 1,
+      "why": [
+        "Cross-region replication does address region outage; the gap is logical corruption, not geography.",
+        "Correct. The missing property is the time dimension — a replica only ever holds the present.",
+        "Backwards — corruption is precisely what replicates, and hardware failure is what it covers."
+      ],
+      "tags": [
+        "distinctions"
+      ]
+    },
+    {
+      "id": "time-dimension",
+      "shape": "name",
+      "front": "The single property a backup has and a replica does not.",
+      "back": "A time dimension. A backup lets you choose a past state; a replica only ever holds the present. This is the whole of why replication is not backup.",
+      "tags": [
+        "distinctions"
+      ]
+    },
+    {
+      "id": "snapshot-vs-backup",
+      "shape": "distinction",
+      "front": "Why is a volume snapshot not a backup?",
+      "back": "It usually lives in the same storage system, account and blast radius as the volume it copies. Kubernetes' own documentation says volume snapshots 'should not be relied upon as a complete backup solution.'",
+      "options": [
+        "It is not consistent across volumes",
+        "It cannot be restored independently",
+        "It shares the blast radius of its source"
+      ],
+      "answer": 2,
+      "why": [
+        "Consistency is a separate concern — a snapshot can be consistent and still share the blast radius.",
+        "A snapshot can be restored independently; that is not the objection.",
+        "Correct. Same storage system, same account, same failure domain as the thing it copies."
+      ],
+      "tags": [
+        "distinctions"
+      ]
+    },
+    {
+      "id": "storage-vs-database-snapshot",
+      "shape": "distinction",
+      "front": "A storage snapshot and a database snapshot. Which is transactionally consistent by construction?",
+      "back": "The database snapshot — it is an MVCC read view, consistent by construction. A storage snapshot is block-level and may be merely crash-consistent. Conflating them is how teams claim a consistency they do not have.",
+      "options": [
+        "The database one, an MVCC view",
+        "The storage one, being block-level",
+        "Neither, without quiescing first"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Conflating the two is how a consistency claim gets made that the storage layer cannot support.",
+        "Block-level is exactly why it is not — it copies blocks, not transactions.",
+        "A database snapshot needs no quiescing; consistency comes from the MVCC read view itself."
+      ],
+      "tags": [
+        "distinctions",
+        "consistency"
+      ]
+    },
+    {
+      "id": "archive-vs-backup",
+      "shape": "distinction",
+      "front": "An archive and a backup. What does each one serve?",
+      "back": "An archive serves RETENTION OBLIGATIONS. A backup serves RECOVERY. Different retention rules, different success conditions — and treating one as the other produces a store that satisfies neither.",
+      "options": [
+        "Cold storage; warm storage",
+        "Retention obligations; recovery",
+        "Compliance; disaster recovery"
+      ],
+      "answer": 1,
+      "why": [
+        "Storage tier is an implementation choice, not what distinguishes the two purposes.",
+        "Correct. The success conditions differ: an archive must still be readable; a backup must restore.",
+        "Close, but backup serves recovery generally — DR is only one of its cases."
+      ],
+      "tags": [
+        "distinctions"
+      ]
+    },
+    {
+      "id": "restored-vs-recovered",
+      "shape": "name",
+      "front": "The sentence separating a green restore job from a working system.",
+      "back": "A restore job reporting success is not a recovery being finished. Restored is a job status; recovered is a service state — and everything between them is Work Recovery Time.",
+      "tags": [
+        "distinctions",
+        "wrt"
+      ]
+    },
+    {
+      "id": "deletion-protection-vs-backup",
+      "shape": "distinction",
+      "front": "A RETAIN removal policy and stack termination protection are both on. What are you still exposed to?",
+      "back": "Every failure mode that actually happens: a bad write, a faulty migration, corruption inside a live table. Deletion protection guards against the STACK being destroyed. It does nothing about the data inside surviving resources.",
+      "options": [
+        "Region loss and provider outage",
+        "Credential compromise only",
+        "A bad write or faulty migration"
+      ],
+      "answer": 2,
+      "why": [
+        "Those are real risks but they are not what deletion protection was reached for.",
+        "A compromised credential is one route to it, but ordinary migrations cause this without any attacker.",
+        "Correct. The stack survives; the data inside it is corrupted, and nothing rolled back."
+      ],
+      "tags": [
+        "distinctions"
+      ]
+    },
+    {
+      "id": "rpo",
+      "shape": "name",
+      "front": "Tolerable data loss, expressed in time.",
+      "back": "Recovery Point Objective (RPO). Defined in NIST SP 800-34r1 and ISO 22301. It decides backup frequency — you cannot have an RPO shorter than the gap between recovery points.",
+      "tags": [
+        "objectives",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "rto",
+      "shape": "name",
+      "front": "The period within which service must resume after a disruption.",
+      "back": "Recovery Time Objective (RTO). NIST SP 800-34r1; ISO 22301. Crucially it is CHOSEN, not discovered — and it must sit strictly inside the MTPD.",
+      "tags": [
+        "objectives",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "mtpd",
+      "shape": "name",
+      "front": "The point past which an outage causes damage the business cannot absorb — found by asking what the outage costs.",
+      "back": "Maximum Tolerable Period of Disruption (MTPD), also written MTD (Maximum Tolerable Downtime) or MAO (Maximum Acceptable Outage). All three name the same thing. ISO 22301 Cl. 3; NIST. It is DISCOVERED via business impact analysis.",
+      "tags": [
+        "objectives",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "mtpd-discovered-rto-chosen",
+      "shape": "distinction",
+      "front": "Someone asks you to set the RTO. What do you need first, and why?",
+      "back": "The MTPD — because MTPD is DISCOVERED and RTO is CHOSEN to sit strictly inside it. A plan whose RTO exceeds its MTPD is non-viable by definition. This is why you cannot simply ask for an RTO: people can tell you what an outage costs and for how long it is tolerable, and the target is derived from that.",
+      "options": [
+        "The MTPD — RTO is derived to fit inside",
+        "The backup frequency, which bounds it",
+        "The RPO, since RTO follows from it"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. MTPD is discovered by impact analysis; RTO is a choice constrained by it.",
+        "Frequency bounds the RPO, not the RTO. Different objective.",
+        "RPO and RTO are independent — neither is derived from the other."
+      ],
+      "tags": [
+        "objectives"
+      ],
+      "note": "the sentence the glossary says shows you understand it"
+    },
+    {
+      "id": "wrt",
+      "shape": "name",
+      "front": "Validation, reconciliation and resumption — the work after systems are technically restored but before the business is running.",
+      "back": "Work Recovery Time (WRT). NIST SP 800-34r1. MTD = RTO + WRT. It is the term most people are missing: quoting an RTO that stops at 'the restore job succeeded' understates recovery by however long the manual work takes.",
+      "tags": [
+        "objectives",
+        "wrt",
+        "vocabulary"
+      ],
+      "note": "glossary flags this as the most commonly missing term"
+    },
+    {
+      "id": "mtd-equation",
+      "shape": "cloze",
+      "front": "The equation relating the three: MTD = RTO + ____.",
+      "back": "WRT (Work Recovery Time). Technical restoration is only the first half — validation, reconciliation and resumption consume the rest of the tolerance.",
+      "blank": "WRT",
+      "tags": [
+        "objectives",
+        "wrt"
+      ]
+    },
+    {
+      "id": "mbco",
+      "shape": "name",
+      "front": "The degraded-mode target — what 'still running' is allowed to mean before full recovery.",
+      "back": "Minimum Business Continuity Objective (MBCO). ISO 22301 Cl. 3. It lets you define a reduced but acceptable service level rather than treating recovery as binary.",
+      "tags": [
+        "objectives",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "rco",
+      "shape": "name",
+      "front": "The proportion of entities that are mutually consistent after recovering several interlinked systems.",
+      "back": "Recovery Consistency Objective (RCO). It comes from business-continuity literature rather than a standard, so define it inline when you use it.",
+      "tags": [
+        "objectives",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "rta-rpa",
+      "shape": "distinction",
+      "front": "You rehearse a restore and it takes 6 hours against a 4-hour target. What is the 6 hours called, and is the term standard?",
+      "back": "Recovery Time Actual (RTA) — the MEASURED outcome, as against the objective. With RPA (Recovery Point Actual) it is a practitioner term, NOT NIST. Useful and widely understood, but say so rather than citing it as standard.",
+      "options": [
+        "RTA — a NIST SP 800-34r1 term",
+        "RTA — practitioner, not NIST",
+        "Measured RTO — the same term"
+      ],
+      "answer": 1,
+      "why": [
+        "NIST defines the objectives, not the actuals; attributing RTA to it is a citation error.",
+        "Correct. Distinguishing codified terms from practitioner ones is what separates fluency from recitation.",
+        "Collapsing them loses the point — the objective is a target, the actual is evidence."
+      ],
+      "tags": [
+        "objectives",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "crash-consistent",
+      "shape": "name",
+      "front": "What the disk looks like after a power cut — restorable, with the engine running recovery on start.",
+      "back": "Crash-consistent. It is the DEFAULT when snapshotting a running database with no hooks, and it is genuinely restorable — the engine replays its log on start. Not to be apologised for, but not to be called application-consistent either.",
+      "tags": [
+        "consistency",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "application-consistent",
+      "shape": "name",
+      "front": "The application flushed its buffers and paused writes before the image was taken.",
+      "back": "Application-consistent. The image is a valid application state rather than one requiring crash recovery. Achieved by quiescing.",
+      "tags": [
+        "consistency",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "quiescing",
+      "shape": "name",
+      "front": "Pausing writes and flushing pending I/O so the snapshot instant is clean.",
+      "back": "Quiescing. It is the mechanism that turns a crash-consistent snapshot into an application-consistent one.",
+      "tags": [
+        "consistency",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "consistency-group",
+      "shape": "name",
+      "front": "What you need when data and transaction log live on separate volumes.",
+      "back": "A consistency group — volumes snapshotted at one instant so the copies are mutually crash-consistent. Without it the log and the data are from different moments and may not reconcile.",
+      "tags": [
+        "consistency",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "fuzzy-backup",
+      "shape": "name",
+      "front": "A physical file copy whose blocks were written at different moments, made consistent only by applying logs.",
+      "back": "A fuzzy backup. It is not corrupt — it is incomplete until log replay resolves it, which is exactly the base-backup half of PITR.",
+      "tags": [
+        "consistency",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "two-databases-one-time",
+      "shape": "distinction",
+      "front": "Two databases are snapshotted independently at 02:00. Are they a consistent set?",
+      "back": "No. Referential integrity across service boundaries is not preserved by two schedules that happen to share a time. Each is internally consistent; the pair is not.",
+      "options": [
+        "Yes — the timestamps match exactly",
+        "Yes, if both are application-consistent",
+        "No — a shared time is not one instant"
+      ],
+      "answer": 2,
+      "why": [
+        "The schedules share a nominal time, but the operations are independent and not atomic together.",
+        "Application consistency is per-store. It says nothing about integrity between two stores.",
+        "Correct. Each snapshot is its own instant; writes between them cross the boundary unprotected."
+      ],
+      "tags": [
+        "consistency"
+      ]
+    },
+    {
+      "id": "pitr-shape",
+      "shape": "cloze",
+      "front": "Point-in-time recovery has one universal shape regardless of engine: base backup + ____.",
+      "back": "log replay. Every engine implements this the same way — restore a base image, then replay the transaction log forward to a chosen recovery target.",
+      "blank": "log replay",
+      "tags": [
+        "pitr",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "transaction-log-names",
+      "shape": "distinction",
+      "front": "PostgreSQL calls it WAL. What do Oracle, MySQL and MongoDB call the same thing?",
+      "back": "Redo log (Oracle), binlog (MySQL), oplog (MongoDB and DocumentDB). SQL Server says transaction log. One concept, five names — knowing them is what lets you ask the right question of any engine.",
+      "options": [
+        "Redo log, binlog, oplog",
+        "Journal, changelog, eventlog",
+        "Undo log, relay log, trace"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. SQL Server completes the set with 'transaction log'.",
+        "None of these are the engines' actual terms for the write-ahead mechanism.",
+        "Undo and relay logs exist but serve different purposes — rollback and replication respectively."
+      ],
+      "tags": [
+        "pitr",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "recovery-target",
+      "shape": "name",
+      "front": "Where log replay is told to stop: a timestamp, a log sequence number, or a transaction ID.",
+      "back": "The recovery target. Choosing it by transaction ID rather than timestamp is what lets you stop immediately before a known-bad statement rather than guessing at a clock time.",
+      "tags": [
+        "pitr",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "log-retention-ceiling",
+      "shape": "distinction",
+      "front": "Your backups are kept 30 days but the oplog window is 24 hours. How far back can you actually do PITR?",
+      "back": "24 hours. Log retention — not the backup schedule — is the real ceiling on point-in-time recovery. If the log archive is shorter than the period you need to reach through, that window binds recovery.",
+      "options": [
+        "30 days, from the nightly base",
+        "24 hours — the log window binds",
+        "Whichever is longer of the two"
+      ],
+      "answer": 1,
+      "why": [
+        "The base images go back 30 days, but PITR to an arbitrary moment needs log to replay from one.",
+        "Correct. You can restore a base image from any night, but you cannot replay to a chosen instant without the log.",
+        "It is the shorter that binds — both halves are required for PITR."
+      ],
+      "tags": [
+        "pitr"
+      ]
+    },
+    {
+      "id": "dynamodb-pitr-ceiling",
+      "shape": "cloze",
+      "front": "DynamoDB point-in-time recovery has a hard ceiling of ____ days. A corruption found after that is unrecoverable at any price.",
+      "back": "35. Hard ceilings are worth knowing by number because no amount of money moves them — the only defence is an independent export before the window closes.",
+      "blank": "35",
+      "tags": [
+        "pitr",
+        "aws"
+      ]
+    },
+    {
+      "id": "backup-plan-vocabulary",
+      "shape": "distinction",
+      "front": "Name the container that holds recovery points, and the schedule that produces them.",
+      "back": "The vault holds recovery points; the backup plan is the declarative schedule, and a rule is the named schedule inside it. A recovery point is the stored unit a plan produces.",
+      "options": [
+        "Repository holds them; policy makes",
+        "Archive holds them; job schedule makes",
+        "Vault holds them; plan and rule make"
+      ],
+      "answer": 2,
+      "why": [
+        "Repository and policy are the Veeam-flavoured terms, not the neutral or AWS ones.",
+        "An archive serves retention obligations; it is not the container a plan writes into.",
+        "Correct. Vault, plan, rule, recovery point — the four nouns of a managed backup service."
+      ],
+      "tags": [
+        "scheduling",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "backup-window",
+      "shape": "distinction",
+      "front": "Backup window, start window, completion window. Which is which?",
+      "back": "The backup window is the wall-clock period the copy runs in. The start window is how long the service may WAIT to begin; the completion window is how long the job may TAKE. Confusing them produces jobs that silently never start.",
+      "options": [
+        "Run period; wait allowed; duration allowed",
+        "Duration allowed; run period; wait allowed",
+        "Wait allowed; duration allowed; run period"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A start window that expires cancels the job before it ever began.",
+        "Reversed — the backup window is the period the copy runs in, not a duration cap.",
+        "Reversed. The backup window comes first conceptually; the other two bound it."
+      ],
+      "tags": [
+        "scheduling",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "warm-vs-cold",
+      "shape": "distinction",
+      "front": "A 30-day retention policy. Warm or cold storage, and why?",
+      "back": "Warm. Cold is cheaper per GB and restores in hours rather than minutes, but carries a 90-day minimum retention charge — so under a 30-day plan the 60-day shortfall bills anyway and cold costs MORE than warm. Cold only pays off at 90 days or longer.",
+      "options": [
+        "Cold — its per-GB rate is lower",
+        "Warm — cold bills a 90-day floor",
+        "Either — immaterial below 1 TB"
+      ],
+      "answer": 1,
+      "why": [
+        "The per-GB rate is lower, which is the trap. The minimum retention charge dominates at short retention.",
+        "Correct. A 30-day policy in cold pays for 60 days it never uses, and restores slower besides.",
+        "Not immaterial — the minimum charge inverts the ranking at any volume."
+      ],
+      "tags": [
+        "storage-tiers",
+        "economics"
+      ]
+    },
+    {
+      "id": "incremental-scales-with-change",
+      "shape": "distinction",
+      "front": "What does incremental backup cost scale with?",
+      "back": "Change rate, not volume. After the first copy only changed blocks are stored — so a 400 GB store with 2% daily change costs a fraction of a 400 GB store with 20% churn. The glossary calls this the single most misunderstood line in any backup estimate.",
+      "options": [
+        "Stored volume, after the first",
+        "Retention period, linearly",
+        "Change rate, not stored volume"
+      ],
+      "answer": 2,
+      "why": [
+        "Volume sets the first full copy only; every copy after it is priced on what changed.",
+        "Retention multiplies how many increments you hold, but the increment size comes from change.",
+        "Correct. This is why an estimate is not answerable from volume alone."
+      ],
+      "tags": [
+        "economics",
+        "scheduling"
+      ]
+    },
+    {
+      "id": "free-allowance",
+      "shape": "distinction",
+      "front": "Raising a managed database cluster's retention from 1 day to 30. What does it cost?",
+      "back": "Usually nothing. Managed databases include backup storage free up to the size of the cluster's own volume — inside that allowance, raising retention is free. It is the cheapest improvement available and is routinely left untaken.",
+      "options": [
+        "Nothing, inside the free allowance",
+        "Thirty times the current spend",
+        "The delta in changed blocks only"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Backup storage up to the cluster volume size is included; retention inside it is free.",
+        "Retention does not multiply cost linearly — increments are small and the allowance absorbs them.",
+        "True of the mechanism, but inside the free allowance even that delta is not billed."
+      ],
+      "tags": [
+        "economics"
+      ]
+    },
+    {
+      "id": "lifecycle-policy-confusion",
+      "shape": "distinction",
+      "front": "A lifecycle policy moves unread files to cheaper storage. Is that a backup storage tier?",
+      "back": "No — a lifecycle policy is a property of the LIVE filesystem, not of its backups. The two are independent, and routinely confused: moving live files to infrequent-access storage does nothing to what the vault holds, and vice versa.",
+      "options": [
+        "Yes — it tiers the recovery points",
+        "No — it governs the live filesystem",
+        "Yes, once backups are lifecycled too"
+      ],
+      "answer": 1,
+      "why": [
+        "Recovery point tiering is a backup plan setting, a different control entirely.",
+        "Correct. Independent settings on independent objects; one never implies the other.",
+        "Backup lifecycle exists but is configured on the plan, not by the filesystem's policy."
+      ],
+      "tags": [
+        "storage-tiers",
+        "scheduling"
+      ]
+    },
+    {
+      "id": "immutability-worm",
+      "shape": "name",
+      "front": "A copy that cannot be altered or deleted before its retention expires.",
+      "back": "Immutability, or WORM (write once, read many). Saying only 'we use immutable backups' is an incomplete answer — the follow-up is always WHICH MODE.",
+      "tags": [
+        "security",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "governance-vs-compliance-mode",
+      "shape": "distinction",
+      "front": "Which immutability mode survives a compromised administrator?",
+      "back": "Compliance mode — no one can override it, including root. Governance mode retention CAN be overridden by a holder of the bypass permission, which is exactly the identity a serious attacker acquires. This is why 'we use immutable backups' needs the follow-up question.",
+      "options": [
+        "Governance — it is audited on bypass",
+        "Both, while legal hold is applied",
+        "Compliance — no identity can override"
+      ],
+      "answer": 2,
+      "why": [
+        "Governance mode logs the bypass, but logging an attacker's deletion does not prevent it.",
+        "Legal hold does protect independently, but it is a third control, not a property of governance mode.",
+        "Correct. Compliance mode binds root; governance mode binds only those without the bypass permission."
+      ],
+      "tags": [
+        "security",
+        "immutability"
+      ],
+      "note": "the glossary's stated follow-up question"
+    },
+    {
+      "id": "legal-hold-storage",
+      "shape": "name",
+      "front": "The same protection as retention, with no expiry, applied independently of the retention period.",
+      "back": "A legal hold (in the storage sense). It suspends expiry until explicitly released — which is why a standing blanket hold is indistinguishable from indefinite retention.",
+      "tags": [
+        "security",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "air-gap-nist",
+      "shape": "distinction",
+      "front": "Separate account, separate credentials, separate control plane. Is that an air gap?",
+      "back": "Not by NIST's definition — NIST requires the connection be NOT AUTOMATED, meaning transfer under human control. What you have described is a LOGICAL air gap: a real and valuable defence, but calling it an air gap in an audit answer is a claim you cannot support.",
+      "options": [
+        "No — NIST requires a non-automated link",
+        "Yes — isolation is what air gap means",
+        "Only if the account is in another region"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Isolation by credentials and control plane is a logical air gap, which is the honest term.",
+        "Isolation is the effect; NIST's definition turns on the transfer not being automated.",
+        "Geography is irrelevant to the definition — an automated cross-region copy is still automated."
+      ],
+      "tags": [
+        "security",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "dwell-time",
+      "shape": "name",
+      "front": "How long an intruder remains in an environment undetected.",
+      "back": "Dwell time. It bears directly on retention: if retention is shorter than dwell time, every surviving restore point post-dates the compromise. Note the retention-exceeds-dwell-time rule is analyst inference from breach data, not a codified standard.",
+      "tags": [
+        "security",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "t1490",
+      "shape": "name",
+      "front": "The MITRE ATT&CK technique covering deletion of shadow copies, backup catalogs and recovery environments.",
+      "back": "T1490, Inhibit System Recovery. Naming it is what turns 'ransomware might delete our backups' into a technique with documented mitigations.",
+      "tags": [
+        "security",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "backup-catalog-asset",
+      "shape": "distinction",
+      "front": "An attacker destroys the backup catalog but touches no backup data. What is your position?",
+      "back": "The data is intact and unreachable. The catalog is its own asset — it holds the metadata that makes recovery points locatable and restorable. Protecting the data while leaving the catalog exposed protects nothing.",
+      "options": [
+        "Recoverable — data survived intact",
+        "Intact but unreachable without it",
+        "Unaffected — catalogs rebuild on scan"
+      ],
+      "answer": 1,
+      "why": [
+        "The bytes survived, but recovery needs the metadata that says what they are and where.",
+        "Correct. The catalog is an asset in its own right and belongs inside the protection boundary.",
+        "Some products can rescan, but assuming it is why this is listed as a distinct exposure."
+      ],
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "control-definition",
+      "shape": "name",
+      "front": "A measure that modifies risk — it exists, has an owner, and produces evidence.",
+      "back": "A control. All three properties are required: something with no owner and no evidence is a practice, not a control, and an auditor will treat it as absent.",
+      "tags": [
+        "audit-language",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "evidence-definition",
+      "shape": "distinction",
+      "front": "You hand an auditor your backup policy document. What have you evidenced?",
+      "back": "Design, not operation. Evidence is an artefact showing a control OPERATED — dated, repeatable, system-produced. A policy document evidences that the control was designed; a dated restore-test record evidences that it ran.",
+      "options": [
+        "Operating effectiveness of the control",
+        "Neither — policies are not evidence",
+        "Design, but not that it ever ran"
+      ],
+      "answer": 2,
+      "why": [
+        "A document cannot show operation; only a dated, system-produced artefact can.",
+        "It is evidence of design, which is genuinely required — it is just not evidence of operation.",
+        "Correct. The gap between design and operation is where most control failures are found."
+      ],
+      "tags": [
+        "audit-language"
+      ]
+    },
+    {
+      "id": "topic-specific-policy",
+      "shape": "name",
+      "front": "ISO 27001:2022's term for a policy covering one subject, which A.8.13 requires backups be maintained in accordance with.",
+      "back": "A topic-specific policy. Backups running without one are still a non-conformity — the control has no stated design to be tested against.",
+      "tags": [
+        "audit-language",
+        "iso27001",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "put-beyond-use",
+      "shape": "name",
+      "front": "The ICO doctrine resolving an erasure request against data sitting in a backup.",
+      "back": "Put beyond use: delete from live, do not use or restore the copy, protect it, and delete when the backup expires. No jurisdiction has SETTLED whether this satisfies erasure rights — it is supervisory tolerance, not law, and holds only while the window is short and documented.",
+      "tags": [
+        "audit-language",
+        "gdpr",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "crypto-shredding",
+      "shape": "name",
+      "front": "Destroying the key rather than the ciphertext.",
+      "back": "Crypto-shredding. It makes erasure tractable where the data is physically immutable — but it only works if the key granularity matches the erasure unit, which is the question to ask before offering it.",
+      "tags": [
+        "audit-language",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "exercise-vs-test",
+      "shape": "distinction",
+      "front": "In ISO 22301, an exercise and a test are not synonyms. What separates them?",
+      "back": "Pass/fail criteria. An EXERCISE is formative — it builds capability and has no pass or fail. A TEST has defined pass/fail criteria. Calling a tabletop walkthrough a 'test' claims a rigour it did not have.",
+      "options": [
+        "Scale — one is full-scale, one is not",
+        "Who runs it — internal or external",
+        "Pass/fail criteria; formative or not"
+      ],
+      "answer": 2,
+      "why": [
+        "Scale varies within both; a full-scale exercise is still an exercise if nothing can fail.",
+        "Either can be run internally or externally; that is not the distinction.",
+        "Correct. ISO 22301 draws the line at whether defined criteria exist to fail against."
+      ],
+      "tags": [
+        "audit-language",
+        "iso22301",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "vendor-terms-neutral",
+      "shape": "distinction",
+      "front": "'Hardened repository' and 'SureBackup' — whose words are these, and what do you say instead?",
+      "back": "Veeam's. Say 'immutable repository with isolated credentials' and 'automated recovery verification'. Vendor terms in a document or audit answer read as a product pitch and do not travel to a reader on other tooling.",
+      "options": [
+        "Rubrik's — say mount-from-backup",
+        "Veeam's — say immutable repository",
+        "Veritas's — say item-level recovery"
+      ],
+      "answer": 1,
+      "why": [
+        "Live mount is Rubrik's; the neutral phrasing there is mount-from-backup.",
+        "Correct. Both are Veeam terms, and both have plain equivalents that any reader understands.",
+        "Granular Recovery Technology is Veritas's; the neutral term is item-level recovery from an image backup."
+      ],
+      "tags": [
+        "vendor-terms"
+      ]
+    },
+    {
+      "id": "three-two-one",
+      "shape": "distinction",
+      "front": "3-2-1 and 3-2-1-1-0. Which is generic and which belongs to a vendor?",
+      "back": "3-2-1 — three copies, two media types, one offsite — is genuinely generic. 3-2-1-1-0 is Veeam's extension, adding one immutable copy and zero errors on verified restores. The idea is sound; the numbering is theirs.",
+      "options": [
+        "Both generic industry conventions",
+        "3-2-1 is Dell's; the longer is generic",
+        "3-2-1 generic; 3-2-1-1-0 Veeam's"
+      ],
+      "answer": 2,
+      "why": [
+        "The extended form originates with Veeam's marketing, not a standards body.",
+        "3-2-1 has no single owner; it predates and outlives any vendor's version.",
+        "Correct. Use the extension's substance if you like, but attribute the formulation."
+      ],
+      "tags": [
+        "vendor-terms",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "aws-dr-taxonomy",
+      "shape": "distinction",
+      "front": "'Backup and restore, pilot light, warm standby, multi-site active-active.' Whose taxonomy is that?",
+      "back": "AWS's. Near-universally understood, but it is not ISO or NIST — so use it freely in an architecture conversation and attribute it in a compliance document.",
+      "options": [
+        "AWS's — widely used, not a standard",
+        "ISO 22301's continuity strategies",
+        "NIST SP 800-34r1's recovery tiers"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Fluent shorthand in an engineering room; a citation error in an audit response.",
+        "ISO 22301 requires continuity strategies but does not name these four.",
+        "NIST discusses recovery strategies without this four-tier naming."
+      ],
+      "tags": [
+        "vendor-terms",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "nist-test-types",
+      "shape": "distinction",
+      "front": "A colleague cites 'NIST's parallel test.' What is wrong, and what does NIST actually say?",
+      "back": "It does not exist. NIST SP 800-84 uses TABLETOP, FUNCTIONAL and FULL-SCALE. The checklist → tabletop → simulation → parallel → full-interruption ladder is CISSP/DRI/BCI vocabulary, not NIST's.",
+      "options": [
+        "Nothing — it is SP 800-34r1's term",
+        "It is CISSP vocabulary, not NIST's",
+        "Nothing, but SP 800-84 renamed it"
+      ],
+      "answer": 1,
+      "why": [
+        "SP 800-34r1 covers contingency planning and does not define a parallel test.",
+        "Correct. NIST SP 800-84 uses tabletop, functional and full-scale — three types, not five.",
+        "SP 800-84 never used it, so there was nothing to rename."
+      ],
+      "tags": [
+        "convention-vs-standard",
+        "nist"
+      ],
+      "note": "a live citation trap the glossary calls out by name"
+    },
+    {
+      "id": "the-silent-default",
+      "shape": "name",
+      "front": "A setting that is off, that nobody turned off. EFS BackupPolicyStatus defaults to DISABLED; DynamoDB PITR defaults off.",
+      "back": "The silent default. The filesystem was not left unprotected by oversight — the default is off and nothing overrode it. Naming it moves the question from 'who forgot' to 'what else defaults off'.",
+      "tags": [
+        "events"
+      ]
+    },
+    {
+      "id": "the-silent-no-op",
+      "shape": "name",
+      "front": "A cleanup step runs, finds nothing, deletes nothing, reports success. The tag it filters on was never applied.",
+      "back": "The silent no-op. Exits 0, looks like it worked, and will keep looking like it worked forever. The tell is a job whose success is indistinguishable from having no work to do.",
+      "tags": [
+        "events"
+      ]
+    },
+    {
+      "id": "the-auto-restart",
+      "shape": "cloze",
+      "front": "A stopped DocumentDB cluster restarts itself after ____ days — so 'we switched it off in August' is not true in September.",
+      "back": "7. Stopping a cluster does not stop the charge indefinitely; the platform restarts it, and the cost resumes with it. The event is worth naming because the belief survives long after the cluster has come back.",
+      "blank": "7",
+      "tags": [
+        "events",
+        "aws"
+      ]
+    },
+    {
+      "id": "restore-that-denies-itself",
+      "shape": "name",
+      "front": "A new backup vault carries an access policy containing Deny backup:StartRestoreJob.",
+      "back": "The restore that denies itself. Backups run nightly and look healthy; the first attempt to use them fails on permissions. Discovering this during an incident costs the incident.",
+      "tags": [
+        "events",
+        "rehearsal",
+        "aws"
+      ]
+    },
+    {
+      "id": "restore-that-lands-elsewhere",
+      "shape": "name",
+      "front": "Recovered files arrive in a new aws-backup-restore_{datetime} directory rather than their original path.",
+      "back": "The restore that lands elsewhere. Somebody must move them into place — this is Work Recovery Time, and it is unbudgeted in most stated RTOs.",
+      "tags": [
+        "events",
+        "rehearsal",
+        "wrt"
+      ]
+    },
+    {
+      "id": "restore-that-comes-back-naked",
+      "shape": "name",
+      "front": "A restored table returns with PITR off, and its tags, IAM policies, CloudWatch alarms and auto-scaling gone.",
+      "back": "The restore that comes back naked. You recover from a corruption and are immediately unprotected until you turn it back on — and an untagged resource is invisible to cost reporting from that moment.",
+      "tags": [
+        "events",
+        "rehearsal",
+        "aws"
+      ]
+    },
+    {
+      "id": "restore-that-cannot-be-reached",
+      "shape": "name",
+      "front": "A restored cluster comes up healthy and nothing can connect to it.",
+      "back": "The restore that cannot be reached — it was created with the DEFAULT security group, not the original's. Restored, not recovered, and the difference is a network change nobody scheduled.",
+      "tags": [
+        "events",
+        "rehearsal",
+        "aws"
+      ]
+    },
+    {
+      "id": "the-cutover",
+      "shape": "distinction",
+      "front": "In a real recovery, which part takes the time?",
+      "back": "The cutover. Restoring is easy — repointing the application, fixing network permissions and re-establishing secrets is the work. Budget the cutover, not the restore.",
+      "options": [
+        "The restore job, by data volume",
+        "Verification of restored integrity",
+        "Cutover — repointing and secrets"
+      ],
+      "answer": 2,
+      "why": [
+        "Restores are largely mechanical and parallelisable; they are rarely the long pole.",
+        "Verification matters and takes time, but the connective work usually dominates it.",
+        "Correct. This is the Work Recovery Time that a restore-only RTO leaves out."
+      ],
+      "tags": [
+        "events",
+        "wrt"
+      ]
+    },
+    {
+      "id": "dwell-exceeding-retention",
+      "shape": "name",
+      "front": "The intrusion began before your oldest restore point. Every surviving copy post-dates the compromise.",
+      "back": "Dwell time exceeding retention. The backup is complete, current, and useless — which is why retention has a floor set by detection capability, not only by recovery need.",
+      "tags": [
+        "events",
+        "security"
+      ]
+    },
+    {
+      "id": "double-extortion",
+      "shape": "distinction",
+      "front": "You restore cleanly from an unaffected backup after a ransomware event. What is unresolved?",
+      "back": "Confidentiality. In double extortion the data was exfiltrated BEFORE being encrypted — restoring returns availability and does nothing about what already left. 'We can restore' is not 'we are covered'.",
+      "options": [
+        "Confidentiality — data already left",
+        "Nothing — a clean restore resolves it",
+        "Integrity of the restored records"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. It is the most common error in the field — treating recovery as if it answered the breach.",
+        "Availability is resolved; the breach of confidentiality is untouched by any restore.",
+        "Integrity is restorable from a known-good point; that is what the backup is for."
+      ],
+      "tags": [
+        "events",
+        "security"
+      ]
+    },
+    {
+      "id": "the-unmeasured-assumption",
+      "shape": "name",
+      "front": "A figure everyone quotes that nobody measured — a 2% daily change rate, a 70% cold fraction.",
+      "back": "The unmeasured assumption. It survives because it was never instrumented, and it is usually the largest lever in the estimate. Finding one is a finding in its own right.",
+      "tags": [
+        "events",
+        "measurement"
+      ]
+    },
+    {
+      "id": "churn-mistaken-for-growth",
+      "shape": "distinction",
+      "front": "Period-end averages show a smooth curve. Daily minima and maxima show 20% intra-day swings. Which drives backup cost?",
+      "back": "The churn. Reading only period-end averages hides it entirely — volume rises and falls daily, and incremental backup is priced on change, not on the curve. Reading the wrong series understates cost by multiples.",
+      "options": [
+        "The smooth curve of stored volume",
+        "The churn, not the averaged curve",
+        "Neither — retention length drives it"
+      ],
+      "answer": 1,
+      "why": [
+        "Averages are exactly what conceals the swing; the mean is stable while the change is not.",
+        "Correct. Churn mistaken for growth is how a backup estimate comes in several times under.",
+        "Retention multiplies the number of increments held, but their size comes from churn."
+      ],
+      "tags": [
+        "events",
+        "measurement",
+        "economics"
+      ]
+    },
+    {
+      "id": "steer-do-you-have-backups",
+      "shape": "steer",
+      "front": "\"Do you have backups?\" — what is the wrong answer, and what does a credible one contain?",
+      "back": "Wrong: \"Yes.\" Right: name the store, the frequency, the retention, the last tested restore and its MEASURED recovery time. A backup nobody has restored is an assumption, not a control — and the person asking is usually trying to find out which one you have.",
+      "tags": [
+        "situations",
+        "conversation"
+      ]
+    },
+    {
+      "id": "steer-whats-your-rto",
+      "shape": "steer",
+      "front": "\"What's your RTO?\" — why is quoting a number the wrong move, and what do you ask back?",
+      "back": "Because RTO is chosen, not discovered. Ask what an outage costs and for how long it is tolerable — that gives MTPD, and RTO is derived to sit inside it. Then state plainly whether yours is MEASURED or merely aspired to. Quoting a number skips both the derivation and the honesty.",
+      "tags": [
+        "situations",
+        "conversation",
+        "objectives"
+      ]
+    },
+    {
+      "id": "steer-replicated-three-azs",
+      "shape": "steer",
+      "front": "\"Our data is replicated across three availability zones.\" — what does this answer, and what do you ask?",
+      "back": "It answers hardware and host failure. It does not answer DROP TABLE, a bad migration, or ransomware — all of which replicate perfectly, in milliseconds. Ask what the TIME DIMENSION is: which past state can you return to, and how far back does it reach?",
+      "tags": [
+        "situations",
+        "conversation"
+      ]
+    },
+    {
+      "id": "steer-backup-succeeded",
+      "shape": "steer",
+      "front": "\"The backup succeeded.\" — what do you ask next?",
+      "back": "Succeeded at what? Was the restore tested? Where do the files land? Who moves them into place? Is the recovered data reconciled against source for completeness? A job status is not a recovery capability, and each question separates the two a little further.",
+      "tags": [
+        "situations",
+        "conversation"
+      ]
+    },
+    {
+      "id": "steer-immutable-backups",
+      "shape": "steer",
+      "front": "\"We use immutable backups.\" — what is the single follow-up?",
+      "back": "Which mode. Governance mode retention is overridable by a holder of the bypass permission — exactly the identity a serious attacker acquires. Compliance mode binds everyone including root. Without the mode, the claim carries no information about the threat it was invoked against.",
+      "tags": [
+        "situations",
+        "conversation",
+        "immutability"
+      ]
+    },
+    {
+      "id": "steer-ransomware-day-40",
+      "shape": "steer",
+      "front": "Ransomware is found on day 40. Retention is 30 days. What is the move?",
+      "back": "Recognise that every restore point post-dates the compromise, so restoring reinstates the intrusion. The move is NOT buying longer retention in a panic — it is naming that retention must exceed plausible dwell time, and that this is as much a detection problem as a backup one. Then: assess whether any offline or logically isolated copy predates day 40.",
+      "tags": [
+        "situations",
+        "conversation",
+        "security"
+      ]
+    },
+    {
+      "id": "steer-erasure-vs-immutable",
+      "shape": "steer",
+      "front": "A user requests erasure and their data sits in an immutable backup. Walk through it.",
+      "back": "Delete from live immediately. Do not use or restore that copy. Protect it. Let it expire on schedule, and re-apply the deletion before any restored set returns to production. That is the ICO's 'put beyond use'. Say plainly that no jurisdiction has SETTLED whether it satisfies erasure rights — it is supervisory tolerance, not law, and it holds only while the retention window is short and documented.",
+      "tags": [
+        "situations",
+        "conversation",
+        "gdpr"
+      ]
+    },
+    {
+      "id": "steer-soc1-requested",
+      "shape": "steer",
+      "front": "A client asks for a SOC 1 report and you have none. What do you offer?",
+      "back": "A service auditor's report is NOT a prerequisite. The client can implement its own controls over your activities, test controls at your organisation, or rely on another auditor's attestation. Offer a right-to-audit clause plus real restore-test evidence — cheaper than buying a SOC 1 and equally acceptable. Avoid refusing BOTH a report and access: that is the one posture that forces the client toward an adverse conclusion.",
+      "tags": [
+        "situations",
+        "conversation",
+        "soc2"
+      ]
+    },
+    {
+      "id": "steer-sox-cited",
+      "shape": "steer",
+      "front": "A public-company client cites SOX at your backup policy. Give the sequence.",
+      "back": "SOX contains no backup requirement and PCAOB standards never mention backup. Ask which financial statement assertion the platform touches — if none, it is a vendor relationship, not a service organization one. If it IS in scope, argue INTEGRITY: recoverability and completeness of records. Never argue availability, which invites the operational-controls exclusion.",
+      "tags": [
+        "situations",
+        "conversation",
+        "sox"
+      ]
+    },
+    {
+      "id": "steer-delete-on-exit",
+      "shape": "steer",
+      "front": "\"Can you delete all our data when we leave?\" — what do you commit to, and what tension do you name?",
+      "back": "Live data yes, immediately. Backups expire on the retention schedule — state the window rather than promising instant deletion. Then name the tension: EU Data Act Art. 25 requires a switch to complete in 30 days with full erasure afterwards, which sits directly against a 30-day backup retention. Naming it is better than discovering it during a switch.",
+      "tags": [
+        "situations",
+        "conversation",
+        "residency"
+      ]
+    },
+    {
+      "id": "steer-cross-border-dr",
+      "shape": "steer",
+      "front": "Someone proposes a DR copy in another region for resilience. What do you establish first?",
+      "back": "That a backup is a copy of personal data, so moving it across a border is a transfer IN ITS OWN RIGHT — whatever the live system does or where the servers are cheapest. Ask which jurisdiction the DATA belongs to, not where the infrastructure is convenient. Then pick one destination that satisfies every jurisdiction at once rather than one per customer.",
+      "tags": [
+        "situations",
+        "conversation",
+        "residency"
+      ]
+    },
+    {
+      "id": "steer-how-much-will-it-cost",
+      "shape": "steer",
+      "front": "\"How much will backup cost?\" — why can you not answer, and what do you say?",
+      "back": "It is not answerable from volume alone: incremental cost scales with CHANGE RATE. Ask what the measured daily change is. If nobody knows, that is the finding — and the estimate is a guess until the vault has run two weeks. Offer the measurement as the deliverable rather than a number you would have to retract.",
+      "tags": [
+        "situations",
+        "conversation",
+        "economics",
+        "measurement"
+      ]
+    },
+    {
+      "id": "derivability-test",
+      "shape": "name",
+      "front": "The rule deciding whether a store earns a backup at all.",
+      "back": "Derivability: a store earns a backup when its contents cannot be rebuilt from data that survives independently, BY A CODE PATH THE PLATFORM ALREADY EXPOSES. The last clause carries the weight — a theoretical rebuild is not a recovery path.",
+      "tags": [
+        "principles",
+        "scoping"
+      ]
+    },
+    {
+      "id": "derivability-code-path-clause",
+      "shape": "distinction",
+      "front": "A store could be rebuilt, but only by writing new tooling nobody has written. Is it derivable?",
+      "back": "No. The test requires a code path the platform ALREADY EXPOSES. A theoretical rebuild is not a recovery path — it is a project you would have to complete during an incident.",
+      "options": [
+        "Yes — the data exists elsewhere",
+        "Yes, if the tooling is specified",
+        "No — no existing path exposes it"
+      ],
+      "answer": 2,
+      "why": [
+        "Existence of the source data is necessary but not sufficient; the path must exist too.",
+        "A specification is not an exposed code path. Until it runs, it does not count.",
+        "Correct. Writing the rebuild tooling mid-incident is not a recovery plan."
+      ],
+      "tags": [
+        "principles",
+        "scoping"
+      ]
+    },
+    {
+      "id": "derivability-necessary-not-worth",
+      "shape": "distinction",
+      "front": "A store is fully derivable. Does it follow that you should not back it up?",
+      "back": "No. Derivability answers NECESSARY, not WORTH BUYING. A rebuildable store may still be funded when rebuilding costs more than the backup — two decisions, two answers, and collapsing them loses the second.",
+      "options": [
+        "No — necessity and value are separate",
+        "Yes — derivable means excludable",
+        "Only when rebuild time exceeds RTO"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Rebuilding may cost more than backing up, which is a funding question, not a necessity one.",
+        "That collapse is exactly the error; the test bounds necessity alone.",
+        "Rebuild time against RTO is one good input to the value question — but it is that second question, not the test."
+      ],
+      "tags": [
+        "principles",
+        "scoping"
+      ]
+    },
+    {
+      "id": "exclusions-compound",
+      "shape": "distinction",
+      "front": "Three stores are excluded, each because it can be rebuilt from the same fourth store. What follows?",
+      "back": "They collapse into one dependency. Where several exclusions rest on the same recovery path, that path's RPO must be set for EVERYTHING resting on it, not for itself. One recovery point now decides four stores.",
+      "options": [
+        "Each keeps its own RPO as set",
+        "The fourth store's RPO governs all",
+        "The three become non-derivable"
+      ],
+      "answer": 1,
+      "why": [
+        "Independent RPOs are the illusion the dependency breaks — they share one recovery path.",
+        "Correct. Its recovery point objective is now a platform decision, not a local one.",
+        "They remain derivable; what changes is that their derivability has a single point of failure."
+      ],
+      "tags": [
+        "principles",
+        "scoping"
+      ]
+    },
+    {
+      "id": "exclusion-is-a-decision",
+      "shape": "name",
+      "front": "What an exclusion must carry so a later reader can tell judgement from oversight.",
+      "back": "Its reasoning. An exclusion is a DECISION, recorded with why. In code, assert the ABSENCE of a control with the reason in the assertion title, rather than leaving the gap unpinned — an unexplained gap and a mistake are indistinguishable six months later.",
+      "tags": [
+        "principles",
+        "scoping"
+      ]
+    },
+    {
+      "id": "unmeasured-exclusion-guess",
+      "shape": "name",
+      "front": "The principle keeping re-derivable data in the plan until instrumentation lands.",
+      "back": "An unmeasured exclusion is a guess. Where the derivable fraction is unknown, back it up in full and narrow scope when the measurement exists. Measurement is the lever — not having a backup is not a measurement strategy.",
+      "tags": [
+        "principles",
+        "scoping",
+        "measurement"
+      ]
+    },
+    {
+      "id": "backups-are-declarative",
+      "shape": "name",
+      "front": "The one-line reason a backup plan is a schedule the platform executes rather than a runbook step.",
+      "back": "Backups are declarative. Nobody operates a schedule — if a human runs it, it will not run. The corollary is that a backup requiring a person is already a finding.",
+      "tags": [
+        "principles",
+        "implementation"
+      ]
+    },
+    {
+      "id": "restore-alongside-verify-cutover",
+      "shape": "distinction",
+      "front": "What is the universal shape of a recovery, and what property makes it safe to begin?",
+      "back": "Restore-alongside → verify → cut over. A restore creates a NEW resource; the source is untouched. That is what makes a restore safe to START before you have decided whether to complete it — beginning costs you nothing but time.",
+      "options": [
+        "Stop, restore in place, then verify",
+        "Verify first, then restore over live",
+        "Restore alongside, verify, cut over"
+      ],
+      "answer": 2,
+      "why": [
+        "Restoring in place destroys the evidence and forecloses the choice to abandon the restore.",
+        "You cannot verify a recovery point without materialising it — verification follows the restore.",
+        "Correct. The source is untouched throughout, so starting is reversible."
+      ],
+      "tags": [
+        "principles",
+        "implementation"
+      ]
+    },
+    {
+      "id": "budget-the-cutover",
+      "shape": "name",
+      "front": "Which half of a recovery you should budget, given restoring takes minutes and something else takes hours.",
+      "back": "The cutover. Repointing the application, fixing network permissions and re-establishing secrets is the work. An RTO that budgets only the restore is understated by the whole of Work Recovery Time.",
+      "tags": [
+        "principles",
+        "implementation",
+        "wrt"
+      ]
+    },
+    {
+      "id": "state-the-window",
+      "shape": "distinction",
+      "front": "Asked about a one-day retention setting, what do you state?",
+      "back": "The window, not the setting: roughly 35 hours of recoverable history, not 'retention is 1'. Continuous backups trail the present by minutes. The setting is an implementation detail; the window is what the listener can act on.",
+      "options": [
+        "The window it actually yields",
+        "The setting, exactly as configured",
+        "Both the setting and its cost"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. One-day retention yields about 35 hours; state the recoverable period.",
+        "'Retention = 1' requires the listener to do the conversion, and they usually do it wrong.",
+        "Cost is a separate question and does not make the setting more legible."
+      ],
+      "tags": [
+        "principles",
+        "implementation"
+      ]
+    },
+    {
+      "id": "recovery-deliberately-unautomatable",
+      "shape": "distinction",
+      "front": "No role can perform a restore without human SSO admin credentials. Defect or decision?",
+      "back": "It can be a defensible security decision — it puts recovery beyond an automated attacker — but it carries a real recovery-time cost. What matters is that it be a DECISION, recorded, not a discovery made during an incident.",
+      "options": [
+        "A defect — recovery must automate",
+        "A decision, if recorded beforehand",
+        "A defect unless an RTO permits it"
+      ],
+      "answer": 1,
+      "why": [
+        "Automating restore also hands an attacker a restore path; the tradeoff is genuine.",
+        "Correct. The failure mode is discovering it mid-incident, not the constraint itself.",
+        "An RTO that accommodates it is good practice, but the decision and its record come first."
+      ],
+      "tags": [
+        "principles",
+        "implementation",
+        "security"
+      ]
+    },
+    {
+      "id": "retention-floor-and-ceiling",
+      "shape": "distinction",
+      "front": "Retention has a floor and a ceiling. What sets each?",
+      "back": "The FLOOR is dwell time and recovery need. The CEILING is storage limitation — indefinite retention is independently unlawful under GDPR Art. 5(1)(e), LGPD Art. 16 and CCPA § 1798.100(a)(3). And a DISCLOSED retention period becomes a binding commitment.",
+      "options": [
+        "Cost sets the floor; law the ceiling",
+        "Regulation sets both ends of it",
+        "Dwell time; storage-limitation law"
+      ],
+      "answer": 2,
+      "why": [
+        "Cost constrains in practice but justifies nothing — it is not a floor anyone can defend.",
+        "No instrument names a backup retention PERIOD; regulation caps the top end only.",
+        "Correct. Recovery need and dwell time below; storage limitation above."
+      ],
+      "tags": [
+        "principles",
+        "retention",
+        "gdpr"
+      ]
+    },
+    {
+      "id": "retention-recorded-reasoning",
+      "shape": "distinction",
+      "front": "No instrument names a backup retention period. So what defends the number you chose?",
+      "back": "The recorded reasoning. Set retention on recovery grounds and write down why — that record is the defence under every regime simultaneously, because each asks whether the period was determined rather than whether it matched a figure.",
+      "options": [
+        "The recorded reasoning behind it",
+        "An industry benchmark comparison",
+        "The strictest applicable regulation"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Every regime asks whether you decided it, not whether it matches a number.",
+        "Benchmarks show what others chose, not that yours was determined for your risk.",
+        "No regime names a period, so there is no strictest figure to adopt."
+      ],
+      "tags": [
+        "principles",
+        "retention"
+      ]
+    },
+    {
+      "id": "untested-backup-noncompliant",
+      "shape": "name",
+      "front": "The claim making a restore rehearsal a compliance deliverable rather than an engineering nicety.",
+      "back": "An untested backup is a non-compliant backup — under ISO 27001 A.8.13, GDPR Art. 32(1)(d), SOC 2 A1.3 and DORA Art. 25 SIMULTANEOUSLY. Four authorities require testing independently of taking backups.",
+      "tags": [
+        "principles",
+        "compliance"
+      ]
+    },
+    {
+      "id": "a-8-13-nonconformity",
+      "shape": "distinction",
+      "front": "Backups run nightly and restore correctly, but no backup policy document exists. ISO 27001 position?",
+      "back": "Still a non-conformity. A.8.13 requires backups be maintained in accordance with a TOPIC-SPECIFIC POLICY — without one the control has no stated design to be tested against, so there is nothing for an auditor to assess it as conforming to.",
+      "options": [
+        "Conforming — the control operates",
+        "A non-conformity: no stated design",
+        "An observation, not a non-conformity"
+      ],
+      "answer": 1,
+      "why": [
+        "Operation without design is untestable — conformity is judged against a stated intent.",
+        "Correct. The policy is the design; absent it there is nothing to test operation against.",
+        "A.8.13 states the requirement explicitly, which makes its absence a non-conformity."
+      ],
+      "tags": [
+        "principles",
+        "compliance",
+        "iso27001"
+      ]
+    },
+    {
+      "id": "cite-current-edition",
+      "shape": "cloze",
+      "front": "Citing ISO 27001 A.17 or A.12.3 signals the superseded edition — those are ____ numbering.",
+      "back": "2013. Both annexes were restructured in the 2022 edition and no longer exist; backup now sits at A.8.13. Citing retired controls undermines everything else in the answer.",
+      "blank": "2013",
+      "tags": [
+        "principles",
+        "compliance",
+        "iso27001"
+      ]
+    },
+    {
+      "id": "which-limb",
+      "shape": "distinction",
+      "front": "Which regime carries the only express RESTORE mandate across EU, Brazil and US?",
+      "back": "GDPR Art. 32(1)(c) — ability to restore availability in a timely manner. LGPD Art. 46 has NO restore limb at all. So build once to the strictest and meeting GDPR over-satisfies Brazil.",
+      "options": [
+        "LGPD Art. 46, on security measures",
+        "GDPR Art. 32(1)(c) on restoration",
+        "CCPA § 1798.150 on data security"
+      ],
+      "answer": 1,
+      "why": [
+        "Art. 46 requires security measures generally but has no restore limb — that gap is the point.",
+        "Correct. It is the only express restore mandate of the three, so it sets the bar for all.",
+        "CCPA's security provisions create a private right of action; they name no restore duty."
+      ],
+      "tags": [
+        "principles",
+        "compliance",
+        "gdpr"
+      ]
+    },
+    {
+      "id": "codified-vs-convention",
+      "shape": "distinction",
+      "front": "Annual restore testing, the 90-day bridge letter, 'backup is an ITGC'. What do these have in common?",
+      "back": "All three are practitioner norms, none specified in a standard. Saying WHICH IS WHICH is what separates fluency from recitation — and a deep interview goes exactly there, because it is where recited answers come apart.",
+      "options": [
+        "All three are ISO 27001 rules",
+        "All derive from SOC 2 criteria",
+        "All are convention, not rule"
+      ],
+      "answer": 2,
+      "why": [
+        "ISO 27001 requires testing but names no frequency; the annual figure is convention.",
+        "SOC 2 requires recovery testing without specifying cadence or the bridge-letter instrument.",
+        "Correct. Useful conventions — but presenting them as codified is the error that gets probed."
+      ],
+      "tags": [
+        "principles",
+        "compliance",
+        "convention-vs-standard"
+      ],
+      "note": "the glossary names this as the most common place a deep interview goes"
+    },
+    {
+      "id": "backup-stays-in-jurisdiction",
+      "shape": "name",
+      "front": "The residency invariant that holds at one region and still holds at four.",
+      "back": "A backup never leaves the jurisdiction of the data it copies. Stated as an invariant precisely so that expansion adds a row to a table rather than reopening the question.",
+      "tags": [
+        "principles",
+        "residency"
+      ]
+    },
+    {
+      "id": "one-dr-destination",
+      "shape": "distinction",
+      "front": "Customers in three jurisdictions. One DR destination each, or one for all?",
+      "back": "One destination that satisfies every jurisdiction at once. Fewer transfer bases, fewer things to defend, one argument to maintain — rather than a per-customer matrix that grows with every sale.",
+      "options": [
+        "One satisfying all jurisdictions",
+        "One per customer jurisdiction",
+        "One per region you operate in"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A single compliant destination collapses the matrix to one argument.",
+        "Per-customer destinations multiply the transfer bases you must establish and defend.",
+        "Operating regions are an infrastructure fact; the constraint comes from the data's jurisdiction."
+      ],
+      "tags": [
+        "principles",
+        "residency"
+      ]
+    },
+    {
+      "id": "remote-access-is-transfer",
+      "shape": "distinction",
+      "front": "Staff in the US read data hosted in Ireland. The bytes never move. Is there a transfer?",
+      "back": "Yes. Remote access is a transfer regardless of where the bytes rest — the jurisdiction question follows the access, not the storage. It needs its own basis exactly as a copy would.",
+      "options": [
+        "No — the data stays in Ireland",
+        "Yes — access is itself a transfer",
+        "Only if data is cached locally"
+      ],
+      "answer": 1,
+      "why": [
+        "Physical location of storage does not settle it; making data available to another jurisdiction does.",
+        "Correct. It requires its own transfer basis, and it is routinely missed in residency reviews.",
+        "Caching makes it more obvious but is not what creates the transfer."
+      ],
+      "tags": [
+        "principles",
+        "residency"
+      ]
+    },
+    {
+      "id": "restore-does-not-undo-exfiltration",
+      "shape": "name",
+      "front": "The most common error in the field, stated as one sentence.",
+      "back": "Restoring does not undo exfiltration — 'we can restore' is not 'we are covered'. A recovery answers availability and integrity; it says nothing about confidentiality already lost.",
+      "tags": [
+        "principles",
+        "security"
+      ]
+    },
+    {
+      "id": "separate-the-identities",
+      "shape": "distinction",
+      "front": "Which two capabilities must never sit with one identity?",
+      "back": "Administering the data and deleting its recovery points. Otherwise one compromised credential takes both the primary and the means of recovering from its loss — which is precisely what T1490 tooling looks for.",
+      "options": [
+        "Reading data and writing backups",
+        "Restoring backups and rotating keys",
+        "Data admin and recovery deletion"
+      ],
+      "answer": 2,
+      "why": [
+        "Read and write separation is good hygiene but does not address the recovery path.",
+        "Both are sensitive, but they are not the pair whose combination defeats recovery.",
+        "Correct. One credential holding both removes the whole point of having recovery points."
+      ],
+      "tags": [
+        "principles",
+        "security"
+      ]
+    },
+    {
+      "id": "dwell-time-is-inference",
+      "shape": "distinction",
+      "front": "You argue retention must exceed dwell time. How do you cite it?",
+      "back": "As analyst inference from breach data, NOT a codified standard. It is a sound argument on its merits — make it that way rather than citing it as a rule, because the moment someone asks which standard says so, an overstated citation costs you the rest of the argument.",
+      "options": [
+        "As inference, argued on merit",
+        "As a NIST SP 800-34r1 requirement",
+        "As an ISO 27001 A.8.13 control"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The reasoning is strong and does not need a standard behind it to persuade.",
+        "NIST does not set retention against dwell time; attributing it there is a citation error.",
+        "A.8.13 requires backup and testing per policy; it names no retention period or basis."
+      ],
+      "tags": [
+        "principles",
+        "security",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "legal-hold-specific",
+      "shape": "distinction",
+      "front": "Why is a standing blanket legal hold a problem?",
+      "back": "It is indistinguishable from indefinite retention and will be treated as such — colliding with storage limitation. A hold must be SPECIFIC and DOCUMENTED. The capability to suspend expiry on notice is itself a control worth having: destroying records to impede a federal investigation is a criminal offence under 18 U.S.C. § 1519, binding any organisation, not only public companies.",
+      "options": [
+        "It costs more than scoped holds",
+        "It reads as indefinite retention",
+        "It cannot be applied to backups"
+      ],
+      "answer": 1,
+      "why": [
+        "Cost is real but secondary; the exposure is legal, under storage limitation.",
+        "Correct. Specific and documented is what distinguishes a hold from a retention failure.",
+        "Holds apply to backups fine — the problem is the blanket scope, not the target."
+      ],
+      "tags": [
+        "principles",
+        "security",
+        "retention"
+      ]
+    },
+    {
+      "id": "sox-no-backup-requirement",
+      "shape": "distinction",
+      "front": "Which SOX provision requires backups?",
+      "back": "None. SOX contains no backup requirement, and PCAOB auditing standards do not mention backup or disaster recovery anywhere. Backup reaches a public company only as an IT general control under computer operations, and only where it supports a financial-reporting risk.",
+      "options": [
+        "§ 404, internal control over ICFR",
+        "§ 302, disclosure certification",
+        "None — it reaches you via ITGC"
+      ],
+      "answer": 2,
+      "why": [
+        "§ 404 covers internal control over financial reporting and names no backup duty.",
+        "§ 302 concerns disclosure controls and management certification, not IT recovery.",
+        "Correct. No backup obligation exists in the Act or in PCAOB standards; scope arrives indirectly."
+      ],
+      "tags": [
+        "sox",
+        "compliance",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "itgc",
+      "shape": "name",
+      "front": "The control category — covering computer operations, change management and access — through which backup can reach a public company's audit at all.",
+      "back": "IT General Controls (ITGC). Backup sits under computer operations, and only where it supports a financial-reporting risk. Note that 'backup is an ITGC' is audit convention, not a rule specified in any standard.",
+      "tags": [
+        "sox",
+        "audit-language",
+        "vocabulary",
+        "convention-vs-standard"
+      ]
+    },
+    {
+      "id": "sec-efficiency-exclusion",
+      "shape": "distinction",
+      "front": "Why argue backup as integrity rather than availability in a SOX scoping conversation?",
+      "back": "Because SEC Release 33-8810 excludes controls that primarily pertain to the EFFICIENCY OR EFFECTIVENESS OF OPERATIONS. An availability-framed control invites that exclusion. Integrity — recoverability and completeness of records — is the framing that stays in scope when you want to be.",
+      "options": [
+        "Availability is harder to evidence",
+        "Availability invites the exclusion",
+        "Integrity is the PCAOB's own term"
+      ],
+      "answer": 1,
+      "why": [
+        "Both are evidenceable; the issue is which framing survives the scoping test.",
+        "Correct. SEC Release 33-8810 excludes operational-efficiency controls by name.",
+        "PCAOB standards do not name backup at all, in either framing."
+      ],
+      "tags": [
+        "sox",
+        "compliance"
+      ]
+    },
+    {
+      "id": "eu-data-act-switching",
+      "shape": "distinction",
+      "front": "EU Data Act Art. 25 sets a 30-day switching window with erasure afterwards. What does that collide with?",
+      "back": "A 30-day backup retention. The switch must complete and the data be erased within 30 days, while backups taken on the last day survive another 30 — so the two windows overlap by construction. Name the tension when asked about exit, rather than discovering it during a switch.",
+      "options": [
+        "Cold storage's 90-day minimum",
+        "GDPR's storage-limitation ceiling",
+        "A 30-day backup retention window"
+      ],
+      "answer": 2,
+      "why": [
+        "The 90-day floor is a cost problem at short retention, not an erasure-deadline conflict.",
+        "Storage limitation caps indefinite retention; it does not set a 30-day erasure deadline.",
+        "Correct. Backups from the final days outlive the switching deadline they must satisfy."
+      ],
+      "tags": [
+        "residency",
+        "compliance",
+        "retention"
+      ]
+    },
+    {
+      "id": "the-arc",
+      "shape": "name",
+      "front": "The five-step arc both ISO 22301 and NIST SP 800-34r1 structure continuity work around.",
+      "back": "Impact → objectives → design → operate → prove. Everything else is that arc with the decisions made explicit. Naming it first is what makes an answer read as a framework rather than a list of controls.",
+      "tags": [
+        "framework",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "stage-zero-ground-truth",
+      "shape": "distinction",
+      "front": "Before designing any backup, what is the first output — and what does skipping it cost?",
+      "back": "A dated store inventory, VERIFIED LIVE: sizes, current retention, current protection, encryption state, account and region named. Skipping it means planning against a remembered state, and an estimate starting from zero overstates what it adds. If two of three stores already have nightly backups inside a free allowance, the real work is retention, not existence — a different budget and a different ticket.",
+      "options": [
+        "A dated inventory, verified",
+        "The RPO and RTO per store",
+        "A threat model of classes"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Measurement before design; it decides whether this is a gap or a tuning problem.",
+        "Objectives come from impact analysis, which itself needs to know what exists.",
+        "The threat model shapes mechanism choice, but it cannot be scoped without an inventory."
+      ],
+      "tags": [
+        "framework",
+        "measurement"
+      ]
+    },
+    {
+      "id": "measurement-before-design",
+      "shape": "steer",
+      "front": "\"How would you set up backups here?\" — what separates the weak opening from the strong one?",
+      "back": "The weak answer begins \"I'd set up daily backups.\" The strong one begins \"first I'd establish what's there and what's already protected, because that decides whether this is a gap or a tuning problem.\" Starting with measurement rather than design is itself the signal — it shows you know an estimate from zero overstates what it adds.",
+      "tags": [
+        "framework",
+        "situations",
+        "conversation"
+      ]
+    },
+    {
+      "id": "three-failure-classes",
+      "shape": "distinction",
+      "front": "Name the three failure classes a backup estate defends against, and which one most estates assume they have covered.",
+      "back": "Hardware/infrastructure, human/logical, and adversarial. Most protect the first — replication, multi-AZ — and assume the other two follow. They do not: replication propagates a bad write in milliseconds, and backups reachable with production credentials do not survive an adversary.",
+      "options": [
+        "Disk, network and region loss",
+        "Hardware, logical, adversarial",
+        "Accidental, malicious, natural"
+      ],
+      "answer": 1,
+      "why": [
+        "All three of those sit inside the FIRST class; the taxonomy is about cause, not component.",
+        "Correct. Each has a different defence, and only the first is answered by redundancy.",
+        "A common framing, but it misses that logical corruption is usually neither malicious nor accidental in origin — it is a faulty change."
+      ],
+      "tags": [
+        "framework",
+        "security",
+        "threat-model"
+      ]
+    },
+    {
+      "id": "scope-gate-order",
+      "shape": "distinction",
+      "front": "The derivability gates run in order and you stop at the first that decides. What is gate 2, after 'is it derivable'?",
+      "back": "Does anything else's recovery depend on it? If yes it is IN SCOPE regardless of derivability, because exclusions compound. Gate 3 asks whether rebuilding costs materially more than backing up (in scope by decision, not necessity); gate 4 asks whether the derivable fraction is actually measured (if not, in scope until it is).",
+      "options": [
+        "Does rebuilding cost more than backup?",
+        "Is the derivable fraction measured?",
+        "Does another recovery depend on it?"
+      ],
+      "answer": 2,
+      "why": [
+        "That is gate 3 — the necessary-versus-worth-buying question, which comes after dependency.",
+        "That is gate 4, the last one: an unmeasured exclusion is a guess.",
+        "Correct. Dependency outranks cost and measurement, because a shared recovery path makes the exclusion structural."
+      ],
+      "tags": [
+        "framework",
+        "scoping"
+      ]
+    },
+    {
+      "id": "rpo-from-loss-not-mechanism",
+      "shape": "distinction",
+      "front": "Where does RPO come from, and what is the check afterwards?",
+      "back": "From tolerable data loss, established in impact analysis — NOT from what the backup mechanism happens to offer. Then check the mechanism can meet it: continuous log-based PITR gives minutes; a nightly snapshot gives up to 24 hours regardless of how long you keep it.",
+      "options": [
+        "From tolerable loss, then checked",
+        "From the mechanism's capability",
+        "From the retention period chosen"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Impact analysis sets it; the mechanism is then tested against it, not the reverse.",
+        "Deriving the objective from the tool is how a requirement gets quietly replaced by a default.",
+        "Retention governs how far back you can reach, not how much you lose at the moment of failure."
+      ],
+      "tags": [
+        "framework",
+        "objectives"
+      ]
+    },
+    {
+      "id": "restore-granularity",
+      "shape": "distinction",
+      "front": "Why check restore granularity before an incident?",
+      "back": "Because whether recovering ONE customer requires recovering ALL of them changes what the backup is worth, not just what it costs. Item-level restore recovers named paths rather than a whole store — and a store that only restores wholesale forces a much larger blast radius on every recovery.",
+      "options": [
+        "It determines the storage tier",
+        "It decides the recovery blast radius",
+        "It sets the backup window length"
+      ],
+      "answer": 1,
+      "why": [
+        "Tier affects restore speed and cost, not which subset you can recover.",
+        "Correct. Wholesale-only restore means recovering one tenant disturbs every tenant.",
+        "The window is about when the copy runs, not what a restore can target."
+      ],
+      "tags": [
+        "framework",
+        "implementation"
+      ]
+    },
+    {
+      "id": "verify-integrity-before-use",
+      "shape": "name",
+      "front": "The NIST CSF 2.0 subcategory requiring backup integrity be verified BEFORE the copy is relied on in restoration.",
+      "back": "RC.RP-03. A restore that returns corrupt or incomplete data has not recovered anything — which is why reconciliation against source belongs in the rehearsal record, not in the assumption.",
+      "tags": [
+        "framework",
+        "compliance",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "dora-minimum-frequency",
+      "shape": "distinction",
+      "front": "DORA Arts. 12 and 25 require what, specifically, beyond taking backups?",
+      "back": "A backup policy stating a MINIMUM FREQUENCY, and continuity tested at least yearly. It is one of the few instruments that reaches frequency at all — most name testing without naming cadence, which is why annual restore testing is convention rather than rule elsewhere.",
+      "options": [
+        "Immutable copies held offsite",
+        "A named recovery time objective",
+        "A stated minimum backup frequency"
+      ],
+      "answer": 2,
+      "why": [
+        "DORA addresses resilience broadly but does not mandate immutability by name.",
+        "It requires the policy and the testing; it does not set an RTO figure for you.",
+        "Correct. Plus yearly continuity testing — frequency and cadence, both stated."
+      ],
+      "tags": [
+        "framework",
+        "compliance"
+      ]
+    },
+    {
+      "id": "gdpr-28-3-g",
+      "shape": "cloze",
+      "front": "GDPR Art. 28(3)(g) requires a processor to delete the data at end of service — and also its ____.",
+      "back": "existing copies. This is the provision that reaches backups directly at contract exit, and it is the one people miss when promising deletion: the live store is easy, the copies are the commitment.",
+      "blank": "existing copies",
+      "tags": [
+        "framework",
+        "compliance",
+        "gdpr"
+      ]
+    },
+    {
+      "id": "nis2-backup-provision",
+      "shape": "name",
+      "front": "The directive whose Art. 21(2)(c) names backup management and disaster recovery as a required risk-management measure.",
+      "back": "NIS2. Whether it applies to you turns on essential/important-entity classification — for a managed service provider, the sector test plus the ≥50 staff or >€10m thresholds.",
+      "tags": [
+        "framework",
+        "compliance",
+        "vocabulary"
+      ]
+    },
+    {
+      "id": "iso-5-30",
+      "shape": "distinction",
+      "front": "ISO 27001:2022 A.8.13 covers backup. Which control covers ICT readiness for business continuity?",
+      "back": "A.5.30 — ICT readiness for continuity, tested. The pair matters: A.8.13 is about copies existing and being tested; A.5.30 is about the ICT capability to continue operating. Citing only one leaves half the continuity requirement unanswered.",
+      "options": [
+        "A.5.30, ICT readiness, tested",
+        "A.5.29, disruption of security",
+        "A.17, continuity of security"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A.8.13 and A.5.30 are the pair a backup programme answers to.",
+        "A.5.29 covers information security during disruption — related, but not the ICT readiness control.",
+        "A.17 is 2013 numbering and no longer exists — citing it signals the superseded edition."
+      ],
+      "tags": [
+        "framework",
+        "compliance",
+        "iso27001"
+      ]
+    },
+    {
+      "id": "obligations-come-after",
+      "shape": "distinction",
+      "front": "At what point in the framework do you map controls to regulatory provisions?",
+      "back": "AFTER the engineering decisions, not before. Map obligations late — otherwise the design is shaped by whichever framework someone happened to mention, rather than by impact, scope and threat model.",
+      "options": [
+        "First, so the design is compliant",
+        "In parallel with setting objectives",
+        "After the engineering decisions"
+      ],
+      "answer": 2,
+      "why": [
+        "Leading with a framework lets an arbitrary citation drive architecture.",
+        "Objectives come from business impact, not from provisions — mixing them imports the same distortion.",
+        "Correct. Design from impact and threat, then demonstrate which provisions the result satisfies."
+      ],
+      "tags": [
+        "framework",
+        "compliance"
+      ]
+    },
+    {
+      "id": "sequencing-rules",
+      "shape": "distinction",
+      "front": "Free corrections, self-funding changes, protection, rehearsal. What is the rule behind that order?",
+      "back": "Do what costs nothing first (retention inside a free allowance), then what pays for itself (a lifecycle policy funding the plan), then ship protection, then rehearse. Protection comes BEFORE optimisation — not having a backup is not a measurement strategy — and the rehearsal is not the last step, because it is what converts an assumption into a control.",
+      "options": [
+        "Free, self-funding, protect, prove",
+        "Cheapest first, by absolute cost",
+        "Highest-risk store first, in order"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Each step removes a blocker for the next, and the rehearsal is a deliverable, not a wrap-up.",
+        "Absolute cost is not the axis — a free retention change outranks a cheap but optional one.",
+        "Risk ordering is reasonable but ignores that some gaps close for nothing and should not wait."
+      ],
+      "tags": [
+        "framework",
+        "sequencing"
+      ]
+    },
+    {
+      "id": "steer-state-procedure-first",
+      "shape": "steer",
+      "front": "You are asked a broad design question in an interview. What do you say before the answer itself?",
+      "back": "State the decision procedure before the decision: \"There are three things that determine this — what can't be rebuilt, what the tolerable loss is, and what we're defending against. Let me take them in order.\" It converts an opinion into a method, and it lets the interviewer follow where each conclusion came from.",
+      "tags": [
+        "framework",
+        "situations",
+        "conversation"
+      ]
+    },
+    {
+      "id": "steer-name-the-tradeoff",
+      "shape": "steer",
+      "front": "Every design choice in backup has a trade-off. What happens if you do not name one?",
+      "back": "The answer reads as recited. Name it unprompted: cold storage saves money and costs hours; locked-down restore permissions raise security and raise RTO; longer retention survives longer dwell time and collides with storage limitation. An answer with no trade-off in it sounds like something learned rather than something decided.",
+      "tags": [
+        "framework",
+        "situations",
+        "conversation"
+      ]
+    },
+    {
+      "id": "steer-what-would-change-it",
+      "shape": "steer",
+      "front": "How do you show an answer is a judgement rather than a recital?",
+      "back": "Say what would change it. \"I'd back up the whole filesystem today, and narrow scope once we've measured the derivable fraction — if that came back at 90%, this becomes a reaper problem rather than a backup one.\" Naming the observation that would flip the decision demonstrates the decision was actually made.",
+      "tags": [
+        "framework",
+        "situations",
+        "conversation"
+      ]
+    },
+    {
+      "id": "steer-measured-vs-assumed",
+      "shape": "steer",
+      "front": "The single strongest move available in a technical conversation about numbers.",
+      "back": "Distinguish measured from assumed, every time. \"That's a 2% assumption, not a measurement — and it's the largest lever in the estimate, so I'd instrument it before committing to the number.\" It is stronger than any figure you could offer, because it tells the listener exactly how much weight the figure carries.",
+      "tags": [
+        "framework",
+        "situations",
+        "conversation",
+        "measurement"
+      ]
+    },
+    {
+      "id": "framework-one-sentence",
+      "shape": "name",
+      "front": "The whole framework compressed into one sentence.",
+      "back": "Scope by what cannot be rebuilt, set objectives from what an outage costs, design against the failure class you actually face, and prove it by restoring something and writing down how long it took.",
+      "tags": [
+        "framework"
+      ]
+    }
+  ]
+}

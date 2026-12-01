@@ -1,0 +1,759 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P7 (the array library and regex; concepts 42-46 of the course design, slice B5) and capstone C1 (composer/semver's normalize()). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0. Capstone cards quote composer/semver through the vendored snapshot (E18): the excerpt is appended to the front under its repo, permalink and MIT licence.",
+  "deck": "php-b5",
+  "title": "PHP P7: the array library and regex, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/ref.array.php",
+    "https://www.php.net/manual/en/array.sorting.php",
+    "https://www.php.net/manual/en/function.preg-match.php",
+    "https://github.com/composer/semver/blob/e6f8ac797a0cb36d71d8aaf8388798dadb431c97/src/VersionParser.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "array-is-list-gap",
+      "shape": "distinction",
+      "concept": "php-array-inspection",
+      "twin_of": "count-allowed-strict",
+      "front": "What does this print?\n\nvar_dump(array_is_list([1 => \"a\"]));",
+      "back": "bool(false). A list's keys must start at 0 and count up with no gaps; this array's only key is 1.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "One value is not enough: its key would have to be 0.",
+        "Correct. The keys must be exactly 0, 1, 2 and so on.",
+        "array_is_list accepts any array and returns a boolean."
+      ]
+    },
+    {
+      "id": "in-array-loose-numeric",
+      "shape": "distinction",
+      "concept": "php-array-inspection",
+      "twin_of": "count-allowed-strict",
+      "front": "What does this print?\n\n$codes = [\"10\", \"20\"];\nvar_dump(in_array(\"1e1\", $codes));",
+      "back": "bool(true). Without the third argument in_array uses ==, and \"1e1\" == \"10\" because both are numeric strings for the number 10.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Loose comparison reads both strings as 10.",
+        "That is the strict answer, with true as the third argument.",
+        "Mixed types are allowed; in_array never throws for them."
+      ]
+    },
+    {
+      "id": "search-at-key-zero",
+      "shape": "distinction",
+      "concept": "php-array-inspection",
+      "twin_of": "array-search-compare-false",
+      "front": "What does this print?\n\n$queue = [\"ana\", \"bo\"];\nif (array_search(\"ana\", $queue)) {\n    echo \"found\";\n} else {\n    echo \"missing\";\n}",
+      "back": "missing. array_search returns 0, the key of \"ana\", and 0 is falsy. Write array_search(...) !== false.",
+      "options": [
+        "found",
+        "missing",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "That would need a truthy key; 0 is falsy.",
+        "Correct. A match at key 0 looks like no match.",
+        "The key is only tested, never echoed."
+      ]
+    },
+    {
+      "id": "array-keys-by-value",
+      "shape": "distinction",
+      "concept": "php-array-inspection",
+      "twin_of": "array-search-compare-false",
+      "front": "What does this print?\n\n$stock = [\"x\" => 1, \"y\" => 2, \"z\" => 1];\necho implode(\",\", array_keys($stock, 1));",
+      "back": "x,z. With a second argument array_keys returns only the keys whose value is 1. array_search would stop at the first, x.",
+      "options": [
+        "x",
+        "x,z",
+        "0,2"
+      ],
+      "answer": 1,
+      "why": [
+        "That is array_search, which stops at the first match.",
+        "Correct. Every key holding 1, in order.",
+        "array_keys returns the keys themselves, not positions."
+      ]
+    },
+    {
+      "id": "key-last-of-map",
+      "shape": "distinction",
+      "concept": "php-array-inspection",
+      "twin_of": "array-search-compare-false",
+      "front": "What does this print?\n\n$ages = [\"bo\" => 30, \"ana\" => 25];\necho array_key_last($ages);",
+      "back": "ana. array_key_last returns the last key in insertion order, not the largest value and not a position.",
+      "options": [
+        "1",
+        "25",
+        "ana"
+      ],
+      "answer": 2,
+      "why": [
+        "Positions are not keys here; the keys are strings.",
+        "That is the last value, not the last key.",
+        "Correct. The last key in insertion order."
+      ]
+    },
+    {
+      "id": "filter-keys-survive",
+      "shape": "distinction",
+      "concept": "php-array-transform",
+      "twin_of": "filter-then-reindex",
+      "front": "What does this print?\n\n$kept = array_filter([1, 0, 2]);\necho implode(\",\", array_keys($kept));",
+      "back": "0,2. With no callback array_filter drops the falsy 0 and keeps the other values under their original keys.",
+      "options": [
+        "0,1",
+        "0,2",
+        "1,2"
+      ],
+      "answer": 1,
+      "why": [
+        "That would need array_values after the filter.",
+        "Correct. Key 1 held 0 and was dropped.",
+        "Keys start at 0; the first value, 1, stays."
+      ]
+    },
+    {
+      "id": "filter-drops-zero-string",
+      "shape": "distinction",
+      "concept": "php-array-transform",
+      "twin_of": "filter-then-reindex",
+      "front": "What does this print?\n\necho count(array_filter([\"a\", \"\", \"0\", \"b\"]));",
+      "back": "2. Without a callback array_filter keeps only truthy values, and the string \"0\" is falsy in PHP, like \"\".",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. \"\" and \"0\" are both falsy.",
+        "That treats \"0\" as truthy, as Python does.",
+        "array_filter with no callback still drops falsy values."
+      ]
+    },
+    {
+      "id": "map-keeps-int-keys",
+      "shape": "distinction",
+      "concept": "php-array-transform",
+      "twin_of": "array-map-callback-first",
+      "front": "What does this print?\n\n$out = array_map(fn($x) => $x * 2, [3 => 1, 7 => 2]);\necho implode(\",\", array_keys($out));",
+      "back": "3,7. With a single array, array_map keeps the keys, even int keys. Only with two or more arrays is the result a fresh list.",
+      "options": [
+        "0,1",
+        "2,4",
+        "3,7"
+      ],
+      "answer": 2,
+      "why": [
+        "array_map with one array does not re-index.",
+        "Those are the doubled values, not the keys.",
+        "Correct. The keys are kept."
+      ]
+    },
+    {
+      "id": "map-array-first-fails",
+      "shape": "distinction",
+      "concept": "php-array-transform",
+      "twin_of": "array-map-callback-first",
+      "front": "What happens?\n\n$out = array_map([1, 2], fn($x) => $x * 2);",
+      "back": "TypeError. array_map's first parameter is the callback; [1, 2] is not a valid callback. array_filter is the one that takes the array first.",
+      "options": [
+        "TypeError",
+        "[2, 4]",
+        "Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Argument #1 ($callback) must be a valid callback.",
+        "That needs the callback first.",
+        "It is a thrown error, not a warning."
+      ]
+    },
+    {
+      "id": "reduce-empty-is-null",
+      "shape": "distinction",
+      "concept": "php-array-transform",
+      "twin_of": "array-reduce-initial-value",
+      "front": "What does this print?\n\nvar_dump(array_reduce([], fn($carry, $x) => $carry + $x));",
+      "back": "NULL. With no initial value the carry starts as null, and an empty array returns it untouched. Pass 0 as the third argument.",
+      "options": [
+        "int(0)",
+        "Error",
+        "NULL"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs 0 as the initial value.",
+        "An empty array is allowed; the callback is never called.",
+        "Correct. The carry starts as null."
+      ]
+    },
+    {
+      "id": "reduce-carry-first",
+      "shape": "distinction",
+      "concept": "php-array-transform",
+      "twin_of": "array-reduce-initial-value",
+      "front": "What does this print?\n\necho array_reduce([\"a\", \"b\", \"c\"], fn($carry, $x) => $x . $carry, \"\");",
+      "back": "cba. The callback gets the carried value first and the element second; each element is put in front of what was carried.",
+      "options": [
+        "cba",
+        "abc",
+        "a"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Each new element goes in front.",
+        "That would be $carry . $x.",
+        "array_reduce visits every element, not only the first."
+      ]
+    },
+    {
+      "id": "sort-returns-true",
+      "shape": "distinction",
+      "concept": "php-array-sorting",
+      "twin_of": "sort-in-place-not-returned",
+      "front": "What does this print?\n\n$a = [3, 1, 2];\n$b = sort($a);\nvar_dump($b);",
+      "back": "bool(true). sort sorts $a in place and returns true. $a is now [1, 2, 3]; $b only says the sort succeeded.",
+      "options": [
+        "NULL",
+        "bool(true)",
+        "[1, 2, 3]"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's list.sort(); PHP's sort returns true.",
+        "Correct. The sorted values are in $a.",
+        "That is sorted(); PHP's sort does not return the array."
+      ]
+    },
+    {
+      "id": "sort-numeric-strings",
+      "shape": "distinction",
+      "concept": "php-array-sorting",
+      "twin_of": "sort-in-place-not-returned",
+      "front": "What does this print?\n\n$codes = [\"10\", \"9\", \"2\"];\nsort($codes);\necho implode(\",\", $codes);",
+      "back": "2,9,10. sort compares two numeric strings as numbers, so \"9\" comes before \"10\". Python would sort them as text: 10,2,9.",
+      "options": [
+        "10,2,9",
+        "9,2,10",
+        "2,9,10"
+      ],
+      "answer": 2,
+      "why": [
+        "That is a text sort, as Python's sorted() does.",
+        "That order follows no rule.",
+        "Correct. Numeric strings compare as numbers."
+      ]
+    },
+    {
+      "id": "usort-is-stable",
+      "shape": "distinction",
+      "concept": "php-array-sorting",
+      "twin_of": "usort-by-field-spaceship",
+      "front": "What does this print?\n\n$rows = [[\"n\" => \"a\", \"age\" => 30], [\"n\" => \"b\", \"age\" => 25], [\"n\" => \"c\", \"age\" => 30]];\nusort($rows, fn($x, $y) => $x[\"age\"] <=> $y[\"age\"]);\necho $rows[0][\"n\"], $rows[1][\"n\"], $rows[2][\"n\"];",
+      "back": "bac. b is youngest. a and c are both 30, and since PHP 8.0 sorting is stable, so a keeps its place before c.",
+      "options": [
+        "bac",
+        "bca",
+        "acb"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Equal elements keep their original order.",
+        "That would swap the tied a and c; stable sorting keeps them.",
+        "That puts the 30-year-olds first; <=> sorts ages smallest first, so b (25) comes first."
+      ]
+    },
+    {
+      "id": "bool-comparator-deprecated",
+      "shape": "distinction",
+      "concept": "php-array-sorting",
+      "twin_of": "usort-by-field-spaceship",
+      "front": "What does PHP 8.6 report for this comparator?\n\n$rows = [[\"age\" => 30], [\"age\" => 25]];\nusort($rows, fn($x, $y) => $x[\"age\"] > $y[\"age\"]);",
+      "back": "A Deprecated notice: returning bool from a comparison function is deprecated. Return an int with <=> instead.",
+      "options": [
+        "nothing",
+        "Deprecated",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "It still sorts, but PHP reports the bool return.",
+        "Correct. Return $x[\"age\"] <=> $y[\"age\"].",
+        "It is a notice, not a thrown error."
+      ]
+    },
+    {
+      "id": "sort-drops-map-keys",
+      "shape": "distinction",
+      "concept": "php-array-sorting",
+      "twin_of": "asort-keeps-keys",
+      "front": "What does this print?\n\n$m = [\"b\" => 2, \"a\" => 3];\nsort($m);\necho implode(\",\", array_keys($m));",
+      "back": "0,1. sort re-indexes: the string keys are gone and the values are numbered 0, 1. asort would keep them.",
+      "options": [
+        "0,1",
+        "b,a",
+        "a,b"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. sort throws the keys away.",
+        "That is asort's order (2 then 3).",
+        "That is ksort, which sorts by key."
+      ]
+    },
+    {
+      "id": "ksort-orders-keys",
+      "shape": "distinction",
+      "concept": "php-array-sorting",
+      "twin_of": "asort-keeps-keys",
+      "front": "What does this print?\n\n$m = [\"b\" => 2, \"a\" => 3, \"c\" => 1];\nksort($m);\necho implode(\",\", $m);",
+      "back": "3,2,1. ksort sorts by key (a, b, c) and keeps each value with its key; implode prints the values in that order.",
+      "options": [
+        "1,2,3",
+        "a,b,c",
+        "3,2,1"
+      ],
+      "answer": 2,
+      "why": [
+        "That is a sort by value.",
+        "implode prints values, not keys.",
+        "Correct. The values of a, b, c."
+      ]
+    },
+    {
+      "id": "plus-is-not-concat",
+      "shape": "distinction",
+      "concept": "php-array-combining",
+      "twin_of": "union-overrides-win",
+      "front": "What does this print?\n\necho implode(\",\", [1, 2] + [3, 4, 5]);",
+      "back": "1,2,5. + is a union by key: keys 0 and 1 come from the left, and only key 2 (the 5) is added from the right.",
+      "options": [
+        "1,2,3,4,5",
+        "1,2,5",
+        "4,6,5"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's list +; use array_merge in PHP.",
+        "Correct. The left keys win; key 2 is new.",
+        "+ does not add values element by element."
+      ]
+    },
+    {
+      "id": "merge-renumbers-int-keys",
+      "shape": "distinction",
+      "concept": "php-array-combining",
+      "twin_of": "union-overrides-win",
+      "front": "What does this print?\n\n$m = array_merge([5 => \"a\"], [5 => \"b\"]);\necho implode(\",\", array_keys($m)), \" \", implode(\",\", $m);",
+      "back": "0,1 a,b. array_merge re-numbers int keys from 0, so both values survive. With + only [5 => \"a\"] would remain.",
+      "options": [
+        "5 b",
+        "5 a",
+        "0,1 a,b"
+      ],
+      "answer": 2,
+      "why": [
+        "Int keys do not overwrite in array_merge; they are re-numbered.",
+        "That is the + result.",
+        "Correct. Both values, new keys."
+      ]
+    },
+    {
+      "id": "merge-later-string-wins",
+      "shape": "distinction",
+      "concept": "php-array-combining",
+      "twin_of": "union-overrides-win",
+      "front": "What does this print?\n\n$m = array_merge([\"x\" => 1, \"y\" => 2], [\"x\" => 9]);\necho $m[\"x\"];",
+      "back": "9. For a string key in both arrays array_merge keeps the later value, as {**a, **b} does in Python. + would keep 1.",
+      "options": [
+        "9",
+        "1",
+        "10"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The later string key wins.",
+        "That is what + keeps.",
+        "Values are replaced, never added."
+      ]
+    },
+    {
+      "id": "slice-renumbers",
+      "shape": "distinction",
+      "concept": "php-array-combining",
+      "twin_of": "array-column-keyed",
+      "front": "What does this print?\n\n$s = array_slice([10, 20, 30, 40], 1, 2);\necho implode(\",\", array_keys($s)), \" \", implode(\",\", $s);",
+      "back": "0,1 20,30. The third argument is a length, not an end index, and array_slice re-numbers int keys unless its fourth argument is true.",
+      "options": [
+        "0,1 20,30",
+        "1,2 20,30",
+        "0 20"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Two values from offset 1, keys from 0.",
+        "Int keys are re-numbered by default.",
+        "2 is a length, not Python's end index."
+      ]
+    },
+    {
+      "id": "splice-changes-array",
+      "shape": "distinction",
+      "concept": "php-array-combining",
+      "twin_of": "array-column-keyed",
+      "front": "What does this print?\n\n$a = [1, 2, 3, 4];\n$r = array_splice($a, 1, 2);\necho implode(\",\", $a);",
+      "back": "1,4. array_splice takes $a by reference, removes 2 elements from offset 1, and returns them ($r is [2, 3]).",
+      "options": [
+        "2,3",
+        "1,2,3,4",
+        "1,4"
+      ],
+      "answer": 2,
+      "why": [
+        "That is $r, the removed piece.",
+        "That is array_slice, which leaves $a alone.",
+        "Correct. The middle two are removed from $a itself."
+      ]
+    },
+    {
+      "id": "column-without-index",
+      "shape": "distinction",
+      "concept": "php-array-combining",
+      "twin_of": "array-column-keyed",
+      "front": "What does this print?\n\n$rows = [[\"id\" => 3, \"name\" => \"ana\"], [\"id\" => 7, \"name\" => \"bo\"]];\necho implode(\",\", array_keys(array_column($rows, \"name\")));",
+      "back": "0,1. Without a third argument array_column returns a plain list of the names. Pass \"id\" as the third argument to key them by id.",
+      "options": [
+        "3,7",
+        "0,1",
+        "id,name"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs \"id\" as the third argument.",
+        "Correct. A list, keyed 0 and 1.",
+        "array_column returns values, not field names."
+      ]
+    },
+    {
+      "id": "preg-match-no-match-zero",
+      "shape": "distinction",
+      "concept": "php-regex",
+      "twin_of": "preg-match-captures",
+      "front": "What does this print?\n\nvar_dump(preg_match('/^(\\d+)-(\\d+)$/', \"ab\", $m));",
+      "back": "int(0). preg_match returns 1 for a match, 0 for none and false for an error such as a bad pattern. It never returns a match object or null.",
+      "options": [
+        "int(0)",
+        "int(1)",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. No match is 0, and $m becomes [].",
+        "\"ab\" has no digits, so the pattern does not match.",
+        "That is re.match's None; PHP returns an int."
+      ]
+    },
+    {
+      "id": "captures-count-whole-match",
+      "shape": "distinction",
+      "concept": "php-regex",
+      "twin_of": "preg-match-captures",
+      "front": "What does this print?\n\npreg_match('/^(\\d+)-(\\d+)$/', \"12-34\", $m);\necho count($m);",
+      "back": "3. $m[0] is the whole match \"12-34\"; $m[1] and $m[2] are the two groups.",
+      "options": [
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That forgets $m[0], the whole match.",
+        "Correct. Whole match plus two groups.",
+        "preg_match writes every group, not just the match."
+      ]
+    },
+    {
+      "id": "pattern-needs-delimiters",
+      "shape": "distinction",
+      "concept": "php-regex",
+      "twin_of": "preg-match-captures",
+      "front": "What does this print (after a Warning)?\n\nvar_dump(preg_match('^\\d+$', \"12\"));",
+      "back": "bool(false), after Warning: preg_match(): No ending delimiter '^' found. PHP read ^ as the delimiter. Write '/^\\d+$/'.",
+      "options": [
+        "int(1)",
+        "int(0)",
+        "bool(false)"
+      ],
+      "answer": 2,
+      "why": [
+        "The pattern never runs; it is rejected first.",
+        "0 would mean it ran and did not match.",
+        "Correct. false means an error, not \"no match\"."
+      ]
+    },
+    {
+      "id": "named-group-two-keys",
+      "shape": "distinction",
+      "concept": "php-regex",
+      "twin_of": "named-group-read",
+      "front": "What does this print?\n\npreg_match('/(?<year>\\d{4})/', \"2026\", $m);\necho count($m);",
+      "back": "3. A named group is stored twice, under its name and under its number: $m is [0 => \"2026\", \"year\" => \"2026\", 1 => \"2026\"].",
+      "options": [
+        "2",
+        "1",
+        "3"
+      ],
+      "answer": 2,
+      "why": [
+        "That counts the group once.",
+        "That forgets the group entirely.",
+        "Correct. Whole match, name, number."
+      ]
+    },
+    {
+      "id": "preg-quote-delimiter",
+      "shape": "distinction",
+      "concept": "php-regex",
+      "twin_of": "preg-quote-user-text",
+      "front": "What does this print?\n\necho preg_quote(\"a/b\", \"/\");",
+      "back": "a\\/b. / is not special in a pattern, so preg_quote escapes it only when you pass it as the delimiter. Without the second argument it returns a/b, and '/a/b/' then breaks the pattern.",
+      "options": [
+        "a\\/b",
+        "a/b",
+        "a\\\\/b"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The delimiter you pass is escaped.",
+        "That is the result without the second argument.",
+        "One backslash is added, not two."
+      ]
+    },
+    {
+      "id": "unescaped-plus-quantifier",
+      "shape": "distinction",
+      "concept": "php-regex",
+      "twin_of": "preg-quote-user-text",
+      "front": "What does this print?\n\n$needle = \"1+1\";\necho preg_replace('/' . $needle . '/', '*', \"1+1=2, 11\");",
+      "back": "1+1=2, *. Unescaped, + is a quantifier: /1+1/ means one or more 1s then a 1, which matches \"11\" but not \"1+1\". preg_quote($needle, '/') fixes it.",
+      "options": [
+        "*=2, 11",
+        "1+1=2, *",
+        "*=2, *"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs preg_quote around $needle.",
+        "Correct. Only \"11\" matches /1+1/.",
+        "The literal \"1+1\" does not match /1+1/."
+      ]
+    },
+    {
+      "id": "preg-split-count",
+      "shape": "distinction",
+      "concept": "php-regex",
+      "twin_of": "preg-match-captures",
+      "front": "What does this print?\n\necho count(preg_split('/[,;]\\s*/', \"a, b;c\"));",
+      "back": "3. preg_split cuts at every comma or semicolon and the spaces after it: [\"a\", \"b\", \"c\"].",
+      "options": [
+        "2",
+        "5",
+        "3"
+      ],
+      "answer": 2,
+      "why": [
+        "Both the comma and the semicolon split.",
+        "The separators are removed, not kept.",
+        "Correct. Three pieces."
+      ]
+    },
+    {
+      "id": "c1-group-keeps-dot",
+      "shape": "distinction",
+      "concept": "capstone-php-semver-normalize",
+      "twin_of": "predict-semver-classical-pad",
+      "front": "In the excerpt below, what does $matches[2] hold after line 158 matches \"v1.2\"?",
+      "back": ".2. The group (\\.\\d++) captures its dot, which is why line 160 can append $matches[2] as it is and only falls back to '.0' when it is empty.",
+      "options": [
+        ".2",
+        "2",
+        "1.2"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The dot is inside the group.",
+        "The dot is part of the capture.",
+        "That is the whole number after the v; $matches[1] holds just 1."
+      ],
+      "snapshot": {
+        "id": "composer-semver-version-parser",
+        "lines": [
+          157,
+          163
+        ]
+      }
+    },
+    {
+      "id": "c1-isset-would-break",
+      "shape": "distinction",
+      "concept": "capstone-php-semver-normalize",
+      "twin_of": "predict-semver-classical-pad",
+      "front": "If line 161 below tested isset($matches[3]) instead of !empty($matches[3]), what would normalize(\"1.2-beta\") return? Two facts from outside the excerpt: self::$modifierRegex (line 39) adds capture groups after group 4, and \"beta\" lands in the first of them, group 5; lines 170-176 then append \"-beta\" to $version.",
+      "back": "1.2.0-beta. \"beta\" matches a later group, so the unmatched group 3 is stored as \"\", and isset(\"\") is true: nothing is appended for it. The real code returns 1.2.0.0-beta.",
+      "options": [
+        "1.2.0.0-beta",
+        "1.2-beta",
+        "1.2.0-beta"
+      ],
+      "answer": 2,
+      "why": [
+        "That is the real result, with !empty.",
+        "Group 4 still goes through !empty and gets .0.",
+        "Correct. Group 3 is \"\", which isset accepts."
+      ],
+      "snapshot": {
+        "id": "composer-semver-version-parser",
+        "lines": [
+          157,
+          163
+        ]
+      }
+    },
+    {
+      "id": "c1-dev-prefix-any-case",
+      "shape": "distinction",
+      "concept": "capstone-php-semver-normalize",
+      "twin_of": "semver-normalize-branches",
+      "front": "Given the excerpt below, what does normalize(\"DEV-Main\") return?",
+      "back": "dev-Main. stripos is case-insensitive, so \"DEV-\" counts, and line 149 rebuilds the result as \"dev-\" plus the rest, unchanged.",
+      "options": [
+        "dev-Main",
+        "DEV-Main",
+        "dev-main"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The prefix is lowered, the rest is kept.",
+        "Line 149 writes its own lowercase \"dev-\".",
+        "Only the prefix is rewritten; substr keeps \"Main\"."
+      ],
+      "snapshot": {
+        "id": "composer-semver-version-parser",
+        "lines": [
+          142,
+          150
+        ]
+      }
+    },
+    {
+      "id": "c1-master-becomes-dev",
+      "shape": "distinction",
+      "concept": "capstone-php-semver-normalize",
+      "twin_of": "semver-normalize-branches",
+      "front": "Given the excerpt below, what does normalize(\" master\") return?",
+      "back": "dev-master. Line 126 trims the space, line 143 finds \"master\" (strictly) and prefixes it, and line 149 then returns the dev- name early.",
+      "options": [
+        "master",
+        "dev-master",
+        "1.0.0.0"
+      ],
+      "answer": 1,
+      "why": [
+        "Lines 143-144 rewrite it first.",
+        "Correct. Trim, prefix, early return.",
+        "master is a branch name, not a version number."
+      ],
+      "snapshot": {
+        "id": "composer-semver-version-parser",
+        "lines": [
+          124,
+          150
+        ]
+      }
+    },
+    {
+      "id": "c1-brace-delimiters",
+      "shape": "distinction",
+      "concept": "capstone-php-semver-normalize",
+      "twin_of": "semver-normalize-from-scratch",
+      "front": "On line 158 below, what are the { and } at the two ends of the pattern string?",
+      "back": "Delimiters. PCRE lets a pattern open with { and close with }, instead of /. Inside the pattern, {1,5} is still a quantifier.",
+      "options": [
+        "delimiters",
+        "a quantifier",
+        "a group"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. They replace the usual /.",
+        "{1,5} inside is one; the outer pair is not.",
+        "Groups are written with ( )."
+      ],
+      "snapshot": {
+        "id": "composer-semver-version-parser",
+        "lines": [
+          157,
+          163
+        ]
+      }
+    },
+    {
+      "id": "c1-possessive-plus",
+      "shape": "distinction",
+      "concept": "capstone-php-semver-normalize",
+      "twin_of": "semver-normalize-from-scratch",
+      "front": "In (\\.\\d++) on line 158 below, what is the second +?",
+      "back": "possessive. \\d++ means one or more digits, taken greedily and never given back when the rest of the pattern fails. It is regex syntax, not PHP's ++ operator.",
+      "options": [
+        "literal +",
+        "increment",
+        "possessive"
+      ],
+      "answer": 2,
+      "why": [
+        "A literal + would be written \\+.",
+        "Inside a pattern string, ++ is not PHP's operator.",
+        "Correct. A possessive quantifier."
+      ],
+      "snapshot": {
+        "id": "composer-semver-version-parser",
+        "lines": [
+          157,
+          163
+        ]
+      }
+    },
+    {
+      "id": "c1-trailing-group-missing",
+      "shape": "distinction",
+      "concept": "capstone-php-semver-normalize",
+      "twin_of": "predict-semver-classical-pad",
+      "front": "What does this print?\n\npreg_match('/(a)(b)?/', \"a\", $m);\necho count($m);",
+      "back": "2. The optional (b) did not match and no later group did, so PHP leaves it out: $m is [\"a\", \"a\"]. A middle group that did not match would be \"\".",
+      "options": [
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A trailing unmatched group is left out.",
+        "That would need (b) stored as \"\" or null.",
+        "$m[1], the first group, is there too."
+      ]
+    }
+  ]
+}

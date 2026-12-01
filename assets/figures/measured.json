@@ -1,0 +1,143 @@
+{
+  "moves": [
+    {
+      "n": 100,
+      "r": 100,
+      "l": 93,
+      "ratio": 1.93
+    },
+    {
+      "n": 10000,
+      "r": 10000,
+      "l": 9997,
+      "ratio": 2.0
+    },
+    {
+      "n": 400000,
+      "r": 400000,
+      "l": 399993,
+      "ratio": 2.0
+    }
+  ],
+  "moves_input": "random lowercase letters, seed 1",
+  "linear": [
+    {
+      "n": 50000,
+      "ms": 4.5,
+      "ns_per_letter": 90
+    },
+    {
+      "n": 800000,
+      "ms": 68.4,
+      "ns_per_letter": 85
+    }
+  ],
+  "worst": [
+    {
+      "n": 1000,
+      "rescan_ms": 47.0,
+      "window_ms": 0.14
+    },
+    {
+      "n": 2000,
+      "rescan_ms": 198.5,
+      "window_ms": 0.238
+    },
+    {
+      "n": 4000,
+      "rescan_ms": 799.9,
+      "window_ms": 0.501
+    },
+    {
+      "n": 8000,
+      "rescan_ms": 3409.9,
+      "window_ms": 1.096
+    }
+  ],
+  "worst_input": "every letter distinct, so no run ever breaks",
+  "typical": [
+    {
+      "n": 1000,
+      "rescan_ms": 0.51
+    },
+    {
+      "n": 2000,
+      "rescan_ms": 1.0
+    },
+    {
+      "n": 4000,
+      "rescan_ms": 1.98
+    },
+    {
+      "n": 8000,
+      "rescan_ms": 3.71
+    }
+  ],
+  "avg_run": 6.1,
+  "three": [
+    {
+      "n": 500,
+      "naive_ms": 164.6,
+      "rescan_ms": 0.24,
+      "window_ms": 0.05
+    },
+    {
+      "n": 1000,
+      "naive_ms": 1197.5,
+      "rescan_ms": 0.47,
+      "window_ms": 0.1
+    },
+    {
+      "n": 2000,
+      "naive_ms": 8927.8,
+      "rescan_ms": 0.98,
+      "window_ms": 0.18
+    },
+    {
+      "n": 4000,
+      "naive_ms": 67997.0,
+      "rescan_ms": 2.0,
+      "window_ms": 0.36
+    }
+  ],
+  "naive_growth": [
+    {
+      "n": 200,
+      "ms": 48.8
+    },
+    {
+      "n": 400,
+      "ms": 377.9
+    },
+    {
+      "n": 800,
+      "ms": 2961.7
+    }
+  ],
+  "split": [
+    [
+      "10",
+      "220",
+      "55",
+      "55"
+    ],
+    [
+      "20",
+      "1,540",
+      "210",
+      "210"
+    ],
+    [
+      "40",
+      "11,480",
+      "820",
+      "820"
+    ],
+    [
+      "80",
+      "88,560",
+      "3,240",
+      "2,862"
+    ]
+  ]
+}

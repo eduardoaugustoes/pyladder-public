@@ -1,0 +1,31 @@
+{
+  "gate_defaults": {"min_wpm_equiv": 35, "max_interkey_ms": 343, "min_accuracy": 0.95, "sustain_sessions": 2},
+  "symbols": [
+    {"glyph": ";", "finger": "right-pinky",  "tier": 1, "needs_shift": false, "py_frequency": 0.0094},
+    {"glyph": ".", "finger": "right-ring",   "tier": 1, "needs_shift": false, "py_frequency": 0.0038},
+    {"glyph": ",", "finger": "right-middle", "tier": 1, "needs_shift": false, "py_frequency": 0.0068},
+    {"glyph": "'", "finger": "right-pinky",  "tier": 2, "needs_shift": false, "py_frequency": 0.0229},
+    {"glyph": "[", "finger": "right-pinky",  "tier": 2, "needs_shift": false, "py_frequency": 0.0062},
+    {"glyph": "]", "finger": "right-pinky",  "tier": 2, "needs_shift": false, "py_frequency": 0.0062},
+    {"glyph": "=", "finger": "right-pinky",  "tier": 2, "needs_shift": false, "py_frequency": 0.0092},
+    {"glyph": "-", "finger": "right-pinky",  "tier": 2, "needs_shift": false, "py_frequency": 0.0067},
+    {"glyph": "\"", "finger": "right-pinky", "tier": 3, "needs_shift": true,  "py_frequency": 0.0035},
+    {"glyph": ":", "finger": "right-pinky",  "tier": 3, "needs_shift": true,  "py_frequency": 0.0028},
+    {"glyph": "{", "finger": "right-pinky",  "tier": 3, "needs_shift": true,  "py_frequency": 0.0056},
+    {"glyph": "}", "finger": "right-pinky",  "tier": 3, "needs_shift": true,  "py_frequency": 0.0056},
+    {"glyph": "?", "finger": "right-pinky",  "tier": 3, "needs_shift": true,  "py_frequency": 0.0004},
+    {"glyph": ">", "finger": "right-ring",   "tier": 3, "needs_shift": true,  "py_frequency": 0.0080},
+    {"glyph": "<", "finger": "right-middle", "tier": 3, "needs_shift": true,  "py_frequency": 0.0007},
+    {"glyph": "(", "finger": "right-ring",   "tier": 3, "needs_shift": true,  "py_frequency": 0.0154},
+    {"glyph": ")", "finger": "right-pinky",  "tier": 3, "needs_shift": true,  "py_frequency": 0.0154},
+    {"glyph": "$", "finger": "left-index",   "tier": 3, "needs_shift": true,  "py_frequency": 0.0232},
+    {"glyph": "&", "finger": "right-index",  "tier": 3, "needs_shift": true,  "py_frequency": 0.0017}
+  ],
+  "stages": [
+    {"index": 1, "name": "Tier 1 - home and bottom-row punctuation", "symbols": [";", ".", ","]},
+    {"index": 2, "name": "Tier 2 - unshifted pinky reaches", "symbols": ["'", "[", "]", "=", "-"]},
+    {"index": 3, "name": "Tier 3 - shifted pinky and bottom row", "symbols": ["\"", ":", "{", "}", "?", ">", "<"]},
+    {"index": 4, "name": "Tier 3 - number-row shifted", "symbols": ["(", ")", "$", "&"]}
+  ],
+  "bigrams": ["$this->", "=>", "->", "::", "function ", "===", "!==", "?->", "??"]
+}

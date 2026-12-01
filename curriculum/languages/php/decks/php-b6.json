@@ -1,0 +1,812 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P8 (objects, code organization and files; concepts 47-55 of the course design, slice B6). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b6",
+  "title": "PHP P8: objects, namespaces, JSON and files, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/language.oop5.php",
+    "https://www.php.net/manual/en/language.namespaces.php",
+    "https://www.php.net/manual/en/book.json.php",
+    "https://www.php.net/manual/en/ref.filesystem.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "uninitialized-typed-property",
+      "shape": "distinction",
+      "concept": "php-classes-and-objects",
+      "twin_of": "class-promoted-constructor",
+      "front": "What does this print?\n\nclass Draft {\n    public int $id;\n}\n$d = new Draft();\necho $d->id;",
+      "back": "An Error stops the script: Typed property Draft::$id must not be accessed before initialization. A typed property with no default holds no value, not 0 and not null.",
+      "options": [
+        "Error",
+        "0",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Reading an uninitialized typed property is an Error.",
+        "PHP gives no default value to a typed property.",
+        "It is not null either; the read itself fails."
+      ]
+    },
+    {
+      "id": "unpromoted-parameter",
+      "shape": "distinction",
+      "concept": "php-classes-and-objects",
+      "twin_of": "class-promoted-constructor",
+      "front": "What does this print?\n\nclass Meter {\n    public function __construct(int $x) {}\n}\n$m = new Meter(5);\nvar_dump(isset($m->x));",
+      "back": "bool(false). Without public before it, $x is only a parameter of the constructor. Only a promoted parameter, public int $x, declares and sets a property.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "int(5)"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs public int $x in the parameter list.",
+        "Correct. The object has no property x.",
+        "isset returns a boolean, never the value."
+      ]
+    },
+    {
+      "id": "promoted-property-set",
+      "shape": "distinction",
+      "concept": "php-classes-and-objects",
+      "twin_of": "class-promoted-constructor",
+      "front": "What does this print?\n\nclass Meter {\n    public function __construct(public int $x) {}\n}\n$m = new Meter(5);\n$m->x += 2;\necho $m->x;",
+      "back": "7. public int $x in the parameter list declares the property and assigns 5 to it; the body can stay empty.",
+      "options": [
+        "5",
+        "2",
+        "7"
+      ],
+      "answer": 2,
+      "why": [
+        "+= changes the property in place.",
+        "The property already held 5.",
+        "Correct. The promoted property starts at 5, then += 2."
+      ]
+    },
+    {
+      "id": "method-local-not-property",
+      "shape": "distinction",
+      "concept": "php-classes-and-objects",
+      "twin_of": "method-reads-this",
+      "front": "What does this print?\n\nclass Tile {\n    public int $size = 4;\n\n    public function twice(): int {\n        return ($size ?? 1) * 2;\n    }\n}\necho (new Tile())->twice();",
+      "back": "2. Inside a method, $size is a new local variable, unset here, so ?? gives 1. The property is $this->size.",
+      "options": [
+        "2",
+        "8",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. $size is not the property; ?? falls back to 1.",
+        "That needs $this->size.",
+        "?? replaces the unset variable with 1, and 1 * 2 is 2."
+      ]
+    },
+    {
+      "id": "instanceof-new",
+      "shape": "distinction",
+      "concept": "php-classes-and-objects",
+      "twin_of": "method-reads-this",
+      "front": "What does this print?\n\nclass Rect {}\nclass Panel {}\n$r = new Rect();\nvar_dump($r instanceof Panel);",
+      "back": "bool(false). instanceof is true only for an object of that class (or a class that extends it, which comes later).",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "$r is a Rect, not a Panel.",
+        "Correct. Rect and Panel are unrelated classes.",
+        "instanceof never fails; it answers true or false."
+      ]
+    },
+    {
+      "id": "array-copy-shares-object",
+      "shape": "distinction",
+      "concept": "php-value-and-handle-model",
+      "twin_of": "clone-object-in-array-copy",
+      "front": "What does this print?\n\nclass Box {\n    public function __construct(public int $x) {}\n}\n$list = [new Box(1)];\n$copy = $list;\n$copy[0]->x = 9;\necho $list[0]->x;",
+      "back": "9. Copying the array copied its one element, and that element is a handle. Both arrays reach the same Box.",
+      "options": [
+        "1",
+        "0",
+        "9"
+      ],
+      "answer": 2,
+      "why": [
+        "That would need clone $list[0] in the copy.",
+        "No property was reset; the Box held 1, then 9.",
+        "Correct. The object inside is shared; only the array was copied."
+      ]
+    },
+    {
+      "id": "clone-is-shallow",
+      "shape": "distinction",
+      "concept": "php-value-and-handle-model",
+      "twin_of": "clone-object-in-array-copy",
+      "front": "What does this print?\n\nclass Box {\n    public function __construct(public int $x) {}\n}\nclass Wrap {\n    public function __construct(public Box $inner) {}\n}\n$w = new Wrap(new Box(1));\n$c = clone $w;\n$c->inner->x = 5;\necho $w->inner->x;",
+      "back": "5. clone copies the Wrap, but its inner property still holds a handle to the same Box. clone is shallow.",
+      "options": [
+        "5",
+        "1",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Both Wraps share one inner Box.",
+        "That would need the Box cloned too.",
+        "Writing through a cloned object is allowed."
+      ]
+    },
+    {
+      "id": "reassign-parameter-handle",
+      "shape": "distinction",
+      "concept": "php-value-and-handle-model",
+      "twin_of": "object-handle-mutation",
+      "front": "What does this print?\n\nclass Box {\n    public function __construct(public int $x) {}\n}\nfunction zero(Box $box): void {\n    $box = new Box(0);\n}\n$b = new Box(3);\nzero($b);\necho $b->x;",
+      "back": "3. $box = new Box(0) points the function's own handle at a new object. The caller's $b still reaches the old Box.",
+      "options": [
+        "Error",
+        "3",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "Assigning a parameter is allowed.",
+        "Correct. Reassigning a parameter never reaches the caller.",
+        "Only a change through the handle, $box->x = 0, would show."
+      ]
+    },
+    {
+      "id": "object-equality-vs-identity",
+      "shape": "distinction",
+      "concept": "php-value-and-handle-model",
+      "twin_of": "object-handle-mutation",
+      "front": "What does this print?\n\nclass Box {\n    public function __construct(public int $x) {}\n}\n$a = new Box(1);\n$b = new Box(1);\nvar_dump($a == $b);\nvar_dump($a === $b);",
+      "back": "bool(true) then bool(false). == compares class and properties; === is true only for two handles to the same object.",
+      "options": [
+        "true, true",
+        "false, false",
+        "true, false"
+      ],
+      "answer": 2,
+      "why": [
+        "=== asks for the very same object.",
+        "== compares the properties, which are equal.",
+        "Correct. Equal properties, different objects."
+      ]
+    },
+    {
+      "id": "private-read-from-outside",
+      "shape": "distinction",
+      "concept": "php-visibility",
+      "twin_of": "private-property-with-getter",
+      "front": "What does this print?\n\nclass Wallet {\n    public function __construct(private int $balance) {}\n}\n$w = new Wallet(10);\necho $w->balance;",
+      "back": "An Error stops the script: Cannot access private property Wallet::$balance. PHP enforces private; it is not a convention.",
+      "options": [
+        "Error",
+        "10",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Code outside the class cannot read a private property.",
+        "That would need public, or a getter method.",
+        "The read fails; it does not quietly give null."
+      ]
+    },
+    {
+      "id": "underscore-is-public",
+      "shape": "distinction",
+      "concept": "php-visibility",
+      "twin_of": "private-property-with-getter",
+      "front": "What does this print?\n\nclass Leaky {\n    public function __construct(public int $_balance) {}\n}\n$l = new Leaky(10);\n$l->_balance = -1;\necho $l->_balance;",
+      "back": "-1. The underscore is just part of the name. The property is public, so outside code may change it.",
+      "options": [
+        "Error",
+        "-1",
+        "10"
+      ],
+      "answer": 1,
+      "why": [
+        "Nothing is private here, so nothing fails.",
+        "Correct. Only the keyword private hides a property.",
+        "The write went through; nothing protected the old value."
+      ]
+    },
+    {
+      "id": "private-isset-outside",
+      "shape": "distinction",
+      "concept": "php-visibility",
+      "twin_of": "private-property-with-getter",
+      "front": "What does this print?\n\nclass Wallet {\n    public function __construct(private int $balance) {}\n}\n$w = new Wallet(10);\nvar_dump(isset($w->balance));",
+      "back": "bool(false). From outside the class a private property is out of reach, so isset() says false even though it holds 10.",
+      "options": [
+        "bool(true)",
+        "Error",
+        "bool(false)"
+      ],
+      "answer": 2,
+      "why": [
+        "The value exists, but not for code outside the class.",
+        "isset() never fails; it answers true or false.",
+        "Correct. isset() answers for the calling scope."
+      ]
+    },
+    {
+      "id": "same-class-private-access",
+      "shape": "distinction",
+      "concept": "php-visibility",
+      "twin_of": "read-other-instance-private",
+      "front": "What does this print?\n\nclass Money {\n    public function __construct(private int $cents) {}\n\n    public function same(Money $o): bool {\n        return $this->cents === $o->cents;\n    }\n}\nvar_dump((new Money(5))->same(new Money(5)));",
+      "back": "bool(true). same() is code inside Money, so it may read the private $cents of any Money, not only $this.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Privacy is per class, not per object.",
+        "Both hold 5, and the read is allowed.",
+        "The read happens inside the class, so it is allowed."
+      ]
+    },
+    {
+      "id": "method-default-public",
+      "shape": "distinction",
+      "concept": "php-visibility",
+      "twin_of": "read-other-instance-private",
+      "front": "What does this print?\n\nclass Greeter {\n    function hi(): string {\n        return \"hi\";\n    }\n}\necho (new Greeter())->hi();",
+      "back": "hi. A method with no visibility keyword is public.",
+      "options": [
+        "NULL",
+        "hi",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "The method returns the string hi.",
+        "Correct. No keyword means public.",
+        "Only private or protected would block the call."
+      ]
+    },
+    {
+      "id": "constant-through-this",
+      "shape": "distinction",
+      "concept": "php-static-and-class-constants",
+      "twin_of": "class-constant-via-self",
+      "front": "What does this print?\n\nclass Dial {\n    const MAX = 10;\n\n    public function max(): ?int {\n        return $this->MAX;\n    }\n}\nvar_dump((new Dial())->max());",
+      "back": "NULL, after Warning: Undefined property: Dial::$MAX. -> looks for a property; the constant is self::MAX.",
+      "options": [
+        "int(10)",
+        "Error",
+        "NULL"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs self::MAX.",
+        "An undefined property is a Warning, not an Error.",
+        "Correct. There is no property MAX, so the read warns and gives null."
+      ]
+    },
+    {
+      "id": "constant-through-object-scope",
+      "shape": "distinction",
+      "concept": "php-static-and-class-constants",
+      "twin_of": "class-constant-via-self",
+      "front": "What does this print?\n\nclass Dial {\n    const MAX = 10;\n}\n$d = new Dial();\necho $d::MAX;",
+      "back": "10. :: also works on an object: $d::MAX reads the constant of $d's class. What never works for a constant is ->.",
+      "options": [
+        "10",
+        "Error",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. $d::MAX means Dial::MAX here.",
+        ":: accepts an object on its left as well as a class name.",
+        "The constant exists and holds 10."
+      ]
+    },
+    {
+      "id": "typed-constant-checked",
+      "shape": "distinction",
+      "concept": "php-static-and-class-constants",
+      "twin_of": "class-constant-via-self",
+      "front": "What does this print?\n\nclass Limits {\n    public const int MAX = \"ten\";\n}\necho Limits::MAX;",
+      "back": "A fatal error before anything runs: Cannot use string as value for class constant Limits::MAX of type int. Typed class constants (PHP 8.3) are checked when the class is compiled.",
+      "options": [
+        "0",
+        "fatal",
+        "ten"
+      ],
+      "answer": 1,
+      "why": [
+        "PHP does not convert the string to 0.",
+        "Correct. The declared type int rejects the string.",
+        "The type is enforced; the string is never stored."
+      ]
+    },
+    {
+      "id": "static-property-shared",
+      "shape": "distinction",
+      "concept": "php-static-and-class-constants",
+      "twin_of": "static-factory-from-string",
+      "front": "What does this print?\n\nclass Hit {\n    public static int $count = 0;\n\n    public function __construct() {\n        self::$count++;\n    }\n}\nnew Hit();\nnew Hit();\nnew Hit();\necho Hit::$count;",
+      "back": "3. A static property has one value for the whole class, so each constructor call adds to the same counter.",
+      "options": [
+        "1",
+        "0",
+        "3"
+      ],
+      "answer": 2,
+      "why": [
+        "That would be a per-object property.",
+        "Each new Hit() runs the constructor.",
+        "Correct. One shared counter, bumped three times."
+      ]
+    },
+    {
+      "id": "non-static-called-statically",
+      "shape": "distinction",
+      "concept": "php-static-and-class-constants",
+      "twin_of": "static-factory-from-string",
+      "front": "What does this print?\n\nclass Point {\n    public function __construct(public int $x) {}\n\n    public function fromString(string $s): Point {\n        return new Point((int) $s);\n    }\n}\necho Point::fromString(\"3\")->x;",
+      "back": "An Error stops the script: Non-static method Point::fromString() cannot be called statically. A method called on the class must be declared static.",
+      "options": [
+        "Error",
+        "3",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Without static the method needs an object.",
+        "That needs public static function fromString.",
+        "The call fails before any value is returned."
+      ]
+    },
+    {
+      "id": "use-is-only-an-alias",
+      "shape": "distinction",
+      "concept": "php-namespaces",
+      "twin_of": "use-imports-class",
+      "front": "What does this print?\n\nnamespace App;\n\nuse App\\Models\\Invoice;\n\necho \"ok\";",
+      "back": "ok. use only makes Invoice a short name for App\\Models\\Invoice. Nothing is loaded and nothing is checked until the code actually uses the class.",
+      "options": [
+        "Warning",
+        "ok",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "PHP does not look for the class at the use line.",
+        "Correct. An unused import of a missing class costs nothing.",
+        "Only new Invoice() or another use of the class would fail."
+      ]
+    },
+    {
+      "id": "function-falls-back",
+      "shape": "distinction",
+      "concept": "php-namespaces",
+      "twin_of": "use-imports-class",
+      "front": "What does this print?\n\nnamespace App;\n\necho strlen(\"abc\");",
+      "back": "3. App\\strlen does not exist, so the call falls back to the global strlen. Functions and constants fall back; classes do not.",
+      "options": [
+        "Error",
+        "0",
+        "3"
+      ],
+      "answer": 2,
+      "why": [
+        "A missing function in a namespace falls back to the global one.",
+        "strlen counts the 3 bytes.",
+        "Correct. The global function is found by fallback."
+      ]
+    },
+    {
+      "id": "class-does-not-fall-back",
+      "shape": "distinction",
+      "concept": "php-namespaces",
+      "twin_of": "global-class-leading-backslash",
+      "front": "What does this print?\n\nnamespace {\n    class Money {}\n}\nnamespace App {\n    $m = new Money();\n    echo \"made\";\n}",
+      "back": "An Error stops the script: Class \"App\\Money\" not found. A bare class name is read in the current namespace; write new \\Money().",
+      "options": [
+        "Error",
+        "made",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Classes have no global fallback.",
+        "That needs new \\Money() or use Money;.",
+        "new either makes an object or fails."
+      ]
+    },
+    {
+      "id": "global-clamp-collision",
+      "shape": "distinction",
+      "concept": "php-namespaces",
+      "twin_of": "global-class-leading-backslash",
+      "front": "What does this print?\n\nfunction clamp(int $n, int $lo, int $hi): int {\n    return $n < $lo ? $lo : ($n > $hi ? $hi : $n);\n}\necho clamp(5, 1, 3);",
+      "back": "A fatal error: Cannot redeclare function clamp(). PHP 8.6 added a global clamp(), so this unnamespaced helper now collides with it. Inside namespace App it would be App\\clamp and run.",
+      "options": [
+        "5",
+        "fatal",
+        "3"
+      ],
+      "answer": 1,
+      "why": [
+        "Nothing runs; the file does not compile.",
+        "Correct. The global name is taken by PHP 8.6.",
+        "This would print 3 inside a namespace, or before PHP 8.6."
+      ]
+    },
+    {
+      "id": "include-missing-goes-on",
+      "shape": "distinction",
+      "concept": "php-include-and-autoload",
+      "twin_of": "require-once-helper-file",
+      "front": "What does this print?\n\n$r = include 'missing.php';\nvar_dump($r);\necho \"after\";",
+      "back": "Two Warnings (Failed to open stream, Failed opening 'missing.php' for inclusion), then bool(false) and after. include only warns and returns false.",
+      "options": [
+        "an Error",
+        "NULL, after",
+        "false, after"
+      ],
+      "answer": 2,
+      "why": [
+        "That is require: a missing file stops it.",
+        "include reports failure with false, not null.",
+        "Correct. include warns, gives false and the script goes on."
+      ]
+    },
+    {
+      "id": "require-missing-stops",
+      "shape": "distinction",
+      "concept": "php-include-and-autoload",
+      "twin_of": "require-once-helper-file",
+      "front": "What does this print?\n\nrequire 'missing.php';\necho \"after\";",
+      "back": "A Warning, then a fatal Error: Failed opening required 'missing.php'. after is never printed; require stops the script.",
+      "options": [
+        "Error",
+        "after",
+        "false"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. require turns a missing file into an Error.",
+        "That is what include would do, after its warnings.",
+        "require does not return false; it stops."
+      ]
+    },
+    {
+      "id": "require-once-second-time",
+      "shape": "distinction",
+      "concept": "php-include-and-autoload",
+      "twin_of": "require-once-helper-file",
+      "front": "What does this print?\n\n// h.php holds: <?php return 42;\nvar_dump(require_once 'h.php');\nvar_dump(require_once 'h.php');",
+      "back": "int(42) then bool(true). The first call runs the file and gets its return value; the second skips the file and only reports true.",
+      "options": [
+        "true, true",
+        "42, true",
+        "42, 42"
+      ],
+      "answer": 1,
+      "why": [
+        "The first call runs the file and returns its value.",
+        "Correct. Already loaded: skipped, true.",
+        "The file does not run a second time."
+      ]
+    },
+    {
+      "id": "use-loads-nothing",
+      "shape": "distinction",
+      "concept": "php-include-and-autoload",
+      "twin_of": "autoloader-closure-psr4",
+      "front": "What does this print?\n\nuse App\\Models\\User;\n\n$asked = [];\nspl_autoload_register(function (string $class) use (&$asked): void {\n    $asked[] = $class;\n});\necho count($asked);",
+      "back": "0. The autoloader runs only when a class is actually needed, such as new User(); a use line just shortens a name.",
+      "options": [
+        "1",
+        "Error",
+        "0"
+      ],
+      "answer": 2,
+      "why": [
+        "use never triggers loading.",
+        "Registering a loader and importing a name both succeed.",
+        "Correct. No class was used, so nothing was loaded."
+      ]
+    },
+    {
+      "id": "nullsafe-skips-arguments",
+      "shape": "distinction",
+      "concept": "php-nullsafe",
+      "twin_of": "nullsafe-chain-rewrite",
+      "front": "What does this print?\n\n$order = null;\n$n = 0;\n$order?->customer($n++);\necho $n;",
+      "back": "0. $order is null, so ?-> skips the whole call, and its arguments are never evaluated: $n++ does not run.",
+      "options": [
+        "0",
+        "1",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The short-circuit covers the arguments too.",
+        "The argument would be evaluated only if the call happened.",
+        "?-> on null gives null instead of failing."
+      ]
+    },
+    {
+      "id": "and-gives-bool",
+      "shape": "distinction",
+      "concept": "php-nullsafe",
+      "twin_of": "nullsafe-chain-rewrite",
+      "front": "What does this print?\n\nclass Customer {\n    public function __construct(public ?string $email) {}\n}\n$c = new Customer(\"a@b\");\n$e = $c && $c->email;\nvar_dump($e);",
+      "back": "bool(true). PHP's && always returns a boolean, never one of its operands as Python's and does.",
+      "options": [
+        "NULL",
+        "bool(true)",
+        "\"a@b\""
+      ],
+      "answer": 1,
+      "why": [
+        "Neither side is null here.",
+        "Correct. Both sides are truthy, so && gives true.",
+        "That is Python's and; PHP's && gives a bool."
+      ]
+    },
+    {
+      "id": "nullsafe-write-context",
+      "shape": "distinction",
+      "concept": "php-nullsafe",
+      "twin_of": "nullsafe-chain-rewrite",
+      "front": "What does this print?\n\n$order = null;\n$order?->buyer = null;\necho \"done\";",
+      "back": "A fatal error before anything runs: Can't use nullsafe operator in write context. ?-> only reads.",
+      "options": [
+        "done",
+        "NULL",
+        "fatal"
+      ],
+      "answer": 2,
+      "why": [
+        "The file never runs, so nothing is printed.",
+        "There is no value: the code does not compile.",
+        "Correct. Assigning through ?-> does not compile."
+      ]
+    },
+    {
+      "id": "coalesce-method-call-error",
+      "shape": "distinction",
+      "concept": "php-nullsafe",
+      "twin_of": "nullsafe-with-coalesce-default",
+      "front": "What does this print?\n\n$order = null;\necho $order->customer()->email ?? \"none\";",
+      "back": "An Error stops the script: Call to a member function customer() on null. ?? does not protect a method call; write $order?->customer()?->email ?? \"none\".",
+      "options": [
+        "Error",
+        "none",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The call on null fails before ?? can help.",
+        "That needs ?-> before customer().",
+        "The script stops; nothing is echoed."
+      ]
+    },
+    {
+      "id": "coalesce-property-read",
+      "shape": "distinction",
+      "concept": "php-nullsafe",
+      "twin_of": "nullsafe-with-coalesce-default",
+      "front": "What does this print?\n\n$order = null;\necho $order->buyer->email ?? \"none\";",
+      "back": "none. ?? protects property and array reads along its left side, even through null, with no Warning. Only method calls need ?->.",
+      "options": [
+        "NULL",
+        "none",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "?? replaces the null with \"none\".",
+        "Correct. Property reads under ?? are safe.",
+        "Only a method call on null is an Error here."
+      ]
+    },
+    {
+      "id": "decode-default-object",
+      "shape": "distinction",
+      "concept": "php-json",
+      "twin_of": "json-decode-assoc-array",
+      "front": "What does this print?\n\n$d = json_decode('{\"a\": 1}');\necho $d[\"a\"];",
+      "back": "An Error stops the script: Cannot use object of type stdClass as array. Without true as the second argument, a JSON object becomes an object, read as $d->a.",
+      "options": [
+        "1",
+        "NULL",
+        "Error"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs json_decode($s, true).",
+        "The read fails rather than giving null.",
+        "Correct. The decoded value is a stdClass object."
+      ]
+    },
+    {
+      "id": "empty-object-round-trip",
+      "shape": "distinction",
+      "concept": "php-json",
+      "twin_of": "json-decode-assoc-array",
+      "front": "What does this print?\n\necho json_encode(json_decode('{}', true));",
+      "back": "[]. Decoded with true, {} becomes an empty array, and an empty array encodes as a list. The object-ness is lost.",
+      "options": [
+        "[]",
+        "{}",
+        "null"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. [] and {} both decode to the same empty array.",
+        "That would need the object form, json_decode('{}').",
+        "{} is valid JSON, so the decode does not fail."
+      ]
+    },
+    {
+      "id": "invalid-json-null",
+      "shape": "distinction",
+      "concept": "php-json",
+      "twin_of": "json-decode-assoc-array",
+      "front": "What does this print?\n\nvar_dump(json_decode('{bad}', true));",
+      "back": "NULL. Invalid JSON gives null, with no Warning and no exception, unless you pass JSON_THROW_ON_ERROR.",
+      "options": [
+        "false",
+        "NULL",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "json_decode reports failure with null, not false.",
+        "Correct. Failure is a silent null.",
+        "Only JSON_THROW_ON_ERROR makes it throw."
+      ]
+    },
+    {
+      "id": "filter-encode-object",
+      "shape": "distinction",
+      "concept": "php-json",
+      "twin_of": "json-encode-filtered-list",
+      "front": "What does this print?\n\necho json_encode(array_filter([0, 5]));",
+      "back": "{\"1\":5}. array_filter drops the 0 but keeps key 1 for the 5. Keys that are not 0, 1, 2... make a JSON object.",
+      "options": [
+        "[5]",
+        "[0,5]",
+        "{\"1\":5}"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs array_values before json_encode.",
+        "array_filter removes the falsy 0.",
+        "Correct. The kept key 1 makes an object."
+      ]
+    },
+    {
+      "id": "gap-key-object",
+      "shape": "distinction",
+      "concept": "php-json",
+      "twin_of": "json-encode-filtered-list",
+      "front": "What does this print?\n\necho json_encode([1 => \"a\"]);",
+      "back": "{\"1\":\"a\"}. A list must start at key 0; an array whose only key is 1 becomes a JSON object.",
+      "options": [
+        "{\"1\":\"a\"}",
+        "[\"a\"]",
+        "{\"0\":\"a\"}"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The keys decide list or object.",
+        "json_encode does not renumber keys.",
+        "The key 1 is kept as it is."
+      ]
+    },
+    {
+      "id": "missing-file-false",
+      "shape": "distinction",
+      "concept": "php-files-and-streams",
+      "twin_of": "write-then-read-lines",
+      "front": "What does this print?\n\nvar_dump(file_get_contents('missing.txt'));",
+      "back": "Warning: file_get_contents(): Failed to open stream: No such file or directory, then bool(false). No exception: check the result with === false.",
+      "options": [
+        "Error",
+        "bool(false)",
+        "string(0)"
+      ],
+      "answer": 1,
+      "why": [
+        "PHP does not throw here, unlike Python's FileNotFoundError.",
+        "Correct. A Warning and false; the script goes on.",
+        "An empty string would mean an empty file that exists."
+      ]
+    },
+    {
+      "id": "file-keeps-newline",
+      "shape": "distinction",
+      "concept": "php-files-and-streams",
+      "twin_of": "write-then-read-lines",
+      "front": "What does this print?\n\n// list.txt holds \"a\\nb\\n\"\n$lines = file('list.txt');\necho strlen($lines[0]);",
+      "back": "2. Each element of file() keeps its \"\\n\", so $lines[0] is \"a\\n\". FILE_IGNORE_NEW_LINES would make it 1.",
+      "options": [
+        "1",
+        "4",
+        "2"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs FILE_IGNORE_NEW_LINES.",
+        "file() splits the text into lines; $lines[0] is only the first.",
+        "Correct. \"a\" plus its line ending."
+      ]
+    },
+    {
+      "id": "put-contents-replaces",
+      "shape": "distinction",
+      "concept": "php-files-and-streams",
+      "twin_of": "write-then-read-lines",
+      "front": "What does this print?\n\n$p = sys_get_temp_dir() . \"/t.txt\";\nfile_put_contents($p, \"one \");\nfile_put_contents($p, \"two\");\necho file_get_contents($p);",
+      "back": "two. Without FILE_APPEND, file_put_contents replaces the whole file each time.",
+      "options": [
+        "two",
+        "one two",
+        "one"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The second write replaced the first.",
+        "That needs FILE_APPEND on the second call.",
+        "The second call wrote after the first."
+      ]
+    },
+    {
+      "id": "fgets-false-at-end",
+      "shape": "distinction",
+      "concept": "php-files-and-streams",
+      "twin_of": "fgets-loop-line-count",
+      "front": "What does this print?\n\n// log.txt holds \"a\\nb\\n\"\n$h = fopen('log.txt', 'r');\nfgets($h);\nfgets($h);\nvar_dump(fgets($h) === false);\nfclose($h);",
+      "back": "bool(true). After the last line, fgets returns false. That is why the loop condition is fgets(...) !== false.",
+      "options": [
+        "Error",
+        "bool(true)",
+        "bool(false)"
+      ],
+      "answer": 1,
+      "why": [
+        "Reading past the end is not an error.",
+        "Correct. Two lines read, then false.",
+        "There is no third line, so fgets gives false."
+      ]
+    },
+    {
+      "id": "foreach-over-handle",
+      "shape": "distinction",
+      "concept": "php-files-and-streams",
+      "twin_of": "fgets-loop-line-count",
+      "front": "What does this print?\n\n// log.txt holds \"a\\nb\\n\"\n$h = fopen('log.txt', 'r');\n$n = 0;\nforeach ($h as $line) {\n    $n++;\n}\necho $n;",
+      "back": "Warning: foreach() argument must be of type array|object, resource given, then 0. A handle is not iterable; loop with fgets.",
+      "options": [
+        "2",
+        "Error",
+        "0"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's for line in f; PHP needs fgets.",
+        "It is a Warning, so the script goes on and prints 0.",
+        "Correct. foreach warns and the body never runs."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>max and key — reference</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Reference · Python fluency</p>
+<h1>max and key</h1>
+<p class="standfirst">The loop, the two questions, the four shapes, and the rules. Built to be
+reread in sixty seconds, and to print on one page. The lessons explain each line:
+<a href="../lessons/0002-max-is-a-loop.html">02</a> ·
+<a href="../lessons/0003-hand-over-the-function.html">03</a> ·
+<a href="../lessons/0004-how-python-compares.html">04</a> ·
+<a href="../lessons/0005-the-max-family.html">05</a>.</p>
+
+<h2>The loop inside max</h2>
+
+<pre><code><span class="tok-key">for</span> item <span class="tok-key">in</span> items:              <span class="tok-com"># walk: one item at a time</span>
+    value = key(item)           <span class="tok-com"># ask: key gets ONE item</span>
+    <span class="tok-key">if</span> first <span class="tok-key">or</span> value &gt; best_value:   <span class="tok-com"># strict &gt;: on a tie, the first stays</span>
+        best_item, best_value = item, value
+<span class="tok-key">return</span> best_item                <span class="tok-com"># the ITEM comes back, not the value</span></code></pre>
+
+<h2>Two questions, then four shapes</h2>
+
+<p class="callout"><strong>What do I want back?</strong> That is what you walk.
+<strong>What decides who wins?</strong> That is what the key returns.</p>
+
+<table>
+<thead><tr><th></th><th>Want back vs decides</th><th>Code</th><th>Example → result</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>same, already there</td><td><code>max(things)</code></td><td><code>max([4, 9, 2])</code> → <code>9</code></td></tr>
+<tr><td>B</td><td>same, compute it</td><td><code>max(f(x) for x in items)</code></td><td><code>max(len(w) for w in words)</code> → <code>6</code></td></tr>
+<tr><td>C</td><td>different</td><td><code>max(items, key=f)</code></td><td><code>max(words, key=len)</code> → <code>'banana'</code></td></tr>
+<tr><td>D</td><td>different, want a part</td><td><code>max(items, key=f)[i]</code></td><td><code>max(people, key=lambda p: p[1])[0]</code> → <code>'Bo'</code></td></tr>
+</tbody>
+</table>
+
+<h2>What goes after key=</h2>
+
+<p>A <strong>function with one input</strong>. Hand it over, do not call it: <code>key=len</code>,
+never <code>key=len(w)</code>.</p>
+
+<table>
+<thead><tr><th>Kind</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>built-in by name</td><td><code>key=len</code> · <code>key=abs</code></td></tr>
+<tr><td>method through its type</td><td><code>key=str.lower</code></td></tr>
+<tr><td>method of one object</td><td><code>key=d.get</code></td></tr>
+<tr><td>lambda, one parameter</td><td><code>key=lambda p: p[1]</code> (tuple → index inside)</td></tr>
+</tbody>
+</table>
+
+<h2>How &gt; compares</h2>
+
+<ul>
+<li><strong>Strings:</strong> letter by letter by code point. <code>A–Z</code> = 65–90,
+<code>a–z</code> = 97–122, so all uppercase &lt; all lowercase. Case-blind:
+<code>key=str.lower</code>.</li>
+<li><strong>Tuples:</strong> position by position; the next position only on a tie.</li>
+<li><strong>Tie-break:</strong> return a tuple key, main rule first. Prefer the smaller number in one
+position: minus sign on that position only. <code>key=lambda s: (s[1], -s[2])</code></li>
+<li><strong>Last of a tie:</strong> index as the tie-breaker. <code>max(range(len(a)), key=lambda i:
+(a[i], i))</code> · for <code>min</code>: <code>(a[i], -i)</code></li>
+<li><strong>Cannot compare:</strong> <code>None</code> or mixed types → <code>TypeError</code>.</li>
+</ul>
+
+<h2>The family</h2>
+
+<table>
+<thead><tr><th>Need</th><th>Tool</th></tr></thead>
+<tbody>
+<tr><td>smallest</td><td><code>min(...)</code>, same key and default</td></tr>
+<tr><td>empty might happen</td><td><code>max(items, default=None)</code> (collection form only)</td></tr>
+<tr><td>generator + another argument</td><td><code>max((len(w) for w in words), default=0)</code></td></tr>
+<tr><td>fixed values + a list</td><td><code>max(a, b, *extras)</code></td></tr>
+<tr><td>top n / bottom n</td><td><code>heapq.nlargest(n, items, key=f)</code> / <code>nsmallest</code></td></tr>
+<tr><td>clamp into lo..hi</td><td><code>max(lo, min(x, hi))</code></td></tr>
+</tbody>
+</table>
+
+<h2>Error → cause</h2>
+
+<table>
+<thead><tr><th>Message contains</th><th>Cause</th></tr></thead>
+<tbody>
+<tr><td><code>'&gt;' not supported … 'function'</code></td><td>a function is being compared: <code>lambda w: len</code>, or <code>key=</code> forgotten</td></tr>
+<tr><td><code>NameError: name 'lower'</code></td><td>method without its type: use <code>str.lower</code></td></tr>
+<tr><td><code>bad operand type for unary -</code></td><td>minus on a function or a string</td></tr>
+<tr><td><code>missing … positional argument</code></td><td>lambda has more than one parameter</td></tr>
+<tr><td><code>iterable argument is empty</code></td><td>empty input: add <code>default=</code></td></tr>
+<tr><td><code>Cannot specify a default</code></td><td><code>default</code> with separate values</td></tr>
+<tr><td><code>must be parenthesized</code></td><td>generator beside another argument: add brackets</td></tr>
+</tbody>
+</table>
+
+<p class="small">Every example on this sheet is executed by <code>lessons/checks/max_and_key.py</code>.
+Source of truth: <a href="https://docs.python.org/3/library/functions.html#max">docs.python.org —
+max()</a> and <a href="https://docs.python.org/3/howto/sorting.html#key-functions">Sorting HOWTO —
+Key Functions</a>.</p>
+
+</div>
+</body>
+</html>

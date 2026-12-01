@@ -1,0 +1,1329 @@
+[
+  {
+    "id": "longest-unique-substring",
+    "atom_id": 68,
+    "prompt": "Write a function that returns the length of the longest substring with no repeating characters.",
+    "withheld": [
+      {
+        "key": "repeat_outside_window",
+        "critical": true,
+        "asserts": [
+          3
+        ],
+        "reveal": "A character can repeat outside the current window. The window's left edge must never move backwards."
+      },
+      {
+        "key": "all_same_character",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "The input may be a single character repeated, where the answer is 1 rather than 0."
+      },
+      {
+        "key": "answer_is_a_length",
+        "critical": false,
+        "asserts": [
+          0,
+          2
+        ],
+        "reveal": "Return the length of the substring, not the substring itself."
+      }
+    ],
+    "red_herring_pool": [
+      "case_sensitivity",
+      "unicode_normalisation",
+      "whitespace_handling",
+      "input_may_be_none",
+      "very_long_input_performance",
+      "return_type_must_be_int"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "length_of_longest",
+      "max_unique_len",
+      "no_repeat_len"
+    ]
+  },
+  {
+    "id": "bounded-knapsack",
+    "atom_id": 92,
+    "prompt": "Write a function that returns the maximum total value of items whose weights fit within a capacity.",
+    "withheld": [
+      {
+        "key": "each_item_at_most_once",
+        "critical": true,
+        "asserts": [
+          3
+        ],
+        "reveal": "Each item may be used at most once. Reusing an item would score higher and be wrong."
+      },
+      {
+        "key": "nothing_fits",
+        "critical": true,
+        "asserts": [
+          2
+        ],
+        "reveal": "No item may fit within the capacity, in which case the answer is 0."
+      },
+      {
+        "key": "value_not_weight",
+        "critical": false,
+        "asserts": [
+          0,
+          1
+        ],
+        "reveal": "Maximise total value, not total weight or item count."
+      }
+    ],
+    "red_herring_pool": [
+      "weights_may_be_negative",
+      "capacity_is_a_float",
+      "items_are_pre_sorted",
+      "must_return_the_chosen_items",
+      "ties_broken_by_index",
+      "input_lists_may_differ_in_length"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "zero_one_knapsack",
+      "knapsack_01",
+      "max_value",
+      "best_value"
+    ]
+  },
+  {
+    "id": "vector-store-topk",
+    "atom_id": 194,
+    "prompt": "Write a class that stores documents with embedding vectors and returns the closest matches to a query vector.",
+    "withheld": [
+      {
+        "key": "ranked_highest_first",
+        "critical": true,
+        "asserts": [
+          0,
+          1
+        ],
+        "reveal": "Results are ranked by similarity, highest first — not by insertion order."
+      },
+      {
+        "key": "exactly_k_results",
+        "critical": true,
+        "asserts": [
+          2,
+          3
+        ],
+        "reveal": "Return exactly k results, excluding everything ranked below them."
+      },
+      {
+        "key": "cosine_not_euclidean",
+        "critical": true,
+        "asserts": [
+          4
+        ],
+        "reveal": "Rank by cosine similarity, so vector magnitude does not affect the ordering."
+      }
+    ],
+    "red_herring_pool": [
+      "vectors_may_have_different_lengths",
+      "k_may_exceed_the_stored_count",
+      "duplicate_texts_are_allowed",
+      "must_support_deletion",
+      "vectors_are_pre_normalised",
+      "search_must_be_thread_safe"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": []
+  },
+  {
+    "id": "sw-01-fixed-window-sum",
+    "atom_id": 406,
+    "prompt": "Write a function that returns the largest sum of k consecutive elements of nums.",
+    "withheld": [
+      {
+        "key": "values_may_be_negative",
+        "critical": true,
+        "asserts": [
+          2
+        ],
+        "reveal": "Values may be negative, so the best sum can be negative. Starting `best` at 0 is wrong."
+      },
+      {
+        "key": "k_may_exceed_length",
+        "critical": true,
+        "asserts": [
+          4
+        ],
+        "reveal": "k may be larger than the array, in which case there is no window at all; return 0."
+      },
+      {
+        "key": "answer_is_the_sum",
+        "critical": false,
+        "asserts": [
+          0,
+          1,
+          3
+        ],
+        "reveal": "Return the sum itself, not the index where the window starts."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "max_window_sum",
+      "highest_k_sum"
+    ]
+  },
+  {
+    "id": "sw-02-first-window-above",
+    "atom_id": 407,
+    "prompt": "Write a function that returns the index where the first window of size k whose average is at least t begins.",
+    "withheld": [
+      {
+        "key": "none_found_sentinel",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "There may be no such window. Return -1, not 0 -- 0 is a legitimate answer."
+      },
+      {
+        "key": "index_not_value",
+        "critical": true,
+        "asserts": [
+          2
+        ],
+        "reveal": "Return the starting INDEX of the window, not its average or its sum."
+      },
+      {
+        "key": "average_not_sum",
+        "critical": false,
+        "asserts": [
+          0,
+          3,
+          4
+        ],
+        "reveal": "The threshold is on the AVERAGE, not the total."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "first_window_above",
+      "earliest_run_index"
+    ]
+  },
+  {
+    "id": "sw-03-distinct-per-window",
+    "atom_id": 408,
+    "prompt": "Write a function that returns, for each window of size k, how many distinct values it contains.",
+    "withheld": [
+      {
+        "key": "counts_must_be_evicted",
+        "critical": true,
+        "asserts": [
+          0,
+          3
+        ],
+        "reveal": "When a value leaves the window its count must be removed once it reaches zero, or the distinct count stays too high."
+      },
+      {
+        "key": "answer_is_a_list",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "Return one number per window, as a list -- not a single total."
+      },
+      {
+        "key": "repeats_count_once",
+        "critical": false,
+        "asserts": [
+          2,
+          4
+        ],
+        "reveal": "A value appearing twice inside a window counts as one distinct value."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "distinct_per_window",
+      "block_distinct_counts"
+    ]
+  },
+  {
+    "id": "sw-04-longest-with-k-zeros",
+    "atom_id": 409,
+    "prompt": "Write a function that returns the length of the longest contiguous run containing at most k zeros.",
+    "withheld": [
+      {
+        "key": "k_may_be_zero",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "k may be 0, meaning no zero is allowed in the window at all."
+      },
+      {
+        "key": "counter_must_decrease",
+        "critical": true,
+        "asserts": [
+          0,
+          3
+        ],
+        "reveal": "When the left edge advances past a zero, the zero count must be decreased. Moving left alone is not enough."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          2,
+          4
+        ],
+        "reveal": "The input may be empty, in which case the answer is 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_with_k_zeros",
+      "max_run_allowing"
+    ]
+  },
+  {
+    "id": "sw-05-count-sum-at-most",
+    "atom_id": 410,
+    "prompt": "Write a function that returns how many contiguous subarrays of nums have a sum of at most t. All values are positive.",
+    "withheld": [
+      {
+        "key": "shrink_until_valid",
+        "critical": true,
+        "asserts": [
+          0,
+          2
+        ],
+        "reveal": "A single arriving element may require the left edge to advance several times. Repair the window in a loop, not with one step."
+      },
+      {
+        "key": "count_every_subarray",
+        "critical": true,
+        "asserts": [
+          1,
+          3
+        ],
+        "reveal": "Each right edge contributes one subarray per valid start, not one subarray in total."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          4
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "count_sum_at_most",
+      "number_of_bounded"
+    ]
+  },
+  {
+    "id": "sw-06-longest-k-distinct",
+    "atom_id": 411,
+    "prompt": "Write a function that returns the length of the longest substring containing at most k distinct characters.",
+    "withheld": [
+      {
+        "key": "k_may_be_zero",
+        "critical": true,
+        "asserts": [
+          3
+        ],
+        "reveal": "k may be 0, in which case no character is allowed and the answer is 0."
+      },
+      {
+        "key": "evict_exhausted_keys",
+        "critical": true,
+        "asserts": [
+          0,
+          2
+        ],
+        "reveal": "A character whose count drops to zero must be removed from the table, or the distinct count never falls."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          1,
+          4
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "case_sensitivity",
+      "unicode_normalisation",
+      "whitespace_handling",
+      "input_may_be_none",
+      "very_long_input_performance",
+      "must_return_the_substring_itself"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_k_distinct",
+      "max_run_k_kinds"
+    ]
+  },
+  {
+    "id": "sw-07-longest-unique-step",
+    "atom_id": 412,
+    "prompt": "Write a function that returns the length of the longest substring with no repeating characters. Shrink the window one step at a time rather than jumping.",
+    "withheld": [
+      {
+        "key": "narrow_do_not_reset",
+        "critical": true,
+        "asserts": [
+          2,
+          5
+        ],
+        "reveal": "On a repeat the window must NARROW from the left, not be cleared. Clearing discards valid characters after the repeat."
+      },
+      {
+        "key": "all_same_character",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "The input may be one character repeated, where the answer is 1 rather than 0."
+      },
+      {
+        "key": "answer_is_a_length",
+        "critical": false,
+        "asserts": [
+          0,
+          3,
+          4
+        ],
+        "reveal": "Return the length of the substring, not the substring itself."
+      }
+    ],
+    "red_herring_pool": [
+      "case_sensitivity",
+      "unicode_normalisation",
+      "whitespace_handling",
+      "input_may_be_none",
+      "very_long_input_performance",
+      "must_return_the_substring_itself"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_unique_while",
+      "max_distinct_run"
+    ]
+  },
+  {
+    "id": "sw-08-longest-unique-jump",
+    "atom_id": 413,
+    "prompt": "Write a function that returns the length of the longest substring with no repeating characters. Use a table of last-seen positions and move the left edge directly.",
+    "withheld": [
+      {
+        "key": "repeat_outside_window",
+        "critical": true,
+        "asserts": [
+          3,
+          4
+        ],
+        "reveal": "A character can repeat OUTSIDE the current window. The left edge must never move backwards -- only skip a repeat still inside it."
+      },
+      {
+        "key": "all_same_character",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "The input may be one character repeated, where the answer is 1 rather than 0."
+      },
+      {
+        "key": "answer_is_a_length",
+        "critical": false,
+        "asserts": [
+          0,
+          2,
+          5
+        ],
+        "reveal": "Return the length of the substring, not the substring itself."
+      }
+    ],
+    "red_herring_pool": [
+      "case_sensitivity",
+      "unicode_normalisation",
+      "whitespace_handling",
+      "input_may_be_none",
+      "very_long_input_performance",
+      "must_return_the_substring_itself"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_unique_jump",
+      "best_run_by_index"
+    ]
+  },
+  {
+    "id": "sw-09-longest-after-replace",
+    "atom_id": 414,
+    "prompt": "Write a function that returns the length of the longest run of a single repeated character obtainable by replacing at most k characters.",
+    "withheld": [
+      {
+        "key": "track_the_window_maximum",
+        "critical": true,
+        "asserts": [
+          0,
+          2
+        ],
+        "reveal": "Validity depends on the MOST FREQUENT character in the window, not on the count of the character that just arrived."
+      },
+      {
+        "key": "k_may_be_zero",
+        "critical": true,
+        "asserts": [
+          3
+        ],
+        "reveal": "k may be 0, meaning no replacement is allowed; the answer is then the longest existing run."
+      },
+      {
+        "key": "answer_is_a_length",
+        "critical": false,
+        "asserts": [
+          1,
+          4,
+          5
+        ],
+        "reveal": "Return the length, not the resulting string."
+      }
+    ],
+    "red_herring_pool": [
+      "case_sensitivity",
+      "unicode_normalisation",
+      "whitespace_handling",
+      "input_may_be_none",
+      "very_long_input_performance",
+      "must_return_the_substring_itself"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_after_replace",
+      "max_same_with_swaps"
+    ]
+  },
+  {
+    "id": "sw-10-shortest-sum-at-least",
+    "atom_id": 415,
+    "prompt": "Write a function that returns the length of the shortest contiguous subarray whose sum is at least t. All values are positive.",
+    "withheld": [
+      {
+        "key": "record_while_still_valid",
+        "critical": true,
+        "asserts": [
+          0,
+          4
+        ],
+        "reveal": "Measure the window while it still satisfies the condition -- inside the shrink loop, not after it."
+      },
+      {
+        "key": "impossible_returns_zero",
+        "critical": true,
+        "asserts": [
+          2
+        ],
+        "reveal": "It may be impossible to reach t at all. Return 0 in that case, not infinity."
+      },
+      {
+        "key": "shortest_not_longest",
+        "critical": false,
+        "asserts": [
+          1,
+          3
+        ],
+        "reveal": "Minimise the length; do not maximise it."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "shortest_sum_at_least",
+      "tightest_run_over"
+    ]
+  },
+  {
+    "id": "sw-11-shortest-covering",
+    "atom_id": 416,
+    "prompt": "Write a function that returns the length of the shortest substring of s containing every character of t.",
+    "withheld": [
+      {
+        "key": "repeats_in_t_count",
+        "critical": true,
+        "asserts": [
+          1,
+          2
+        ],
+        "reveal": "If t contains a character twice, the window must contain it twice. This is a multiset requirement, not a set one."
+      },
+      {
+        "key": "impossible_returns_zero",
+        "critical": true,
+        "asserts": [
+          4
+        ],
+        "reveal": "No covering window may exist; return 0 in that case."
+      },
+      {
+        "key": "answer_is_a_length",
+        "critical": false,
+        "asserts": [
+          0,
+          3
+        ],
+        "reveal": "Return the length of the window, not the window itself."
+      }
+    ],
+    "red_herring_pool": [
+      "case_sensitivity",
+      "unicode_normalisation",
+      "whitespace_handling",
+      "input_may_be_none",
+      "very_long_input_performance",
+      "must_return_the_substring_itself"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "shortest_covering",
+      "smallest_run_with_all"
+    ]
+  },
+  {
+    "id": "sw-12-longest-distinct-run",
+    "atom_id": 417,
+    "prompt": "Write a function that returns the length of the longest contiguous run of all-distinct integers.",
+    "withheld": [
+      {
+        "key": "membership_is_enough",
+        "critical": true,
+        "asserts": [
+          0,
+          4
+        ],
+        "reveal": "Only membership matters here -- a set suffices. No index or count is needed."
+      },
+      {
+        "key": "all_same_value",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "Every element may be identical, where the answer is 1 rather than 0."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          2,
+          3
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_distinct_run",
+      "max_no_repeat_block"
+    ]
+  },
+  {
+    "id": "sw-13-longest-at-most-twice",
+    "atom_id": 418,
+    "prompt": "Write a function that returns the length of the longest contiguous run in which no value appears more than twice.",
+    "withheld": [
+      {
+        "key": "counts_not_membership",
+        "critical": true,
+        "asserts": [
+          0,
+          3
+        ],
+        "reveal": "The rule counts copies, so a set cannot express it. You need how MANY, not merely whether."
+      },
+      {
+        "key": "two_is_allowed",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "Exactly two copies is permitted; only a third is a violation."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          2,
+          4
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_at_most_twice",
+      "max_run_pairs_ok"
+    ]
+  },
+  {
+    "id": "sw-14-longest-distinct-jump",
+    "atom_id": 419,
+    "prompt": "Write a function that returns the length of the longest contiguous run of distinct integers, using last-seen positions and moving the left edge directly.",
+    "withheld": [
+      {
+        "key": "repeat_outside_window",
+        "critical": true,
+        "asserts": [
+          0,
+          4
+        ],
+        "reveal": "A value can repeat outside the current window. The left edge must never move backwards."
+      },
+      {
+        "key": "all_same_value",
+        "critical": true,
+        "asserts": [
+          2
+        ],
+        "reveal": "Every element may be identical, where the answer is 1 rather than 0."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          1,
+          3
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_distinct_jump",
+      "max_unique_span"
+    ]
+  },
+  {
+    "id": "sw-15-count-at-most-k",
+    "atom_id": 420,
+    "prompt": "Write a function that returns how many contiguous subarrays contain at most k distinct values.",
+    "withheld": [
+      {
+        "key": "count_every_start",
+        "critical": true,
+        "asserts": [
+          0,
+          1
+        ],
+        "reveal": "Each right edge contributes one subarray per valid start -- that is (right - left + 1), not 1."
+      },
+      {
+        "key": "k_may_be_zero",
+        "critical": true,
+        "asserts": [
+          4
+        ],
+        "reveal": "k may be 0, in which case no subarray qualifies and the answer is 0."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          2,
+          3
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "count_at_most_k_distinct",
+      "count_limited_alphabet"
+    ]
+  },
+  {
+    "id": "sw-16-count-exactly-k",
+    "atom_id": 421,
+    "prompt": "Write a function that returns how many contiguous subarrays contain exactly k distinct values.",
+    "withheld": [
+      {
+        "key": "exactly_is_a_difference",
+        "critical": true,
+        "asserts": [
+          0,
+          1
+        ],
+        "reveal": "'Exactly k' is not directly windowable. Compute atMost(k) - atMost(k-1); no single window maintains 'exactly k'."
+      },
+      {
+        "key": "k_equals_one",
+        "critical": true,
+        "asserts": [
+          2,
+          3
+        ],
+        "reveal": "k may be 1, where every run of a single repeated value contributes many subarrays."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          4
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "count_exactly_k_distinct",
+      "number_with_exactly"
+    ]
+  },
+  {
+    "id": "sw-17-longest-increasing-subsequence",
+    "atom_id": 422,
+    "prompt": "Write a function that returns the length of the longest strictly increasing subsequence. The chosen elements need not be adjacent.",
+    "withheld": [
+      {
+        "key": "not_contiguous",
+        "critical": true,
+        "asserts": [
+          0,
+          4
+        ],
+        "reveal": "A subsequence may SKIP elements. This is not a window problem -- a window requires contiguity."
+      },
+      {
+        "key": "strictly_increasing",
+        "critical": true,
+        "asserts": [
+          2
+        ],
+        "reveal": "Strictly increasing: equal neighbours do not extend the sequence."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          1,
+          3
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_increasing_subsequence",
+      "max_increasing_selection"
+    ]
+  },
+  {
+    "id": "sw-18-has-pair-with-sum",
+    "atom_id": 423,
+    "prompt": "Write a function that returns True if any two distinct positions hold values summing to t.",
+    "withheld": [
+      {
+        "key": "input_is_not_sorted",
+        "critical": true,
+        "asserts": [
+          0,
+          1
+        ],
+        "reveal": "The array is NOT sorted, so converging two pointers is invalid. A hash set of seen values is the technique."
+      },
+      {
+        "key": "two_distinct_positions",
+        "critical": true,
+        "asserts": [
+          5
+        ],
+        "reveal": "An element may not pair with itself; the two positions must differ."
+      },
+      {
+        "key": "answer_is_a_boolean",
+        "critical": false,
+        "asserts": [
+          2,
+          3,
+          4
+        ],
+        "reveal": "Return True or False, not the pair or its indices."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "has_pair_with_sum",
+      "exists_pair_totalling"
+    ]
+  },
+  {
+    "id": "sw-19-count-subarrays-with-sum",
+    "atom_id": 424,
+    "prompt": "Write a function that returns how many contiguous subarrays sum to exactly t.",
+    "withheld": [
+      {
+        "key": "values_may_be_negative",
+        "critical": true,
+        "asserts": [
+          0,
+          2,
+          4
+        ],
+        "reveal": "Values may be NEGATIVE, so the running sum is not monotone and a sliding window cannot work. Use prefix sums in a hash map."
+      },
+      {
+        "key": "count_not_existence",
+        "critical": true,
+        "asserts": [
+          1
+        ],
+        "reveal": "Count every qualifying subarray, not just whether one exists."
+      },
+      {
+        "key": "empty_input",
+        "critical": false,
+        "asserts": [
+          3
+        ],
+        "reveal": "The input may be empty; the answer is then 0."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "count_subarrays_with_sum",
+      "number_summing_to"
+    ]
+  },
+  {
+    "id": "sw-20-recognise-the-shape",
+    "atom_id": 425,
+    "prompt": "Write a function that takes a problem descriptor with keys 'contiguous', 'monotone' and 'goal', and returns which technique applies: 'sliding-window', 'window-difference', or 'not-a-window'.",
+    "withheld": [
+      {
+        "key": "contiguity_is_required",
+        "critical": true,
+        "asserts": [
+          1,
+          4
+        ],
+        "reveal": "A non-contiguous problem is never a window, whatever its goal word says."
+      },
+      {
+        "key": "monotonicity_is_required",
+        "critical": true,
+        "asserts": [
+          2
+        ],
+        "reveal": "Without monotonicity there is no valid shrink rule, so a window cannot apply even when contiguous."
+      },
+      {
+        "key": "exact_needs_the_difference",
+        "critical": false,
+        "asserts": [
+          0,
+          3
+        ],
+        "reveal": "'exact' is solved as atMost(k) - atMost(k-1), reported as 'window-difference'."
+      }
+    ],
+    "red_herring_pool": [
+      "goal_word_decides_it",
+      "longest_always_means_window",
+      "count_is_never_a_window",
+      "sorted_input_matters",
+      "recursion_is_required",
+      "two_pointers_is_a_different_pattern"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "classify",
+      "which_approach"
+    ]
+  },
+  {
+    "id": "sw-21-find-anagrams",
+    "atom_id": 426,
+    "prompt": "Write a function that returns the starting indices of every substring of s that is a rearrangement of p.",
+    "withheld": [
+      {
+        "key": "exact_counts_not_at_least",
+        "critical": true,
+        "asserts": [
+          0,
+          3
+        ],
+        "reveal": "A window must hold EXACTLY p's character counts. A surplus of a needed character is not a match -- 'at least' is the wrong test."
+      },
+      {
+        "key": "matches_may_overlap",
+        "critical": true,
+        "asserts": [
+          1,
+          2
+        ],
+        "reveal": "Matches may overlap; do not skip ahead past a match you just found."
+      },
+      {
+        "key": "answer_is_indices",
+        "critical": false,
+        "asserts": [
+          4,
+          5
+        ],
+        "reveal": "Return the starting indices, as a list, not the matching substrings or their count."
+      }
+    ],
+    "red_herring_pool": [
+      "case_sensitivity",
+      "unicode_normalisation",
+      "whitespace_handling",
+      "input_may_be_none",
+      "very_long_input_performance",
+      "must_return_the_substring_itself"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "find_anagrams",
+      "locate_reorderings"
+    ]
+  },
+  {
+    "id": "sw-22-window-maximums",
+    "atom_id": 427,
+    "prompt": "Write a function that returns a list holding the maximum of each window of size k.",
+    "withheld": [
+      {
+        "key": "expired_max_must_retire",
+        "critical": true,
+        "asserts": [
+          1,
+          2,
+          5
+        ],
+        "reveal": "The maximum can fall OUT of the window. Whatever holds your candidates must retire an index once it is older than the window, or a departed maximum keeps being reported."
+      },
+      {
+        "key": "duplicates_are_not_special",
+        "critical": true,
+        "asserts": [
+          4
+        ],
+        "reveal": "Equal values may repeat. Evict by INDEX (position), never by comparing values -- two equal maxima are distinguishable only by where they are."
+      },
+      {
+        "key": "k_may_exceed_length",
+        "critical": false,
+        "asserts": [
+          0,
+          3,
+          6,
+          7
+        ],
+        "reveal": "k may exceed the array, in which case there is no window and the answer is an empty list."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "window_maximums",
+      "block_highs"
+    ]
+  },
+  {
+    "id": "sw-23-bounded-difference",
+    "atom_id": 428,
+    "prompt": "Write a function that returns the length of the longest contiguous run whose largest and smallest values differ by at most limit.",
+    "withheld": [
+      {
+        "key": "both_extremes_needed",
+        "critical": true,
+        "asserts": [
+          0,
+          2
+        ],
+        "reveal": "Validity depends on the window's MAXIMUM and its MINIMUM together. Comparing each arriving value against one reference point is not enough."
+      },
+      {
+        "key": "limit_may_be_zero",
+        "critical": true,
+        "asserts": [
+          3
+        ],
+        "reveal": "limit may be 0, meaning every value in the run must be identical."
+      },
+      {
+        "key": "answer_is_a_length",
+        "critical": false,
+        "asserts": [
+          1,
+          4,
+          5,
+          6
+        ],
+        "reveal": "Return the length of the run, not the run itself or its range."
+      }
+    ],
+    "red_herring_pool": [
+      "input_may_be_none",
+      "values_may_be_floats",
+      "input_is_pre_sorted",
+      "very_long_input_performance",
+      "must_return_the_window_itself",
+      "unicode_normalisation"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "longest_bounded_difference",
+      "longest_tight_spread"
+    ]
+  },
+  {
+    "id": "second-largest-distinct",
+    "atom_id": 437,
+    "prompt": "Write a function that returns the second-largest number in a list of integers.",
+    "withheld": [
+      {
+        "key": "distinct_not_positional",
+        "critical": true,
+        "asserts": [
+          0,
+          1,
+          6
+        ],
+        "reveal": "Second-largest means the second-largest DISTINCT value. In [5, 5, 3] the answer is 3, not 5."
+      },
+      {
+        "key": "too_few_returns_none",
+        "critical": true,
+        "asserts": [
+          2,
+          3,
+          4
+        ],
+        "reveal": "Fewer than two distinct values is not an error: return None rather than raising."
+      },
+      {
+        "key": "negatives_are_ordinary",
+        "critical": false,
+        "asserts": [
+          5
+        ],
+        "reveal": "The list may be entirely negative, so a zero or numeric-infinity sentinel is wrong."
+      }
+    ],
+    "red_herring_pool": [
+      "list_may_be_none",
+      "input_may_contain_floats",
+      "must_be_sublinear",
+      "must_not_mutate_input",
+      "very_long_input_performance",
+      "return_type_must_be_int",
+      "ties_should_raise"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "second_largest_distinct",
+      "runner_up_value",
+      "second_unique_max"
+    ],
+    "technique": "running-extremes",
+    "variant": "running-extremes/top-two"
+  },
+  {
+    "id": "vp-01-almost-palindrome",
+    "atom_id": 441,
+    "prompt": "Write valid_palindrome(s) that returns True if the string s can be made a palindrome. Do not change this signature:\n\ndef valid_palindrome(s: str) -> bool: ...\n\ns is a string of printable characters. Check the tests for the exact rules.",
+    "withheld": [
+      {
+        "key": "at_most_one_not_exactly_one",
+        "critical": true,
+        "asserts": [
+          0,
+          1,
+          11,
+          12
+        ],
+        "reveal": "At most one deletion — a string that is ALREADY a palindrome qualifies without deleting anything, and one deletion anywhere in the string is allowed."
+      },
+      {
+        "key": "greedy_choice_is_wrong",
+        "critical": true,
+        "asserts": [
+          7,
+          8,
+          9
+        ],
+        "reveal": "At a mismatch, BOTH deletions must be tried. One side matching at the boundary does not mean that side leads to a palindrome."
+      },
+      {
+        "key": "empty_string_is_palindrome",
+        "critical": true,
+        "asserts": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "reveal": "The empty string, any single character, and any two characters are palindromes or become one after a single deletion."
+      },
+      {
+        "key": "no_normalization",
+        "critical": true,
+        "asserts": [
+          13
+        ],
+        "reveal": "Every character counts. Do not fold case and do not skip spaces or punctuation — this is not the alphanumeric variant."
+      },
+      {
+        "key": "two_deletions_is_false",
+        "critical": false,
+        "asserts": [
+          2,
+          10
+        ],
+        "reveal": "A string needing two or more deletions returns False; there is no partial credit for getting closer."
+      }
+    ],
+    "red_herring_pool": [
+      "unicode_normalization",
+      "very_long_input_performance",
+      "s_may_be_none",
+      "deletions_must_be_adjacent",
+      "return_the_deleted_index",
+      "whitespace_trimming"
+    ],
+    "red_herrings_per_attempt": 2,
+    "telling_names": [
+      "check_range_palindrome",
+      "either_deletion_works",
+      "try_both_sides"
+    ],
+    "duration_seconds": 900
+  }
+]

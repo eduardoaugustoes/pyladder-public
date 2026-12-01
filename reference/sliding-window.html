@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding window — reference</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Reference · Sliding window</p>
+<h1>Sliding window</h1>
+<p class="standfirst">The template, the recognition cues, and the four ways it goes wrong. Built to
+be reread in sixty seconds before an interview, and to print on one page.</p>
+
+<h2>Recognise it</h2>
+
+<p>Reach for a window when <strong>all four</strong> hold:</p>
+
+<ul>
+<li>The input is a <strong>sequence</strong> — string, array, list.</li>
+<li>You want a <strong>contiguous</strong> run. (Not contiguous? Not a window.)</li>
+<li>You want the <strong>longest, shortest, or count</strong> of runs satisfying a property.</li>
+<li>The property is <strong>monotone</strong>: extending a bad window cannot make it good again.</li>
+</ul>
+
+<p>Phrases in a problem statement that mean "window": <em>longest substring…</em>, <em>shortest
+subarray…</em>, <em>at most k…</em>, <em>contiguous</em>, <em>consecutive</em>, <em>without
+repeating</em>.</p>
+
+<p class="callout"><strong>The invariant:</strong> everything between <code>left</code> and
+<code>i</code> is always valid. Every line of a window solution exists to preserve that.</p>
+
+<h2>The template</h2>
+
+<pre><code><span class="tok-key">def</span> longest_unique(s):
+    last = {}                    <span class="tok-com"># char → index last seen</span>
+    best = left = 0
+    <span class="tok-key">for</span> i, ch <span class="tok-key">in</span> enumerate(s):
+        <span class="tok-key">if</span> ch <span class="tok-key">in</span> last <span class="tok-key">and</span> last[ch] &gt;= left:
+            left = last[ch] + 1
+        last[ch] = i
+        best = max(best, i - left + 1)
+    <span class="tok-key">return</span> best</code></pre>
+
+<table>
+<tr><th>Line</th><th>Job</th></tr>
+<tr><td class="mono">last = {}</td><td>Where each char was last seen. <em>Where</em>, not <em>whether</em> — that is what allows narrowing.</td></tr>
+<tr><td class="mono">left</td><td>The window's left edge. <strong>Only ever moves forward.</strong></td></tr>
+<tr><td class="mono">&gt;= left</td><td>Is the previous copy still <em>inside</em> the window? If it's behind, it isn't a conflict.</td></tr>
+<tr><td class="mono">last[ch] = i</td><td>Record after the check, not before — you need the old value to compare.</td></tr>
+<tr><td class="mono">i - left + 1</td><td>Current window length. The <code>+1</code> is inclusive of both ends.</td></tr>
+</table>
+
+<h2>The four failure modes</h2>
+
+<table>
+<tr><th>Mistake</th><th>Symptom</th><th>Caught by</th></tr>
+<tr><td><strong>Resetting</strong> the window instead of narrowing it</td><td>Loses valid characters after the repeat — measured on the 06:46 attempt, which returned <code>'pw'</code></td><td class="mono">'pwwkew' → 2</td></tr>
+<tr><td>Omitting <code>&gt;= left</code></td><td><code>left</code> moves backwards; window re-admits excluded chars</td><td class="mono">'abba' → 3</td></tr>
+<tr><td>Updating <code>last[ch]</code> before the check</td><td>Compares a char against itself</td><td class="mono">any repeat</td></tr>
+<tr><td>Off-by-one in <code>i - left + 1</code></td><td>Every answer short by one</td><td class="mono">'a' → 0</td></tr>
+</table>
+
+<h2>Test cases worth memorising</h2>
+
+<table>
+<tr><th class="mono">input</th><th class="mono">answer</th><th>what it catches</th></tr>
+<tr><td class="mono">''</td><td class="mono">0</td><td>empty input</td></tr>
+<tr><td class="mono">'a'</td><td class="mono">1</td><td>off-by-one</td></tr>
+<tr><td class="mono">'bbbbb'</td><td class="mono">1</td><td>all identical — answer is 1, not 0</td></tr>
+<tr><td class="mono">'abcabcbb'</td><td class="mono">3</td><td>the ordinary case</td></tr>
+<tr><td class="mono">'pwwkew'</td><td class="mono">3</td><td><strong>reset vs narrow</strong></td></tr>
+<tr><td class="mono">'abba'</td><td class="mono">2</td><td><strong>left moving backwards</strong></td></tr>
+<tr><td class="mono">'dvdf'</td><td class="mono">3</td><td>same, subtler</td></tr>
+</table>
+
+<h2>Complexity</h2>
+
+<p><strong>Time O(n)</strong> — each index is visited once by <code>i</code>, and
+<code>left</code> only advances, so it moves at most <em>n</em> times in total across the whole
+run. Two pointers, each monotone, never a nested scan.</p>
+
+<p><strong>Space O(k)</strong> where <em>k</em> is the alphabet size — the dict holds at most one
+entry per distinct character.</p>
+
+<div class="callout">
+<p><strong>Saying this in an interview:</strong> "Linear time — <code>left</code> is monotone, so
+it advances at most <em>n</em> times over the whole scan, not per iteration." The monotonicity is
+the part that makes it O(n) rather than O(n²), and naming it is what shows you understand the
+pattern rather than having memorised it.</p>
+</div>
+
+<h2>The variant worth knowing</h2>
+
+<p>When the constraint is <em>"at most k of something"</em>, the shape changes: instead of jumping
+<code>left</code> to a computed index, you shrink it one step at a time in a <code>while</code>
+loop until the window is valid again.</p>
+
+<pre><code><span class="tok-key">while</span> window_is_invalid:
+    shrink_by_one(s[left])
+    left += 1</code></pre>
+
+<p>Same invariant, different mechanism. The jump form works here only because "no repeats" tells
+you <em>exactly</em> where the new left edge must be.</p>
+
+
+<h2>The ladder — twenty-three rungs</h2>
+
+<p>Each isolates exactly <strong>one</strong> new wrinkle. Work them in order; the runner
+handles spacing and interleaving for you:</p>
+
+<pre><code>python3 lessons/ladder.py          <span class="tok-com"># what's next</span>
+python3 lessons/ladder.py status   <span class="tok-com"># the whole ladder</span>
+python3 lessons/ladder.py why 8    <span class="tok-com"># what rung 8 catches</span></code></pre>
+
+<table class="ladder">
+<tr><th class="mono">#</th><th>rung</th><th>the one new wrinkle</th></tr>
+<tr class="band"><td colspan="3">Fixed size</td></tr>
+<tr><td class="mono">01</td><td>Maximum sum of k consecutive</td><td class="small">The window has a fixed width; you add one element and drop one.</td></tr>
+<tr><td class="mono">02</td><td>First average above a threshold</td><td class="small">Same fixed window, but the answer is an index, not a value -- and 'none found' must be distinguishable.</td></tr>
+<tr><td class="mono">03</td><td>Count of distinct in every window of size k</td><td class="small">A fixed window that carries a *counter*: adding is easy, removing must delete the key when its count hits zero.</td></tr>
+<tr class="band"><td colspan="3">Variable · longest</td></tr>
+<tr><td class="mono">04</td><td>Longest run with at most k zeros</td><td class="small">First variable window. The shrink loop: advance `left` until the window is legal again.</td></tr>
+<tr><td class="mono">05</td><td>Count subarrays with sum at most t</td><td class="small">The shrink must run to completion. Here the answer counts EVERY window, so a window left illegal is visible -- with 'longest' it hides.</td></tr>
+<tr><td class="mono">06</td><td>Longest substring with at most k distinct</td><td class="small">The counter dict returns, now inside a variable window: shrink while len(counts) > k, deleting exhausted keys.</td></tr>
+<tr><td class="mono">07</td><td>Longest substring without repeats — while form</td><td class="small">Your own problem, but written with the `while`-shrink instead of the jump. Same answer, different machinery.</td></tr>
+<tr class="band"><td colspan="3">Variable · jump</td></tr>
+<tr><td class="mono">08</td><td>Longest substring without repeats — jump form</td><td class="small">The SAME problem with last-seen indices: `left` jumps straight past the old copy instead of stepping. This is the form that needs `>= left`.</td></tr>
+<tr class="band"><td colspan="3">Variable · longest</td></tr>
+<tr><td class="mono">09</td><td>Longest run after k replacements</td><td class="small">The window's validity depends on a running MAX of counts, not on the counts themselves -- the first genuinely non-obvious invariant.</td></tr>
+<tr class="band"><td colspan="3">Variable · shortest</td></tr>
+<tr><td class="mono">10</td><td>Shortest subarray with sum at least t</td><td class="small">'Shortest' inverts the loop: shrink while the window is still VALID, and record inside the shrink.</td></tr>
+<tr><td class="mono">11</td><td>Shortest window containing all of t</td><td class="small">'Shortest' plus a multiset requirement. A `have`/`need` counter keeps the validity check O(1) instead of comparing dicts.</td></tr>
+<tr class="band"><td colspan="3">What it carries</td></tr>
+<tr><td class="mono">12</td><td>Longest run of distinct numbers — a set is enough</td><td class="small">When you only need membership, a SET suffices. No index, no count.</td></tr>
+<tr><td class="mono">13</td><td>Longest run where each value repeats at most twice</td><td class="small">Counts are needed here, not membership -- a set cannot express 'at most twice'.</td></tr>
+<tr><td class="mono">14</td><td>Longest run with no value repeated — jump form on ints</td><td class="small">The jump form generalised off strings: last-seen indices work for any hashable, and `>= left` is still the load-bearing clause.</td></tr>
+<tr class="band"><td colspan="3">Counting</td></tr>
+<tr><td class="mono">15</td><td>Count subarrays with at most k distinct</td><td class="small">The answer is a COUNT. Each right edge contributes (right - left + 1) subarrays -- one per valid start.</td></tr>
+<tr><td class="mono">16</td><td>Count subarrays with exactly k distinct</td><td class="small">'Exactly' is not directly windowable -- it is not monotone. The trick: atMost(k) - atMost(k-1).</td></tr>
+<tr class="band"><td colspan="3">Matching a target</td></tr>
+<tr><td class="mono">17</td><td>Find every anagram of p in s</td><td class="small">A fixed window matched against a TARGET multiset. The window is compared to something, not merely measured.</td></tr>
+<tr class="band"><td colspan="3">Carrying candidates (monotonic deque)</td></tr>
+<tr><td class="mono">18</td><td>Maximum of every window of size k</td><td class="small">The window must CARRY CANDIDATES, not a summary. A counter cannot answer 'what is the max' once the max leaves; a monotonic deque can.</td></tr>
+<tr><td class="mono">19</td><td>Longest run with max − min at most limit</td><td class="small">TWO monotonic deques at once -- one for the running max, one for the min. Validity now depends on both ends of the window's value range.</td></tr>
+<tr class="band"><td colspan="3">NOT a window</td></tr>
+<tr><td class="mono">20</td><td>Not a window: longest increasing SUBSEQUENCE</td><td class="small">Fails the CONTIGUITY test. A subsequence may skip elements; a window cannot.</td></tr>
+<tr><td class="mono">21</td><td>Not a window: two numbers summing to t, anywhere</td><td class="small">Fails contiguity too, but differently -- the two elements need not be adjacent OR ordered. This is a hash-map problem.</td></tr>
+<tr><td class="mono">22</td><td>Not a window: subarray sum with negatives</td><td class="small">Fails MONOTONICITY, the subtlest of the four. Contiguous, yes -- but extending a window can now make the sum go down.</td></tr>
+<tr><td class="mono">23</td><td>The recogniser: which of these is a window?</td><td class="small">The whole ladder, inverted. You are given the DESCRIPTION and must return the technique -- recognition, not implementation.</td></tr>
+</table>
+
+<p class="callout">Every expected answer in these twenty was produced by <strong>executing</strong>
+a reference solution and cross-checking it against an independent brute-force oracle. Each one
+also passes PyLadder's adversarial gate: a correct solution must pass <em>and</em> a
+plausible-but-wrong one must fail. Four rungs failed that gate on the first attempt and had their
+test cases strengthened — a suite both solutions pass proves nothing.</p>
+
+<h2>Coverage — and what this ladder leaves out</h2>
+
+<p>Measured against the four categories the published taxonomy names
+(<a href="https://www.techinterview.org/post/3233460634/sliding-window-interview-patterns/">techinterview.org</a>):</p>
+
+<table>
+<tr><th>Industry category</th><th>Rungs</th><th></th></tr>
+<tr><td>Fixed-size window</td><td class="mono">1–3, 17</td><td class="pass">covered</td></tr>
+<tr><td>Variable expand / contract</td><td class="mono">4–9</td><td class="pass">covered</td></tr>
+<tr><td>String window with character counts</td><td class="mono">6, 11, 17</td><td class="pass">covered</td></tr>
+<tr><td>Monotonic deque (window extrema)</td><td class="mono">18–19</td><td class="pass">covered</td></tr>
+<tr><td><em>Where the pattern does not apply</em></td><td class="mono">20–23</td><td class="pass">this ladder's own addition</td></tr>
+</table>
+
+<p><strong>Deliberately not here.</strong> This is a progression, not a problem list — the
+mission says so explicitly: <em>volume without pattern-naming reinforces the habit that caused
+the gap.</em> So the ladder omits, on purpose:</p>
+
+<ul>
+<li><strong>Restatements of a rung already covered.</strong> "Fruit into baskets" is rung 6 with
+a story attached; "permutation in string" is rung 17 returning a boolean. Adding them would add
+names, not wrinkles.</li>
+<li><strong>Windows over streams</strong> (unbounded input, no random access) and
+<strong>2-D windows</strong> (submatrix sums). Both are real, neither is common in the interview
+format this workspace targets.</li>
+<li><strong>Windows with a heap or a sorted structure</strong> — median of every window, for
+instance. Rung 18 teaches why a deque beats a heap here; the problems that genuinely need a heap
+are a different technique wearing a window's clothes.</li>
+</ul>
+
+<p class="callout">If an interview hands you one of the omitted shapes, rung 23 is the rung that
+saves you: decide from <strong>structure</strong> — contiguous, monotone, and what the window has
+to carry — rather than from the problem's vocabulary.</p>
+
+<h2>When it is NOT a window</h2>
+
+<p>Four conditions must <strong>all</strong> hold. The last is the one that gets missed.</p>
+
+<table>
+<tr><th>Condition</th><th>Breaks when…</th><th>Use instead</th></tr>
+<tr><td>a sequence</td><td>graph, tree, set</td><td>—</td></tr>
+<tr><td><strong>contiguous</strong></td><td>the word is <em>subsequence</em></td><td>DP / patience sorting</td></tr>
+<tr><td>longest / shortest / count</td><td>some other goal</td><td>—</td></tr>
+<tr><td><strong>monotone</strong></td><td>negative values</td><td>prefix sums + hash map</td></tr>
+</table>
+
+<p><strong>The trap:</strong> "count contiguous subarrays summing to k" is a window with positive
+values and a prefix-sum problem the moment negatives appear. On <code>[1, -1, 0]</code> with
+k = 0 the true answer is 3; a window returns 1, silently. Verified by execution.</p>
+
+<p><strong>And the inverse trap:</strong> "exactly k distinct" is contiguous and monotone-looking,
+but no single window can maintain it. The move is
+<code>atMost(k) − atMost(k−1)</code>.</p>
+
+<div class="foot">
+<h3>See also</h3>
+<ul>
+<li><a href="../lessons/0001-two-fingers-on-a-line.html">Lesson 01 — Two fingers on a line</a></li>
+<li><a href="../learning-records/0001-improvised-instead-of-recognised.md">Learning record 0001</a> — the measured diagnosis</li>
+<li><a href="../learning-records/0002-story-before-template.md">Learning record 0002</a> — why the lesson is a story</li>
+<li><a href="../learning-records/0003-scope-must-be-stated-not-implied.md">Learning record 0003</a> — the coverage gap and what closed it</li>
+<li><a href="../learning-records/0004-two-names-for-one-idea.md">Learning record 0004</a> — rescan vs reset vs narrow, and why the name mattered</li>
+<li><a href="../learning-records/0005-write-for-a-non-native-reader.md">Learning record 0005</a> — the plain-language rules these lessons follow</li>
+<li><a href="../learning-records/0006-the-baseline-must-be-what-people-write.md">Learning record 0006</a> — why §2 now starts with check-every-substring</li>
+<li><code>lessons/ladder.py</code> — the practice runner (spacing + interleaving)</li>
+</ul>
+<div class="ask"><strong>Ask your teacher.</strong> Any line here that reads as a rule rather than
+a reason is one I should explain better — say which and I will.</div>
+</div>
+
+</div>
+</body>
+</html>

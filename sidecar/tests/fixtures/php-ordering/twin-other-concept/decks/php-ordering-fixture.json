@@ -1,0 +1,15 @@
+{
+  "deck": "php-ordering-fixture",
+  "title": "Fixture",
+  "sources": [],
+  "cards": [
+    {
+      "id": "interpolation-twin",
+      "shape": "term",
+      "front": "Which quotes interpolate a variable?",
+      "back": "Double quotes",
+      "twin_of": "echo-variable",
+      "concept": "string-interpolation"
+    }
+  ]
+}

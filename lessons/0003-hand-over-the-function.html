@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand over the function</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/story.css">
+<link rel="stylesheet" href="../assets/pyrun.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Lesson 03 · Python fluency · max and key, part 2 of 4</p>
+<h1>Hand over the function. Do not call it.</h1>
+<p class="standfirst">After <code>key=</code>, <code>max</code> does not want an answer. It wants a
+<strong>machine</strong> that makes answers. <code>max</code> will run that machine itself, once for
+each item. This page is about the difference between handing over a machine and running it, and
+about the four kinds of machine you can hand over.</p>
+
+<nav class="toc">
+  <strong>The whole idea, in four steps</strong>
+  <ol>
+    <li><a href="#one">A function is a thing you can hand over</a></li>
+    <li><a href="#two">Four kinds of function you can put after key=</a></li>
+    <li><a href="#three">Five ways to break it, and what each error says</a></li>
+    <li><a href="#four">Practice: run it for real</a></li>
+  </ol>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="one">1. A function is a thing you can hand over</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This section explains one difference: <code>len</code> versus <code>len(w)</code>.</p>
+<p>One is a machine. The other is what comes out of the machine. <code>key=</code> needs the
+machine.</p>
+</div>
+
+<p>Think of a function as a machine with one input slot. <code>len</code> is a machine: you put a
+string in, and a number comes out.</p>
+
+<p>The brackets <code>( )</code> mean <strong>run the machine now</strong>. So there are two
+different things:</p>
+
+<table>
+<thead><tr><th>You write</th><th>What it is</th><th>Checked</th></tr></thead>
+<tbody>
+<tr><td><code>len</code></td><td>the machine itself</td><td><code>callable(len)</code> → <code>True</code></td></tr>
+<tr><td><code>len("kiwi")</code></td><td>what came out of the machine: the number 4</td><td><code>callable(len("kiwi"))</code> → <code>False</code></td></tr>
+</tbody>
+</table>
+
+<p>(<code>callable(x)</code> asks Python: can I run <code>x</code> with brackets? It is
+<code>True</code> for a machine and <code>False</code> for a plain value.)</p>
+
+<p>Now remember the loop inside <code>max</code> from <a href="0002-max-is-a-loop.html#one">lesson
+02</a>. It contains the line <code>value = key(item)</code>. That line puts the brackets on
+<code>key</code>. So <code>max</code> runs the machine itself, once for each item. Your job is only
+to hand the machine over.</p>
+
+<p class="big-idea">After <code>key=</code>, write a machine, not an answer. <code>max</code>
+supplies the item and runs the machine itself. So the thing after <code>key=</code> almost never
+ends in <code>(item)</code>.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p><code>len</code> is a machine. <code>len("kiwi")</code> is its output, the number 4. Brackets
+mean "run it now". After <code>key=</code> I hand over the machine, because <code>max</code> runs
+it for me with <code>key(item)</code>.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="two">2. Four kinds of function you can put after key=</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>There are four common ways to get a one-input machine. This section shows each one.</p>
+<p>All four follow the same rule: the machine takes <strong>one</strong> input, the item, and
+returns what decides.</p>
+</div>
+
+<h3>Kind 1. A built-in function, by its name</h3>
+<p>Some machines already exist. Just write the name, with no brackets.</p>
+<pre><code>max(words, key=len)        <span class="tok-com"># the longest word</span>
+max(nums, key=abs)         <span class="tok-com"># the number furthest from zero</span></code></pre>
+
+<h3>Kind 2. A method, reached through its type</h3>
+<p>Some machines belong to a type. <code>lower</code> belongs to strings. On its own, the name
+<code>lower</code> does not exist. You reach it through the type <code>str</code>:</p>
+<pre><code>"Zebra".lower()            <span class="tok-com"># → 'zebra'   run it on one string</span>
+str.lower("Zebra")         <span class="tok-com"># → 'zebra'   the same thing, written through the type</span>
+max(words, key=str.lower)  <span class="tok-com"># hand over the machine, max runs it</span></code></pre>
+<p><code>str.lower</code> is a one-input machine: give it a string, and it gives back the
+lowercase string.</p>
+
+<h3>Kind 3. A method of one particular object</h3>
+<p><code>d.get</code> is the <code>get</code> machine of one dict, <code>d</code>. It already knows
+which dict to look in. So it needs only one input: the key to look up.</p>
+<pre><code>scores = {"ana": 7, "bo": 9, "cy": 9}
+scores.get("bo")           <span class="tok-com"># → 9</span>
+max(scores, key=scores.get)  <span class="tok-com"># → 'bo'</span></code></pre>
+
+<h3>Kind 4. A lambda with exactly one parameter</h3>
+<p>When no ready machine exists, build one on the spot with <code>lambda</code>. The Python
+documentation says: <em>"The expression <code>lambda parameters: expression</code> yields a
+function object."</em><a href="#src3"><sup>3</sup></a> So a lambda is a machine, not an answer.
+You write it once, and <code>max</code> runs it for each item.</p>
+<pre><code><span class="tok-key">lambda</span> p: p[1]
+<span class="tok-com">#      ↑  ↑</span>
+<span class="tok-com">#      │  └─ what comes out: the part that decides</span>
+<span class="tok-com">#      └──── the ONE input: the whole item</span></code></pre>
+
+<p>When the item is a tuple, the parameter is the <strong>whole tuple</strong>. You take its parts
+out with an index, inside the lambda:</p>
+<pre><code>people = [("Ana", 31), ("Bo", 45), ("Cy", 28)]
+max(people, key=<span class="tok-key">lambda</span> p: p[1])      <span class="tok-com"># → ('Bo', 45)</span></code></pre>
+
+<p>Python 2 allowed <code>lambda (name, age): age</code>, which took the tuple apart in the
+parameter list. Python 3 removed this on purpose. The change was written down in PEP 3113, and the
+replacement it recommends is exactly the index: <code>lambda x_y: x_y[0] + x_y[1]</code>.<a
+href="#src4"><sup>4</sup></a> I checked it: in Python 3, <code>lambda (name, age): age</code> is a
+<code>SyntaxError</code>.</p>
+
+<details>
+<summary>Optional: a ready-made machine for <code>lambda p: p[1]</code></summary>
+<p><code>operator.itemgetter(1)</code> builds the same machine for you. <code>max(people,
+key=itemgetter(1))</code> gives the same answer as the lambda. The Sorting HOWTO calls these
+"convenience functions to make accessor functions easier and faster".<a href="#src2"><sup>2</sup></a>
+Use whichever one you read more easily. The lambda is fine.</p>
+</details>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>I can hand over four kinds of machine. A built-in by name, like <code>len</code>. A method
+through its type, like <code>str.lower</code>. A method of one object, like <code>d.get</code>. Or
+a lambda with one parameter. When the item is a tuple, the lambda gets the whole tuple, and I take
+the part I need with an index: <code>lambda p: p[1]</code>.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="three">3. Five ways to break it, and what each error says</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>Each mistake below breaks the rule from section 1 or section 2. Each one gives a different
+error message.</p>
+<p>Learn to read the message. Then the error tells you which rule you broke.</p>
+</div>
+
+<p>Every error below is the real message, copied from running the code.</p>
+
+<h3>Break 1. The lambda gives back the machine instead of running it</h3>
+<pre><code>max(["ab", "c"], key=<span class="tok-key">lambda</span> w: len)
+<span class="tok-com"># TypeError: '>' not supported between instances of</span>
+<span class="tok-com">#   'builtin_function_or_method' and 'builtin_function_or_method'</span></code></pre>
+<p>The lambda returns <code>len</code>, the machine, for every word. So <code>max</code> tries to
+compare two machines with <code>&gt;</code>, and it cannot. The fix is to run it inside the lambda:
+<code>lambda w: len(w)</code>. Even shorter, hand over <code>len</code> itself: <code>key=len</code>.
+<strong>Signal:</strong> <code>'builtin_function_or_method'</code> or <code>'function'</code> in a
+<code>'&gt;'</code> error means a machine ended up being compared.</p>
+
+<h3>Break 2. A method name without its type</h3>
+<pre><code>max(words, key=lower)
+<span class="tok-com"># NameError: name 'lower' is not defined</span></code></pre>
+<p><code>lower</code> exists only inside strings. Write <code>str.lower</code>.
+<strong>Signal:</strong> <code>NameError</code> means Python never found that name.</p>
+
+<h3>Break 3. Maths on a machine</h3>
+<pre><code>max(d, key=-d.get)
+<span class="tok-com"># TypeError: bad operand type for unary -: 'builtin_function_or_method'</span></code></pre>
+<p>A minus sign works on a number. <code>d.get</code> is a machine, not a number. You can only put
+the minus on what comes <em>out</em> of the machine, and that needs a lambda:
+<code>lambda k: -d[k]</code>. For "smallest" there is a simpler tool, <code>min</code>, in <a
+href="0005-the-max-family.html">lesson 05</a>.</p>
+
+<h3>Break 4. A lambda with two parameters</h3>
+<pre><code>max(people, key=<span class="tok-key">lambda</span> name, age: age)
+<span class="tok-com"># TypeError: <lambda>() missing 1 required positional argument: 'age'</span></code></pre>
+<p><code>max</code> runs <code>key(item)</code> with one item. The item <code>("Ana", 31)</code>
+goes into <code>name</code>, and <code>age</code> gets nothing. Use one parameter and an index:
+<code>lambda p: p[1]</code>.
+<strong>Signal:</strong> <code>missing 1 required positional argument</code> means the machine
+has more input slots than <code>max</code> fills.</p>
+
+<h3>Break 5. The machine without <code>key=</code></h3>
+<pre><code>max([3, -8], <span class="tok-key">lambda</span> x: x * x)
+<span class="tok-com"># TypeError: '>' not supported between instances of 'function' and 'list'</span></code></pre>
+<p>Without the word <code>key=</code>, the lambda is just a second value to compare. So
+<code>max</code> compares your list with your function. <strong>Signal:</strong> a <code>'&gt;'</code>
+error that mentions your own list means something landed in the wrong place.</p>
+
+<table>
+<thead><tr><th>Error message contains</th><th>Rule you broke</th></tr></thead>
+<tbody>
+<tr><td><code>'&gt;' not supported … 'function'</code></td><td>a machine is being compared (break 1 or 5)</td></tr>
+<tr><td><code>NameError</code></td><td>the name does not exist on its own (break 2)</td></tr>
+<tr><td><code>bad operand type for unary -</code></td><td>maths on a machine (break 3)</td></tr>
+<tr><td><code>missing … positional argument</code></td><td>the machine wants more than one input (break 4)</td></tr>
+</tbody>
+</table>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>If the error says a function is being compared, I handed over a machine where an answer
+belonged, or I forgot <code>key=</code>. If it says a name is not defined, I need the type in
+front, like <code>str.lower</code>. If it says an argument is missing, my lambda has too many
+parameters. It needs one, and I index into it.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="four">4. Practice: run it for real</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>First, three short questions. Then five exercises that run with real Python.</p>
+<p>Answer each question in your head before you click.</p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">Which of these can go after <code>key=</code>?</p>
+  <button class="opt" data-why="No. len(w) runs the machine now, outside of max, and there is no w here. You want the machine: len.">len(w)</button>
+  <button class="opt" data-correct data-why="Right. str.lower is a one-input machine. max will run str.lower(item) for each word.">str.lower</button>
+  <button class="opt" data-why="No. 'lower' on its own is not defined. It lives inside the str type.">lower</button>
+  <button class="opt" data-why="No. A minus sign cannot be applied to a machine. Use min, or a lambda: lambda k: -d[k].">-d.get</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">The item is <code>("Bo", 45, "Faro")</code>. Which key decides by the age?</p>
+  <button class="opt" data-why="No. max passes one item, so name gets the whole tuple and the other two slots get nothing: TypeError, missing arguments.">lambda n, a, c: a</button>
+  <button class="opt" data-correct data-why="Right. p is the whole tuple. Index 1 is the age.">lambda p: p[1]</button>
+  <button class="opt" data-why="No. Taking a tuple apart in the parameter list was removed in Python 3 (PEP 3113). It is a SyntaxError.">lambda (n, a, c): a</button>
+  <button class="opt" data-why="No. This returns the machine len for every item. max would then compare two machines: TypeError.">lambda p: len</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">The error is <code>TypeError: '&gt;' not supported between instances of 'function'
+  and 'list'</code>. What most likely happened?</p>
+  <button class="opt" data-correct data-why="Right. Without key=, the function is a second value to compare, and max compares it with your list.">the lambda was passed without writing key=</button>
+  <button class="opt" data-why="No. A two-parameter lambda gives 'missing positional argument', not a comparison error.">the lambda was written with two parameters</button>
+  <button class="opt" data-why="No. A missing name gives NameError, before anything is compared.">the method was written without its type name</button>
+  <button class="opt" data-why="No. An empty list gives ValueError: iterable argument is empty.">the list that was given to max was empty</button>
+  <p class="feedback"></p>
+</div>
+
+<h3>Now write the code</h3>
+
+<div class="pyrun" data-pyrun data-answer="max(words, key=str.lower)">
+  <p class="task">1. Return the word that comes last alphabetically, <strong>ignoring
+  uppercase and lowercase</strong>. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+words = ["apple", "Zebra", "mango"]      ||| "Zebra"
+words = ["b", "A", "C"]                  ||| "C"
+words = ["Kiwi", "kiwi"]                 ||| "Kiwi"
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(nums, key=abs)">
+  <p class="task">2. Return the number <strong>furthest from zero</strong>, keeping its sign. On a
+  tie, the first one.</p>
+  <script type="text/plain" data-tests>
+nums = [3, -8, 5, 8]        ||| -8
+nums = [1, 2, -3]           ||| -3
+nums = [-1, 1]              ||| -1
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(stock, key=stock.get)">
+  <p class="task">3. <code>stock</code> is a dict of fruit → how many are left. Return the
+  <strong>fruit</strong> with the most left. On a tie, the first one.</p>
+  <script type="text/plain" data-tests>
+stock = {"apple": 4, "pear": 10, "fig": 2}      ||| "pear"
+stock = {"kiwi": 3, "lime": 3}                  ||| "kiwi"
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(people, key=lambda p: p[1])">
+  <p class="task">4. <code>people</code> is a list of <code>(name, age, city)</code> tuples. Return
+  the <strong>whole tuple</strong> of the oldest person.</p>
+  <script type="text/plain" data-tests>
+people = [("Ana", 31, "Porto"), ("Bo", 45, "Faro"), ("Cy", 28, "Braga")]   ||| ("Bo", 45, "Faro")
+people = [("Dee", 50, "Lagos")]                                            ||| ("Dee", 50, "Lagos")
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(d.items(), key=lambda kv: len(kv[0]))">
+  <p class="task">5. <code>d</code> is a dict. Return the <strong>(key, value) pair</strong> whose
+  key is the <strong>longest string</strong>. On a tie, the first one. (Walk
+  <code>d.items()</code>. Each item is one pair.)</p>
+  <script type="text/plain" data-tests>
+d = {"a": 3, "banana": 1, "kiwi": 7}       ||| ("banana", 1)
+d = {"zz": 1, "aa": 2}                     ||| ("zz", 1)
+  </script>
+</div>
+
+<div class="next-step">
+  <p><strong>Next: <a href="0004-how-python-compares.html">Lesson 04 — how Python decides which is
+  bigger</a>.</strong> The key returns something, and <code>max</code> compares it with
+  <code>&gt;</code>. Lesson 04 shows how <code>&gt;</code> works on strings and tuples, and how a
+  tuple lets you break a tie.</p>
+</div>
+
+<div class="foot">
+
+<h3>Read this first</h3>
+<p>The "Key Functions" part of the Sorting HOWTO is one screen long, and it applies to
+<code>max</code> exactly as it applies to sorting: <a
+href="https://docs.python.org/3/howto/sorting.html#key-functions">docs.python.org — Sorting
+Techniques, Key Functions</a>.</p>
+
+<h3>Sources</h3>
+<ol class="src">
+<li id="src1"><strong>Built-in functions: max().</strong>
+<a href="https://docs.python.org/3/library/functions.html#max">docs.python.org/3/library/functions.html#max</a>.
+<em>"The key argument specifies a one-argument ordering function."</em></li>
+<li id="src2"><strong>Sorting Techniques.</strong>
+<a href="https://docs.python.org/3/howto/sorting.html">docs.python.org/3/howto/sorting.html</a>.
+The key <em>"should be a function (or other callable) that takes a single argument"</em>, and the
+section on <code>operator.itemgetter</code>.</li>
+<li id="src3"><strong>The Python Language Reference, 6.14 Lambdas.</strong>
+<a href="https://docs.python.org/3/reference/expressions.html#lambda">docs.python.org/3/reference/expressions.html#lambda</a>.
+<em>"The expression <code>lambda parameters: expression</code> yields a function object."</em>
+Also the tutorial, which uses a lambda as a sort key: <a
+href="https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions">4.9.6 Lambda
+Expressions</a>.</li>
+<li id="src4"><strong>PEP 3113 — Removal of Tuple Parameter Unpacking.</strong>
+<a href="https://peps.python.org/pep-3113/">peps.python.org/pep-3113</a>. Why
+<code>lambda (x, y): …</code> is gone, and the recommended replacement,
+<code>lambda x_y: x_y[0] + x_y[1]</code>.</li>
+<li><strong>Every error message on this page was produced by running the code.</strong> See
+<code>lessons/checks/max_and_key.py</code>.</li>
+</ol>
+
+<h3>Related</h3>
+<ul>
+<li><a href="0002-max-is-a-loop.html">Lesson 02 — max is a loop</a> (the line
+<code>value = key(item)</code>)</li>
+<li><a href="../reference/max-and-key.html">Reference sheet: max and key</a></li>
+</ul>
+
+<div class="ask">
+<strong>I am your teacher here. Ask me anything.</strong> If "machine" versus "answer" is still
+blurry, give me any expression and I will tell you which one it is. If you get an error message
+that is not in the table, paste it to me.
+</div>
+
+</div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/pyrun.js"></script>
+</body>
+</html>

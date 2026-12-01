@@ -1,0 +1,43 @@
+[project]
+name = "pyladder-sidecar"
+version = "0.1.0"
+description = "PyLadder Python sidecar: exercise DB, grading, and FSRS scheduling."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fsrs==6.3.1",
+    # The type check is part of grading, not a dev convenience: a Protocol whose
+    # method omits `self` passes every runtime assert (isinstance compares method
+    # NAMES) while being unimplementable. Only a type checker sees that, so mypy
+    # ships with the sidecar rather than being an ambient tool a fresh clone lacks.
+    "mypy>=2.1.0",
+    "types-requests>=2.32.0",
+    "matplotlib>=3.11.0",
+    "numpy>=2.5.1",
+    "pandas>=3.0.3",
+    "tree-sitter>=0.27.0",
+    "tree-sitter-php>=0.25.2",
+]
+
+[project.scripts]
+pyladderd = "pyladder_sidecar.server:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    # Was installed but undeclared, so `uv sync` pruned it. Declared now for the
+    # same reason mypy is: an ambient tool is one a fresh clone does not have.
+    "ruff>=0.15.20",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyladder_sidecar"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_classes = ["Test*", "Describe*"]
+python_functions = ["test_*", "it_*"]

@@ -1,0 +1,386 @@
+{
+  "strips": [
+    {
+      "concept": "serialization-and-io",
+      "pattern": "N = N.ATTR(STR)",
+      "class": "covered"
+    },
+    {
+      "concept": "serialization-and-io",
+      "pattern": "N.ATTR(STR)",
+      "class": "covered"
+    },
+    {
+      "concept": "serialization-and-io",
+      "pattern": "import sqlite3",
+      "class": "covered"
+    },
+    {
+      "concept": "function-wrapping-decorators",
+      "pattern": "import functools",
+      "class": "covered"
+    },
+    {
+      "concept": "injected-collaborator-seams",
+      "pattern": "from typing import Protocol, runtime_checkable",
+      "class": "covered"
+    },
+    {
+      "concept": "injected-collaborator-seams",
+      "pattern": "import abc",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "assert N is not NONETYPE",
+      "class": "owed"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "class C:\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "def F(self):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "def F(self, A, A=NONETYPE):\n    pass",
+      "class": "owed"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "def __init__(self, A):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "def __init__(self, A, A):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "return STR",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "return self.ATTR",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "self.ATTR = N",
+      "class": "covered"
+    },
+    {
+      "concept": "defensive-http-call",
+      "pattern": "self.ATTR, self.ATTR = (N, N)",
+      "class": "covered"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "N = BOOL",
+      "class": "covered"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "N = type(STR, (), {STR: lambda self, A, A=NONETYPE: self.ATTR})()",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "N(N, STR)",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "N.ATTR = N(INT)",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "N.ATTR = N(INT, {STR: INT})",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "assert N",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "assert N(N, STR) == {STR: INT}",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "assert N(N, STR) is NONETYPE",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "class C(Exception):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "class C:\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "def F(self):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "def __init__(self, A, A=NONETYPE):\n    pass",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "if self.ATTR >= INT:\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "raise N(self.ATTR)",
+      "class": "owed"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "return self.ATTR",
+      "class": "covered"
+    },
+    {
+      "concept": "retry-status-triage",
+      "pattern": "self.ATTR, self.ATTR = (N, N)",
+      "class": "covered"
+    },
+    {
+      "concept": "backoff-politeness",
+      "pattern": "class C:\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "backoff-politeness",
+      "pattern": "def __init__(self, A):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "backoff-politeness",
+      "pattern": "import random",
+      "class": "covered"
+    },
+    {
+      "concept": "backoff-politeness",
+      "pattern": "self.ATTR = N",
+      "class": "covered"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "N = N[STR]",
+      "class": "covered"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "N = self.ATTR[N - INT]",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "N = self.ATTR[N[STR] - INT]",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "class C:\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "def F(self, A, A=NONETYPE, A=NONETYPE):\n    pass",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "def __init__(self, A):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "if N == INT and (not self.ATTR):\n    pass",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "return type(STR, (), {STR: INT, STR: lambda self, A=N: N})()",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "return type(STR, (), {STR: INT, STR: lambda self: []})()",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "return type(STR, (), {STR: lambda self, A=N: N})()",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "self.ATTR += INT",
+      "class": "covered"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "self.ATTR = BOOL",
+      "class": "covered"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "self.ATTR, self.ATTR = (N, BOOL)",
+      "class": "owed"
+    },
+    {
+      "concept": "pagination-loops",
+      "pattern": "self.ATTR, self.ATTR = (N, INT)",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "N = N([{STR: [INT, INT], STR: STR}, {STR: [INT], STR: NONETYPE}])",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "N = N({STR: N([INT, INT], {STR: {STR: STR}}), STR: N([INT], {})})",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "class C:\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "def F(self):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "def F(self, A, A=NONETYPE):\n    pass",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "def F(self, A, A=NONETYPE, A=NONETYPE):\n    pass",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "def __init__(self, A):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "def __init__(self, A, A):\n    pass",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "return self",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "return self.ATTR",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "return self.ATTR.ATTR(INT)",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "return self.ATTR[N]",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "self.ATTR, self.ATTR = (N, N)",
+      "class": "covered"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "self.ATTR, self.ATTR = (N, [])",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "self.ATTR.ATTR((N or {}).ATTR(STR))",
+      "class": "owed"
+    },
+    {
+      "concept": "server-driven-pagination",
+      "pattern": "self.ATTR.ATTR(N)",
+      "class": "covered"
+    },
+    {
+      "concept": "python-operator-differences",
+      "pattern": "N = INT",
+      "class": "covered"
+    },
+    {
+      "concept": "python-operator-differences",
+      "pattern": "N = N",
+      "class": "covered"
+    },
+    {
+      "concept": "python-operator-differences",
+      "pattern": "N = STR",
+      "class": "covered"
+    },
+    {
+      "concept": "python-operator-differences",
+      "pattern": "N = [INT, INT, INT, INT, INT]",
+      "class": "covered"
+    },
+    {
+      "concept": "python-operator-differences",
+      "pattern": "N = {STR: INT, STR: INT}",
+      "class": "covered"
+    },
+    {
+      "concept": "raising-failure-early",
+      "pattern": "N = N.ATTR",
+      "class": "owed"
+    },
+    {
+      "concept": "raising-failure-early",
+      "pattern": "N.ATTR(STR)",
+      "class": "covered"
+    },
+    {
+      "concept": "raising-failure-early",
+      "pattern": "import tempfile",
+      "class": "covered"
+    },
+    {
+      "concept": "raising-failure-early",
+      "pattern": "with N.ATTR(STR, suffix=STR, delete=BOOL) as N:\n    pass",
+      "class": "covered"
+    }
+  ],
+  "counts": {
+    "owed": 28,
+    "covered": 47,
+    "elsewhere": 0
+  },
+  "lines_before": 1166,
+  "lines_after": 1041
+}

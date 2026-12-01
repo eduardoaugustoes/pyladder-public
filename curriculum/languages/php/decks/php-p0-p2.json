@@ -1,0 +1,533 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stages P0-P2 (plan S4.3). Same shapes and gates as curriculum/decks/backup.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day (spec §6). Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-p0-p2",
+  "title": "PHP P0-P2: predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "echo-two-statements",
+      "shape": "distinction",
+      "concept": "php-tags-and-statements",
+      "twin_of": "echo-line-break",
+      "front": "What does this print?\n\necho \"a\";\necho \"b\";",
+      "back": "ab, on one line. echo writes exactly its argument and never adds a line break.",
+      "options": [
+        "ab, one line",
+        "a b, one line",
+        "a, b: two lines"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Two echo statements print side by side; nothing is added between them.",
+        "echo adds no separator, not even a space.",
+        "That is what Python's print would do. echo never ends the line."
+      ]
+    },
+    {
+      "id": "bare-name-read",
+      "shape": "distinction",
+      "concept": "php-dollar-variables",
+      "twin_of": "read-needs-dollar",
+      "front": "What happens?\n\n$price = 40;\n$copy = price;\necho $copy;",
+      "back": "Fatal error: Uncaught Error: Undefined constant \"price\". A bare name is a constant lookup, and the script stops before the echo.",
+      "options": [
+        "It prints 40 as usual",
+        "Warning, then nothing",
+        "Fatal error, it stops"
+      ],
+      "answer": 2,
+      "why": [
+        "price without $ is not the variable $price.",
+        "An undefined variable would only warn, but price is read as a constant, and a missing constant is fatal.",
+        "Correct. PHP reads price as a constant; none exists, so an Error stops the script."
+      ]
+    },
+    {
+      "id": "const-declared-twice",
+      "shape": "distinction",
+      "concept": "php-constants",
+      "twin_of": "declare-const",
+      "front": "What does this print in PHP 8.6?\n\nconst LIMIT = 10;\nconst LIMIT = 20;\necho LIMIT;",
+      "back": "Warning: Constant LIMIT already defined, this will be an error in PHP 9. Then 10: the first value stays.",
+      "options": [
+        "20, the new value",
+        "A Warning, then 10",
+        "A fatal Error only"
+      ],
+      "answer": 1,
+      "why": [
+        "A constant never takes a new value; the second declaration is refused.",
+        "Correct. PHP 8.6 warns about the second declaration, keeps the first value, and carries on.",
+        "Not yet: redeclaring is a Warning in PHP 8.6, announced to become an error in PHP 9."
+      ]
+    },
+    {
+      "id": "int-max-plus-one",
+      "shape": "cloze",
+      "concept": "php-scalar-types",
+      "twin_of": "largest-int",
+      "front": "var_dump(PHP_INT_MAX + 1); prints ____(9.223372036854776E+18)",
+      "back": "float(9.223372036854776E+18). A PHP int is 64-bit; past PHP_INT_MAX the result silently becomes a float.",
+      "blank": "float"
+    },
+    {
+      "id": "undefined-variable-echo",
+      "shape": "distinction",
+      "concept": "php-warnings-vs-errors",
+      "twin_of": "undefined-read-is-null",
+      "front": "What does this print?\n\necho $nope;\necho \"after\";",
+      "back": "Warning: Undefined variable $nope, then after. The undefined read gives null, which prints as nothing, and the script goes on.",
+      "options": [
+        "A Warning, then after",
+        "A fatal Error, no after",
+        "after, with no message"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. An undefined variable is a Warning: printed, read as null, and the next line runs.",
+        "That is Python's NameError instinct. In PHP this is not fatal.",
+        "PHP does report it, as a Warning, before carrying on."
+      ]
+    },
+    {
+      "id": "none-is-fatal",
+      "shape": "distinction",
+      "concept": "php-warnings-vs-errors",
+      "twin_of": "none-stops-the-script",
+      "front": "Does the echo run?\n\n$x = None;\necho \"after\";",
+      "back": "No. Fatal error: Uncaught Error: Undefined constant \"None\". The script stops at the first line.",
+      "options": [
+        "Yes: None is just null",
+        "No: a fatal Error stops it",
+        "Yes, after a Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "PHP's no-value literal is null. None is read as a constant.",
+        "Correct. None is an undefined constant, and an undefined constant is a fatal Error.",
+        "An undefined variable warns; an undefined constant is fatal."
+      ]
+    },
+    {
+      "id": "intdiv-negative",
+      "shape": "distinction",
+      "concept": "php-arithmetic-and-concat",
+      "twin_of": "intdiv-quotient",
+      "front": "What does this print?\n\necho intdiv(-7, 2);",
+      "back": "-3. intdiv() truncates toward zero; Python's -7 // 2 floors to -4.",
+      "options": [
+        "-3",
+        "-4",
+        "-3.5"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. intdiv() drops the fraction, rounding toward zero.",
+        "That is Python's floor division. intdiv() truncates instead.",
+        "intdiv() always returns an int; -3.5 is what -7 / 2 gives."
+      ]
+    },
+    {
+      "id": "dot-and-plus-precedence",
+      "shape": "distinction",
+      "concept": "php-arithmetic-and-concat",
+      "twin_of": "concat-with-dot",
+      "front": "What does this print?\n\necho \"1\" . 1 + 1;",
+      "back": "12. Since PHP 8, + binds tighter than ., so this is \"1\" . (1 + 1).",
+      "options": [
+        "11",
+        "3",
+        "12"
+      ],
+      "answer": 2,
+      "why": [
+        "That would need . to run first; since PHP 8, + binds tighter.",
+        "The dot builds a string; the result is not a sum.",
+        "Correct. 1 + 1 runs first, then \"1\" . 2 gives \"12\"."
+      ]
+    },
+    {
+      "id": "numeric-strings-plus",
+      "shape": "distinction",
+      "concept": "php-type-juggling",
+      "twin_of": "numeric-strings-add",
+      "front": "What does this print?\n\nvar_dump(\"5\" + \"5\");",
+      "back": "int(10). + is numeric, so PHP converts both numeric strings to ints before adding.",
+      "options": [
+        "int(10)",
+        "\"55\"",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Numeric strings are converted, then added.",
+        "That is Python's \"5\" + \"5\". PHP joins strings with the dot.",
+        "Only a string with no leading number is a TypeError; \"5\" converts cleanly."
+      ]
+    },
+    {
+      "id": "cast-reads-leading-digits",
+      "shape": "distinction",
+      "concept": "php-type-juggling",
+      "twin_of": "cast-leading-digits",
+      "front": "What does this print?\n\nvar_dump((int)\"12abc\");",
+      "back": "int(12). A cast reads the leading number and stops at the first letter, with no error and no Warning; Python's int(\"12abc\") raises ValueError.",
+      "options": [
+        "int(0)",
+        "ValueError",
+        "int(12)"
+      ],
+      "answer": 2,
+      "why": [
+        "A cast reads the leading digits; only a string with no leading number casts to 0.",
+        "That is Python's int(\"12abc\"). A cast from a string never fails.",
+        "Correct. The cast stops at the first letter: no error, no Warning."
+      ]
+    },
+    {
+      "id": "empty-string-is-set",
+      "shape": "distinction",
+      "concept": "php-truthiness-isset-empty",
+      "twin_of": "isset-not-null",
+      "front": "What does this print?\n\n$x = \"\";\nvar_dump(isset($x), empty($x));",
+      "back": "bool(true) bool(true). \"\" is set, because it is not null, and it is also falsy, so empty() is true.",
+      "options": [
+        "true, then true",
+        "false, then true",
+        "true, then false"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. isset() asks only \"not null\"; empty() asks \"unset or falsy\".",
+        "isset() is not a truthiness test: \"\" is set.",
+        "\"\" is falsy, so empty(\"\") is true."
+      ]
+    },
+    {
+      "id": "zero-string-is-falsy",
+      "shape": "distinction",
+      "concept": "php-truthiness-isset-empty",
+      "twin_of": "empty-without-warning",
+      "front": "What does this print?\n\nvar_dump((bool)\"0\");",
+      "back": "bool(false). The string \"0\" is one of PHP's falsy values, so empty(\"0\") is true as well.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "a Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's bool(\"0\"). In PHP the string \"0\" is falsy.",
+        "Correct. \"0\" is falsy in PHP; \"0.0\" and \" \" are truthy.",
+        "A cast from a string never warns."
+      ]
+    },
+    {
+      "id": "numeric-strings-loosely-equal",
+      "shape": "distinction",
+      "concept": "php-loose-vs-strict-equality",
+      "twin_of": "strict-equals",
+      "front": "What does this print?\n\nvar_dump(\"1\" == \"01\");",
+      "back": "bool(true). Both strings are numeric, so == compares them as the numbers 1 and 1. \"1\" === \"01\" is false.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "a TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's answer, and PHP's === answer. == converts first.",
+        "Correct. Two numeric strings are compared as numbers under ==.",
+        "Comparing never throws here; it gives a bool."
+      ]
+    },
+    {
+      "id": "abc-equals-zero-php8",
+      "shape": "distinction",
+      "concept": "php-loose-vs-strict-equality",
+      "twin_of": "strict-equals",
+      "front": "What does this print in PHP 8?\n\nvar_dump(\"abc\" == 0);",
+      "back": "bool(false). Since PHP 8 a number and a non-numeric string are compared as strings: \"abc\" against \"0\". Before PHP 8 this was true.",
+      "options": [
+        "bool(true)",
+        "a TypeError",
+        "bool(false)"
+      ],
+      "answer": 2,
+      "why": [
+        "That was PHP 7, which turned \"abc\" into 0. PHP 8 changed the rule.",
+        "== never throws on a string and an int; it gives a bool.",
+        "Correct. PHP 8 compares 0 as the string \"0\" with \"abc\"."
+      ]
+    },
+    {
+      "id": "in-array-is-loose",
+      "shape": "distinction",
+      "concept": "php-loose-vs-strict-equality",
+      "twin_of": "in-array-strict",
+      "front": "What does this print?\n\nvar_dump(in_array(\"1e1\", [\"10\", \"20\"]));",
+      "back": "bool(true). in_array() compares with == by default, and \"1e1\" == \"10\" because both are numeric. With true as a third argument it is false.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "a TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Without the third argument, in_array() uses loose ==.",
+        "That is what in_array(\"1e1\", [\"10\", \"20\"], true) gives.",
+        "in_array() never throws on these values."
+      ]
+    },
+    {
+      "id": "coalesce-versus-elvis",
+      "shape": "distinction",
+      "concept": "php-null-coalescing",
+      "twin_of": "coalesce-keeps-zero",
+      "front": "What does this print?\n\necho 0 ?? 5, \"|\", 0 ?: 5;",
+      "back": "0|5. ?? keeps 0 because 0 is not null; ?: replaces it because 0 is falsy.",
+      "options": [
+        "5|5",
+        "0|5",
+        "0|0"
+      ],
+      "answer": 1,
+      "why": [
+        "?? falls back only on null or unset, and 0 is neither.",
+        "Correct. ?? asks \"null?\", ?: asks \"falsy?\".",
+        "?: tests truthiness, and 0 is falsy, so it gives 5."
+      ]
+    },
+    {
+      "id": "or-keeps-the-null",
+      "shape": "distinction",
+      "concept": "php-null-coalescing",
+      "twin_of": "coalesce-unset-default",
+      "front": "What does this print?\n\n$name = null or \"guest\";\nvar_dump($name);",
+      "back": "NULL. or binds more loosely than =, so $name = null runs first and the or result is dropped. Even alone, or gives a bool, never \"guest\".",
+      "options": [
+        "\"guest\"",
+        "true",
+        "NULL"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's or. PHP's or returns a bool and runs after =.",
+        "(null or \"guest\") is true, but = ran before or, so $name never sees it.",
+        "Correct. The assignment happens first; or's result is thrown away."
+      ]
+    },
+    {
+      "id": "single-quotes-keep-dollar",
+      "shape": "distinction",
+      "concept": "php-string-quotes-and-interpolation",
+      "twin_of": "interpolate-variable",
+      "front": "What does this print?\n\n$n = 3;\necho \"n=$n\", '|n=$n';",
+      "back": "n=3|n=$n. Double quotes put in the value of $n; single quotes keep $n as typed.",
+      "options": [
+        "n=3|n=$n",
+        "n=3|n=3",
+        "n=$n|n=$n"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Only the double-quoted string interpolates.",
+        "That would need double quotes on both. Single quotes are literal.",
+        "Double quotes do interpolate: \"n=$n\" gives n=3."
+      ]
+    },
+    {
+      "id": "single-quoted-backslash-n",
+      "shape": "distinction",
+      "concept": "php-string-quotes-and-interpolation",
+      "twin_of": "newline-needs-double-quotes",
+      "front": "What does this print?\n\necho 'a\\nb';",
+      "back": "a\\nb, on one line. In single quotes \\n is a backslash and an n; only double quotes read it as a newline.",
+      "options": [
+        "a, b on two lines",
+        "a parse error",
+        "a\\nb, as typed"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's 'a\\nb', or PHP's \"a\\nb\" with double quotes.",
+        "Single quotes may hold a backslash; nothing is wrong here.",
+        "Correct. Single quotes read only \\' and \\\\ as escapes."
+      ]
+    },
+    {
+      "id": "array-key-without-quotes",
+      "shape": "distinction",
+      "concept": "php-string-quotes-and-interpolation",
+      "twin_of": "interpolate-array-key",
+      "front": "What does this print?\n\n$row = ['city' => 'Rome'];\necho \"in $row[city]\";",
+      "back": "in Rome. Inside double quotes, $row[city] with an unquoted key reads $row['city']. With the key quoted you need braces: \"{$row['city']}\".",
+      "options": [
+        "a parse error",
+        "in $row[city]",
+        "in Rome"
+      ],
+      "answer": 2,
+      "why": [
+        "The quoted form \"$row['city']\" is the parse error; the unquoted key is fine.",
+        "Double quotes interpolate the array read too.",
+        "Correct. The simple form takes the key without quotes."
+      ]
+    },
+    {
+      "id": "nowdoc-is-literal",
+      "shape": "distinction",
+      "concept": "php-heredoc-nowdoc",
+      "twin_of": "nowdoc-keeps-dollar",
+      "front": "What does this print?\n\n$x = 5;\necho <<<'EOT'\nx=$x\nEOT;",
+      "back": "x=$x. The label is in single quotes, so this is a nowdoc: nothing is interpolated.",
+      "options": [
+        "x=5",
+        "x=$x",
+        "x="
+      ],
+      "answer": 1,
+      "why": [
+        "That is the heredoc, <<<EOT without quotes.",
+        "Correct. A nowdoc is literal, like single quotes.",
+        "The text is not empty: a nowdoc keeps $x as typed."
+      ]
+    },
+    {
+      "id": "closing-indent-is-removed",
+      "shape": "distinction",
+      "concept": "php-heredoc-nowdoc",
+      "twin_of": "heredoc-closing-indent",
+      "front": "What does this print?\n\necho <<<EOT\n      a\n    b\n    EOT;",
+      "back": "\"  a\", then \"b\" on the next line. The closing EOT is indented 4 spaces, so 4 spaces are removed from every line; a keeps its 2 extra.",
+      "options": [
+        "a ParseError",
+        "\"  a\" then \"b\"",
+        "\"a\" then \"b\""
+      ],
+      "answer": 1,
+      "why": [
+        "No line is indented less than the closing label, so it parses.",
+        "Correct. Only the closing label's 4 spaces are removed.",
+        "Only the closing label's indentation goes; deeper indentation stays."
+      ]
+    },
+    {
+      "id": "strlen-versus-mb-strlen",
+      "shape": "distinction",
+      "concept": "php-strings-are-bytes",
+      "twin_of": "mb-strlen-characters",
+      "front": "What does this print?\n\necho strlen(\"héllo\"), mb_strlen(\"héllo\");",
+      "back": "65. strlen counts bytes, and é is two bytes in UTF-8; mb_strlen counts the 5 characters.",
+      "options": [
+        "65",
+        "55",
+        "56"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. 6 bytes, then 5 characters.",
+        "That is Python's len twice. strlen counts bytes.",
+        "The order is swapped: strlen gives the bigger number."
+      ]
+    },
+    {
+      "id": "substr-past-the-end",
+      "shape": "distinction",
+      "concept": "php-strings-are-bytes",
+      "twin_of": "substr-not-slice",
+      "front": "What does this print in PHP 8?\n\nvar_dump(substr(\"abc\", 5));",
+      "back": "string(0) \"\". A start past the end gives the empty string, as Python's \"abc\"[5:] does. Before PHP 8 it gave false.",
+      "options": [
+        "bool(false)",
+        "a Warning",
+        "string(0) \"\""
+      ],
+      "answer": 2,
+      "why": [
+        "That was PHP 7. PHP 8 returns the empty string.",
+        "substr past the end is silent.",
+        "Correct. Like a Python slice, it gives an empty string."
+      ]
+    },
+    {
+      "id": "strtoupper-skips-accents",
+      "shape": "distinction",
+      "concept": "php-strings-are-bytes",
+      "twin_of": "mb-strtoupper",
+      "front": "What does this print?\n\necho strtoupper(\"école\");",
+      "back": "éCOLE. strtoupper changes only ASCII letters, so the two-byte é is left alone. mb_strtoupper gives ÉCOLE.",
+      "options": [
+        "ÉCOLE",
+        "école",
+        "éCOLE"
+      ],
+      "answer": 2,
+      "why": [
+        "That is mb_strtoupper, or Python's upper().",
+        "strtoupper does change the ASCII letters.",
+        "Correct. Only a to z change."
+      ]
+    },
+    {
+      "id": "strpos-zero-loosely-false",
+      "shape": "distinction",
+      "concept": "php-string-functions",
+      "twin_of": "strpos-found-at-zero",
+      "front": "What does this print?\n\nvar_dump(strpos(\"abc\", \"a\") == false);",
+      "back": "bool(true). strpos finds a at position 0, and 0 == false is true. Use === false, which is false here.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "int(0)"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. 0 is loosely equal to false.",
+        "That is what === false gives.",
+        "== gives a bool, not the position."
+      ]
+    },
+    {
+      "id": "explode-then-implode",
+      "shape": "distinction",
+      "concept": "php-string-functions",
+      "twin_of": "implode-glue-first",
+      "front": "What does this print?\n\necho implode(\"+\", explode(\",\", \"a,,b\"));",
+      "back": "a++b. explode keeps the empty piece between the two commas, giving [\"a\", \"\", \"b\"], and implode puts + between each pair.",
+      "options": [
+        "a+b",
+        "a++b",
+        "a,,b"
+      ],
+      "answer": 1,
+      "why": [
+        "explode keeps the empty string between the commas.",
+        "Correct. Three pieces, joined by two pluses.",
+        "implode joins with +, not with the old separator."
+      ]
+    },
+    {
+      "id": "trim-leaves-its-argument",
+      "shape": "distinction",
+      "concept": "php-string-functions",
+      "twin_of": "trim-returns-new-string",
+      "front": "What does this print?\n\n$s = \" hi \";\ntrim($s);\nvar_dump($s);",
+      "back": "string(4) \" hi \". trim returns a new string; the call's result is thrown away and $s is unchanged.",
+      "options": [
+        "string(2) \"hi\"",
+        "string(4) \" hi \"",
+        "string(0) \"\""
+      ],
+      "answer": 1,
+      "why": [
+        "That needs $s = trim($s);.",
+        "Correct. No string function changes its argument.",
+        "trim removes only the outer spaces, and here it changes nothing at all."
+      ]
+    }
+  ]
+}

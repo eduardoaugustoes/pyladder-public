@@ -1,0 +1,14 @@
+{
+  "default_db": {
+    "argument": "pyladder-exercises.sqlite3",
+    "resolved": "sidecar/pyladder-exercises.sqlite3"
+  },
+  "loaders": {
+    "apply_problems": "curriculum/apply-problems.json",
+    "atoms": "curriculum/atoms-live.json",
+    "concepts": "curriculum/concepts.json",
+    "decks": "curriculum/decks",
+    "exercises": "curriculum/exercises",
+    "psl_symbols": "curriculum/psl-symbols.json"
+  }
+}

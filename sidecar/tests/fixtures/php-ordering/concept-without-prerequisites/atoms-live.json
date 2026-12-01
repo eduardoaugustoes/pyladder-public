@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "rule": "assign-int",
+    "ladder_order": 100,
+    "prerequisites": [],
+    "category": "fixture",
+    "track": "fixture",
+    "tier": "beginner",
+    "example": {
+      "correct": "$total = 7;"
+    }
+  },
+  {
+    "id": 2,
+    "rule": "echo-variable",
+    "ladder_order": 200,
+    "prerequisites": [
+      1
+    ],
+    "category": "fixture",
+    "track": "fixture",
+    "tier": "beginner",
+    "example": {
+      "correct": "$total = 7;\necho $total;"
+    }
+  },
+  {
+    "id": 3,
+    "rule": "interpolate-name",
+    "ladder_order": 300,
+    "prerequisites": [
+      2
+    ],
+    "category": "fixture",
+    "track": "fixture",
+    "tier": "beginner",
+    "example": {
+      "correct": "$name = \"Ada\";\necho $name;\necho \"Hi {$name}\";"
+    }
+  }
+]

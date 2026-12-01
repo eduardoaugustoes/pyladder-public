@@ -1,0 +1,372 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P3 (operators and control flow, plus the P2 concept php-sprintf-formats, built with P3). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-p3",
+  "title": "PHP P3: predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "pad-with-any-character",
+      "shape": "distinction",
+      "concept": "php-sprintf-formats",
+      "twin_of": "sprintf-zero-pad",
+      "front": "What does this print?\n\necho sprintf(\"%'*6d\", 42);",
+      "back": "****42. A quote flag names the padding character, here *, and 6 is the width in all.",
+      "options": [
+        "42****",
+        "****42",
+        "%'*6d"
+      ],
+      "answer": 1,
+      "why": [
+        "Padding goes on the left unless you add the - flag.",
+        "Correct. '* makes * the padding, to a width of 6.",
+        "'* is a valid PHP flag, so the specifier is replaced."
+      ]
+    },
+    {
+      "id": "dollar-in-double-quotes",
+      "shape": "distinction",
+      "concept": "php-sprintf-formats",
+      "twin_of": "sprintf-two-decimals",
+      "front": "What happens?\n\necho sprintf(\"%1$s!\", \"hi\");",
+      "back": "Warning: Undefined variable $s, then a fatal ValueError: Unknown format specifier \"!\". In double quotes $s is interpolated, so sprintf receives \"%1!\". Write such a format in single quotes.",
+      "options": [
+        "It prints hi!",
+        "Warning, then fatal",
+        "It prints %1$s!"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs single quotes: '%1$s!'.",
+        "Correct. $s is read as a variable, and \"%1!\" is not a valid format.",
+        "Double quotes interpolate $s before sprintf sees the format."
+      ]
+    },
+    {
+      "id": "number-format-rounds-half-up",
+      "shape": "distinction",
+      "concept": "php-sprintf-formats",
+      "twin_of": "number-format-thousands",
+      "front": "What does this print?\n\necho number_format(2.5);",
+      "back": "3. number_format rounds half away from zero, as round() does. Python's f\"{2.5:,.0f}\" gives 2, because Python rounds half to even.",
+      "options": [
+        "3",
+        "2",
+        "2.5"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Half rounds away from zero.",
+        "That is Python's answer: it rounds half to even.",
+        "With no decimals argument, number_format rounds to a whole number."
+      ]
+    },
+    {
+      "id": "post-increment-gives-old",
+      "shape": "distinction",
+      "concept": "php-increment-decrement",
+      "twin_of": "post-increment-old-value",
+      "front": "What does this print?\n\n$i = 5;\n$j = $i++;\necho $j, \" \", $i;",
+      "back": "5 6. $i++ gives the old value, 5, to $j, then adds one to $i.",
+      "options": [
+        "6 6",
+        "5 5",
+        "5 6"
+      ],
+      "answer": 2,
+      "why": [
+        "That is $j = ++$i;, which adds first.",
+        "$i++ still adds one to $i.",
+        "Correct. Give the old value, then add."
+      ]
+    },
+    {
+      "id": "letter-increment-carries",
+      "shape": "distinction",
+      "concept": "php-increment-decrement",
+      "twin_of": "str-increment-label",
+      "front": "What does this print?\n\n$s = \"z\";\n$s++;\necho $s;",
+      "back": "Deprecated: Increment on non-numeric string is deprecated, use str_increment() instead. Then aa: the letter carries like a spreadsheet column.",
+      "options": [
+        "Deprecated, then aa",
+        "Deprecated, then {",
+        "TypeError, it stops"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. It still works, but str_increment() is the clean way.",
+        "\"{\" is the byte after \"z\"; ++ carries to \"aa\" instead.",
+        "Python would raise; PHP warns and goes on."
+      ]
+    },
+    {
+      "id": "null-up-and-down",
+      "shape": "distinction",
+      "concept": "php-increment-decrement",
+      "twin_of": "pre-increment-new-value",
+      "front": "What does this print?\n\n$up = null;\n$down = null;\n$up++;\n$down--;\nvar_dump($up, $down);",
+      "back": "Warning: Decrement on type null has no effect. Then int(1) and NULL: ++ turns null into 1, but -- leaves null alone.",
+      "options": [
+        "int(1) int(-1)",
+        "Warning, int(1) NULL",
+        "int(1) NULL, silent"
+      ],
+      "answer": 1,
+      "why": [
+        "-- on null changes nothing.",
+        "Correct. null++ is 1; null-- stays null, with a Warning.",
+        "Since PHP 8.3, PHP warns that the decrement has no effect."
+      ]
+    },
+    {
+      "id": "zero-point-zero-is-truthy",
+      "shape": "distinction",
+      "concept": "php-if-elseif",
+      "twin_of": "if-string-zero-is-input",
+      "front": "What does this print?\n\nif (\"0.0\") {\n    echo \"yes\";\n} else {\n    echo \"no\";\n}",
+      "back": "yes. Only \"\" and \"0\" are falsy strings; \"0.0\" is true, though the number 0.0 is false.",
+      "options": [
+        "yes",
+        "no",
+        "nothing"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. \"0.0\" is a non-empty string other than \"0\".",
+        "Only the exact string \"0\" is falsy, not \"0.0\".",
+        "One branch always runs."
+      ]
+    },
+    {
+      "id": "else-if-in-colon-form",
+      "shape": "distinction",
+      "concept": "php-if-elseif",
+      "twin_of": "if-colon-endif",
+      "front": "What happens?\n\n$x = 1;\nif ($x > 0):\n    echo \"p\";\nelse if ($x < 0):\n    echo \"n\";\nendif;",
+      "back": "Parse error: syntax error, unexpected token \"if\", expecting \":\". In the colon form only elseif, one word, is allowed; else if works only with braces.",
+      "options": [
+        "A parse error",
+        "It prints p",
+        "Works like elseif"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The colon form needs elseif as one word.",
+        "Nothing runs: the file does not parse.",
+        "else if is fine only in the brace form."
+      ]
+    },
+    {
+      "id": "nested-ternary-fatal",
+      "shape": "distinction",
+      "concept": "php-ternary",
+      "twin_of": "nested-ternary-parentheses",
+      "front": "What happens?\n\necho \"start \";\n$n = 0;\necho $n < 0 ? \"neg\" : $n === 0 ? \"zero\" : \"pos\";",
+      "back": "Fatal error: Unparenthesized `a ? b : c ? d : e` is not supported. Nothing prints, not even \"start\": PHP refuses the file before running any line.",
+      "options": [
+        "It prints start zero",
+        "start, then fatal",
+        "Fatal, no output"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs parentheses around the inner ternary.",
+        "The check happens before the first line runs.",
+        "Correct. A ternary in the else part without parentheses is refused at compile time."
+      ]
+    },
+    {
+      "id": "ternary-string-zero",
+      "shape": "distinction",
+      "concept": "php-ternary",
+      "twin_of": "ternary-pick-word",
+      "front": "What does this print?\n\n$stock = \"0\";\necho $stock ? \"in stock\" : \"sold out\";",
+      "back": "sold out. The ternary tests truthiness, and the string \"0\" is falsy.",
+      "options": [
+        "in stock",
+        "sold out",
+        "a Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "\"0\" is falsy in PHP.",
+        "Correct. \"0\" converts to false.",
+        "$stock is set, so nothing warns."
+      ]
+    },
+    {
+      "id": "loop-variable-after-for",
+      "shape": "distinction",
+      "concept": "php-loops",
+      "twin_of": "for-inclusive-end",
+      "front": "What does this print?\n\nfor ($i = 0; $i < 3; $i++) {\n}\necho $i;",
+      "back": "3. The loop stops when $i < 3 fails, so $i holds 3. Python's for i in range(3) leaves i at 2.",
+      "options": [
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's range(3).",
+        "Correct. $i is 3 when the test fails.",
+        "The step ran three times."
+      ]
+    },
+    {
+      "id": "do-while-runs-once",
+      "shape": "distinction",
+      "concept": "php-loops",
+      "twin_of": "do-while-runs-once",
+      "front": "What does this print?\n\n$n = 0;\ndo {\n    echo \"x\";\n} while ($n > 0);\nwhile ($n > 0) {\n    echo \"y\";\n}",
+      "back": "x. do-while runs its body before the first test; while tests first and never runs.",
+      "options": [
+        "xy",
+        "nothing",
+        "x"
+      ],
+      "answer": 2,
+      "why": [
+        "The while loop tests first, and $n > 0 is false.",
+        "do-while runs its body once before testing.",
+        "Correct. Only the do-while body runs, once."
+      ]
+    },
+    {
+      "id": "continue-two-skips-outer",
+      "shape": "distinction",
+      "concept": "php-loops",
+      "twin_of": "break-two-levels",
+      "front": "What does this print?\n\nfor ($i = 0; $i < 3; $i++) {\n    for ($j = 0; $j < 3; $j++) {\n        if ($j === 1) {\n            continue 2;\n        }\n        echo $i, $j, \" \";\n    }\n}",
+      "back": "00 10 20. continue 2 skips to the next pass of the outer loop, so each inner loop stops at $j === 1.",
+      "options": [
+        "00 10 20",
+        "00",
+        "00 01 02"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Each inner loop ends at $j === 1.",
+        "That is break 2, which ends both loops at the first $j === 1.",
+        "continue 2 moves the outer loop on."
+      ]
+    },
+    {
+      "id": "switch-loose-then-falls",
+      "shape": "distinction",
+      "concept": "php-switch",
+      "twin_of": "switch-needs-break",
+      "front": "What does this print?\n\nswitch (\"1\") {\n    case 1:\n        echo \"int\";\n    case \"1\":\n        echo \"str\";\n}",
+      "back": "intstr. case 1 matches because \"1\" == 1, and with no break the next case runs too.",
+      "options": [
+        "str",
+        "intstr",
+        "int"
+      ],
+      "answer": 1,
+      "why": [
+        "switch compares with ==, so case 1 matches first.",
+        "Correct. A loose match, then fall-through.",
+        "With no break, it falls into the next case."
+      ]
+    },
+    {
+      "id": "continue-in-switch-warns",
+      "shape": "distinction",
+      "concept": "php-switch",
+      "twin_of": "continue-two-in-switch",
+      "front": "What does this print?\n\n$kept = 0;\nfor ($i = 1; $i <= 3; $i++) {\n    switch ($i) {\n        case 2:\n            continue;\n    }\n    $kept++;\n}\necho $kept;",
+      "back": "Warning: \"continue\" targeting switch is equivalent to \"break\". Then 3: continue only left the switch, so $kept++ ran for 2 too.",
+      "options": [
+        "It prints 2",
+        "Warning, then 3",
+        "Warning, then 2"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs continue 2.",
+        "Correct. continue acts like break here, and PHP warns.",
+        "The warning is right: continue left only the switch."
+      ]
+    },
+    {
+      "id": "switch-null-matches-false",
+      "shape": "distinction",
+      "concept": "php-switch",
+      "twin_of": "switch-needs-break",
+      "front": "What does this print?\n\nswitch (null) {\n    case false:\n        echo \"false\";\n        break;\n    case null:\n        echo \"null\";\n}",
+      "back": "false. switch compares with ==, and null == false, so the first case matches.",
+      "options": [
+        "false",
+        "null",
+        "nothing"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. null == false.",
+        "case false matches first, loosely.",
+        "A case does match: null == false."
+      ]
+    },
+    {
+      "id": "match-is-strict",
+      "shape": "distinction",
+      "concept": "php-match",
+      "twin_of": "match-comma-conditions",
+      "front": "What does this print?\n\necho match (\"1\") {\n    1 => \"int\",\n    \"1\" => \"str\",\n};",
+      "back": "str. match compares with ===, so the string \"1\" skips the int arm. A switch would pick int.",
+      "options": [
+        "int",
+        "str",
+        "intstr"
+      ],
+      "answer": 1,
+      "why": [
+        "That is switch's loose ==.",
+        "Correct. \"1\" === \"1\", and \"1\" !== 1.",
+        "match never falls through."
+      ]
+    },
+    {
+      "id": "match-unhandled",
+      "shape": "distinction",
+      "concept": "php-match",
+      "twin_of": "match-default-arm",
+      "front": "What happens?\n\necho match (3) {\n    1, 2 => \"low\",\n};",
+      "back": "Fatal error: Uncaught UnhandledMatchError: Unhandled match case 3. With no default arm, an unmatched value throws.",
+      "options": [
+        "Prints nothing",
+        "Fatal error",
+        "It prints low"
+      ],
+      "answer": 1,
+      "why": [
+        "That is what a switch does. match throws.",
+        "Correct. UnhandledMatchError, and the script stops.",
+        "3 is neither 1 nor 2."
+      ]
+    },
+    {
+      "id": "match-subject-not-true",
+      "shape": "distinction",
+      "concept": "php-match",
+      "twin_of": "match-true-ranges",
+      "front": "What does this print?\n\n$t = -5;\necho match ($t) {\n    $t < 0 => \"cold\",\n    default => \"warm\",\n};",
+      "back": "warm. match compares $t with each arm's value: -5 === true is false, so default answers. Use match (true).",
+      "options": [
+        "cold",
+        "an error",
+        "warm"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs match (true).",
+        "The default arm catches it.",
+        "Correct. -5 is not === true."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Python compares</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/story.css">
+<link rel="stylesheet" href="../assets/pyrun.css">
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Lesson 04 · Python fluency · max and key, part 3 of 4</p>
+<h1>How Python decides which is bigger</h1>
+<p class="standfirst"><code>max</code> asks only one question, again and again: <em>is this value
+bigger than the best one so far?</em> It asks it with <code>&gt;</code>. So <code>max</code> can
+only be as right as your idea of <code>&gt;</code>. This page shows how <code>&gt;</code> works on
+strings and on tuples. Then it uses tuples to break ties in the direction you choose.</p>
+
+<nav class="toc">
+  <strong>The whole idea, in five steps</strong>
+  <ol>
+    <li><a href="#one">Strings: letter by letter, by number</a></li>
+    <li><a href="#two">Tuples: position by position</a></li>
+    <li><a href="#three">Breaking a tie with a tuple key</a></li>
+    <li><a href="#four">Choosing the first or the last of a tie</a></li>
+    <li><a href="#five">Values that cannot be compared</a></li>
+  </ol>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="one">1. Strings: letter by letter, by number</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>This section explains why <code>max(["apple", "Zebra", "mango"])</code> is
+<code>'mango'</code>, and not <code>'Zebra'</code>.</p>
+<p>The reason is one fact about how the computer stores letters.</p>
+</div>
+
+<p>Inside the computer, every character is a number. That number is its <strong>code
+point</strong>. The function <code>ord</code> shows it. The Python documentation says strings
+<em>"compare lexicographically using the numerical Unicode code points (the result of the built-in
+function <code>ord()</code>) of their characters."</em><a href="#src1"><sup>1</sup></a>
+"Lexicographically" means letter by letter, from the left.</p>
+
+<table>
+<thead><tr><th>Character</th><th><code>A</code></th><th><code>Z</code></th><th><code>a</code></th><th><code>z</code></th></tr></thead>
+<tbody><tr><td><code>ord(…)</code></td><td>65</td><td>90</td><td>97</td><td>122</td></tr></tbody>
+</table>
+
+<p>Look at the numbers. <strong>All uppercase letters (65 to 90) come before all lowercase letters
+(97 to 122).</strong> So <code>"Z"</code> is smaller than <code>"a"</code>, because 90 is smaller
+than 97.</p>
+
+<p>To compare two strings, Python looks at the first letter of each. If they differ, that decides.
+If they are the same, it moves to the second letter, and so on.</p>
+
+<pre><code>"Zebra" &lt; "apple"     <span class="tok-com"># True: first letters, 'Z' (90) &lt; 'a' (97)</span>
+"app"   &lt; "apple"     <span class="tok-com"># True: 'app' runs out first, so it is smaller</span>
+max(["apple", "Zebra", "mango"])     <span class="tok-com"># → 'mango'  ('m' is 109, the biggest first letter)</span>
+max(["banana", "Cherry", "apple"])   <span class="tok-com"># → 'banana' ('C' is 67, the smallest)</span></code></pre>
+
+<p>If uppercase and lowercase should count as the same letter, compare lowercase copies. That is
+exactly <code>key=str.lower</code> from <a href="0003-hand-over-the-function.html#two">lesson
+03</a>.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>Strings are compared letter by letter, from the left, using each letter's code point. All
+uppercase letters come before all lowercase letters. So <code>"Zebra"</code> is smaller than
+<code>"apple"</code>. If case should not matter, I use <code>key=str.lower</code>.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="two">2. Tuples: position by position</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>Tuples are compared the same way as strings: from the left, one position at a time.</p>
+<p>This one rule is what makes tie-breaking possible in section 3.</p>
+</div>
+
+<p>Python compares two tuples by their first positions. Only if the first positions are equal does
+it look at the second positions. The documentation says collections <em>"are ordered the same as
+their first unequal elements"</em>.<a href="#src1"><sup>1</sup></a></p>
+
+<pre><code>(2, 99) &gt; (1, 100)     <span class="tok-com"># True: first positions differ, 2 &gt; 1. The 99 is never looked at.</span>
+(95, 30) &gt; (95, 22)    <span class="tok-com"># True: first positions tie at 95, so 30 &gt; 22 decides.</span></code></pre>
+
+<p class="big-idea">The first position is the main rule. The second position is used only on a
+tie. The third position is used only if the first two both tie. It works like sorting by surname,
+then by first name.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>Tuples are compared from the left. The first position decides. The next position is looked at
+only when every position before it is equal.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="three">3. Breaking a tie with a tuple key</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>Sometimes the problem says: "highest score, and on a tie, the youngest". That is two rules.</p>
+<p>This section shows how one key can carry both rules: return a tuple.</p>
+</div>
+
+<pre><code>players = [("Ana", 90, 30), ("Bo", 95, 40), ("Cy", 95, 22)]   <span class="tok-com"># (name, score, age)</span>
+
+max(players, key=<span class="tok-key">lambda</span> p: p[1])            <span class="tok-com"># → ('Bo', 95, 40)  score only: first of the tie</span>
+max(players, key=<span class="tok-key">lambda</span> p: (p[1], -p[2]))   <span class="tok-com"># → ('Cy', 95, 22)  score, then youngest</span></code></pre>
+
+<p>Follow what <code>max</code> compares. For Bo the key is <code>(95, -40)</code>. For Cy it is
+<code>(95, -22)</code>. The first positions tie at 95, so the second position decides. And
+<code>-22</code> is bigger than <code>-40</code>. So Cy wins.</p>
+
+<p><strong>Why the minus sign?</strong> <code>max</code> always keeps the <em>bigger</em> value. For
+the score, bigger is what you want. For the age, you want the <em>smaller</em> one. Putting a minus
+in front turns the order around: the smallest age becomes the biggest negative number. The minus
+changes one position only. The score keeps its normal direction.</p>
+
+<p>A minus sign works on numbers only. <code>-"Ana"</code> is a <code>TypeError</code>. If you ever
+need "on a tie, alphabetically first", ask me. It needs a different trick, and it is not needed for
+now.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>To break a tie, my key returns a tuple: the main rule first, the tie-breaker second. If the
+tie-breaker should prefer the smaller number, I put a minus in front of that one position.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="four">4. Choosing the first or the last of a tie</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>By default, <code>max</code> keeps the first item of a tie. This section shows how to get the
+last one instead.</p>
+<p>It uses section 3's idea: add the position as a tie-breaker.</p>
+</div>
+
+<p>Question: in <code>nums = [4, 9, 2, 9, 1]</code>, what is the <strong>index</strong> of the
+largest number? Use the two questions from <a href="0002-max-is-a-loop.html#two">lesson 02</a>.
+Want back: an index. Decides: the value at that index. They are different, so walk the indexes
+and put the value in the key.</p>
+
+<pre><code>max(range(len(nums)), key=<span class="tok-key">lambda</span> i: nums[i])         <span class="tok-com"># → 1   first 9 (the normal tie rule)</span>
+max(range(len(nums)), key=<span class="tok-key">lambda</span> i: (nums[i], i))    <span class="tok-com"># → 3   last 9: on a tie, the bigger index wins</span>
+max(range(len(nums)), key=<span class="tok-key">lambda</span> i: i)               <span class="tok-com"># → 4   WRONG: this only finds the biggest index</span></code></pre>
+
+<p>The last line is a common trap. A key of <code>i</code> alone never looks at the values. The
+index must be the <strong>tie-breaker</strong>, in the second position, not the main rule.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>To find where the largest value is, I walk the indexes and decide by the value. For the last
+one in a tie, I add the index as a tie-breaker: <code>(nums[i], i)</code>. The index alone is
+wrong, because then the values are never looked at.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="five">5. Values that cannot be compared</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>Sometimes <code>&gt;</code> has no answer. This section shows when, and what happens.</p>
+</div>
+
+<pre><code>max([1, None])      <span class="tok-com"># TypeError: '>' not supported between instances of 'NoneType' and 'int'</span>
+max([1, "a"])       <span class="tok-com"># TypeError: '>' not supported between instances of 'str' and 'int'</span>
+max([None])         <span class="tok-com"># → None  (one item: nothing to compare, so no error)</span></code></pre>
+
+<p>Python 3 does not guess how to order different types. It raises a <code>TypeError</code>. The
+one-item case works only because the loop has nothing to compare it with.</p>
+
+<div class="gotit">
+<span class="gotit-label">You should now be able to say</span>
+<p>If two values cannot be compared with <code>&gt;</code>, like <code>None</code> and a number, or
+a string and a number, then <code>max</code> raises a <code>TypeError</code>. With only one item,
+nothing is compared, so there is no error.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2>Practice</h2>
+
+<div class="aim">
+<span class="aim-label">What this section is for</span>
+<p>Three questions to answer in your head, then four exercises that run with real Python.</p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">What does <code>max(["cat", "Dog", "ant"])</code> return?</p>
+  <button class="opt" data-why="No. 'D' is 68, which is smaller than every lowercase letter. 'Dog' is the smallest here.">'Dog'</button>
+  <button class="opt" data-correct data-why="Right. The lowercase first letters are 'c' (99) and 'a' (97). 'c' is the biggest first letter.">'cat'</button>
+  <button class="opt" data-why="No. 'a' (97) is the smallest of the lowercase first letters.">'ant'</button>
+  <button class="opt" data-why="No. Strings of different case can be compared. Only different types cannot.">error</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">Which is bigger: <code>(3, 1)</code> or <code>(2, 100)</code>?</p>
+  <button class="opt" data-correct data-why="Right. The first positions differ, 3 > 2, and that decides. The 100 is never looked at.">(3, 1)</button>
+  <button class="opt" data-why="No. The second position is only used when the first positions are equal. Here they are not.">(2, 100)</button>
+  <button class="opt" data-why="No. They differ in the first position, so they cannot be equal.">they are equal</button>
+  <button class="opt" data-why="No. Two tuples of numbers can always be compared.">cannot compare</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-quiz>
+  <p class="q">Highest grade; on a tie, <strong>fewest</strong> absences. Items are
+  <code>(name, grade, absences)</code>. Which key?</p>
+  <button class="opt" data-why="No. This prefers MORE absences on a tie, because max keeps the bigger value.">lambda s: (s[1], s[2])</button>
+  <button class="opt" data-correct data-why="Right. The grade keeps its normal direction. The minus sign turns 'fewest absences' into 'biggest value'.">lambda s: (s[1], -s[2])</button>
+  <button class="opt" data-why="No. Now the minus sign is on the grade, so it prefers the LOWEST grade.">lambda s: (-s[1], s[2])</button>
+  <button class="opt" data-why="No. Now absences are the main rule, and the grade is only the tie-breaker.">lambda s: (-s[2], s[1])</button>
+  <p class="feedback"></p>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(students, key=lambda s: (s[1], -s[2]))">
+  <p class="task">1. <code>students</code> is a list of <code>(name, grade, absences)</code>. Return
+  the student tuple with the highest grade. On a tie, the one with the fewest absences.</p>
+  <script type="text/plain" data-tests>
+students = [("Ana", 18, 4), ("Bo", 19, 6), ("Cy", 19, 2)]    ||| ("Cy", 19, 2)
+students = [("Dee", 20, 9), ("Eli", 12, 0)]                  ||| ("Dee", 20, 9)
+students = [("Fay", 15, 3), ("Gus", 15, 1), ("Hal", 15, 1)]  ||| ("Gus", 15, 1)
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(range(len(nums)), key=lambda i: (nums[i], i))">
+  <p class="task">2. Return the <strong>index</strong> of the largest number in <code>nums</code>.
+  If it appears more than once, the index of the <strong>last</strong> one.</p>
+  <script type="text/plain" data-tests>
+nums = [4, 9, 2, 9, 1]      ||| 3
+nums = [7, 1, 3]            ||| 0
+nums = [5, 5, 5]            ||| 2
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer="max(words, key=lambda w: (len(w), w))">
+  <p class="task">3. Return the longest word. On a tie of length, the one that comes
+  <strong>last alphabetically</strong>, using normal string comparison.</p>
+  <script type="text/plain" data-tests>
+words = ["pear", "kiwi", "fig"]           ||| "pear"
+words = ["banana", "cherry", "apple"]     ||| "cherry"
+words = ["ab", "b"]                       ||| "ab"
+  </script>
+</div>
+
+<div class="pyrun" data-pyrun data-answer='max(tasks, key=lambda t: (t[1], -t[2]))[0]'>
+  <p class="task">4. <code>tasks</code> is a list of <code>(title, priority, minutes)</code>. Return
+  only the <strong>title</strong> of the task with the highest priority. On a tie, the
+  <strong>shortest</strong> one.</p>
+  <script type="text/plain" data-tests>
+tasks = [("email", 2, 10), ("report", 3, 90), ("call", 3, 15)]   ||| "call"
+tasks = [("tidy", 1, 5)]                                         ||| "tidy"
+tasks = [("a", 5, 30), ("b", 4, 1)]                              ||| "a"
+  </script>
+</div>
+
+<div class="next-step">
+  <p><strong>Next: <a href="0005-the-max-family.html">Lesson 05 — the family around max</a>.</strong>
+  <code>min</code>, empty lists, separate values, the top three, and keeping a number inside a
+  range.</p>
+</div>
+
+<div class="foot">
+
+<h3>Read this first</h3>
+<p>Read the part called "Value comparisons" in the language reference. It is dense, but only the
+paragraphs on strings and on sequences matter for now: <a
+href="https://docs.python.org/3/reference/expressions.html#value-comparisons">docs.python.org —
+Value comparisons</a>.</p>
+
+<h3>Sources</h3>
+<ol class="src">
+<li id="src1"><strong>The Python Language Reference, 6.10.1 Value comparisons.</strong>
+<a href="https://docs.python.org/3/reference/expressions.html#value-comparisons">docs.python.org/3/reference/expressions.html#value-comparisons</a>.
+Strings <em>"compare lexicographically using the numerical Unicode code points"</em>. Collections
+<em>"are ordered the same as their first unequal elements"</em>, and <em>"the shorter collection is
+ordered first"</em> when one runs out.</li>
+<li id="src2"><strong>Built-in functions: ord().</strong>
+<a href="https://docs.python.org/3/library/functions.html#ord">docs.python.org/3/library/functions.html#ord</a>.
+<em>"Return the ordinal value of a character."</em> The values in the table were produced by
+running <code>ord</code>.</li>
+<li><strong>Every output on this page was produced by running it.</strong> See
+<code>lessons/checks/max_and_key.py</code>.</li>
+</ol>
+
+<h3>Related</h3>
+<ul>
+<li><a href="0002-max-is-a-loop.html">Lesson 02</a> · <a href="0003-hand-over-the-function.html">Lesson 03</a> ·
+<a href="0005-the-max-family.html">Lesson 05</a></li>
+<li><a href="../reference/max-and-key.html">Reference sheet: max and key</a></li>
+</ul>
+
+<div class="ask">
+<strong>I am your teacher here. Ask me anything.</strong> If a comparison surprises you, give me
+the two values and I will walk through it one position at a time.
+</div>
+
+</div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/pyrun.js"></script>
+</body>
+</html>

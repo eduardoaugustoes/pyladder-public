@@ -1,0 +1,45 @@
+# Swift build artifacts
+app/.build/
+app/.swiftpm/
+*.xcodeproj
+
+# Python sidecar runtime/state
+sidecar/.venv/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3.lock
+# Per-language DBs (curriculum/languages.json), with their WAL, SHM and lock files
+sidecar/languages/*.sqlite3*
+sidecar/languages/*.lock
+*.db
+pyladder-points.jsonl
+app/PyLadder.app/Contents/MacOS/PyLadder
+*.atomctl-bak
+.last-db-backup-path
+
+# Scratch drafts — not part of the project
+scratch-*.md
+
+# Workspace venv
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Trainer runtime/state
+trainer/analytics.db
+trainer/dashboard.html
+trainer/points.jsonl
+trainer/.ingested.json
+
+# App workspace state, written by PyLadder itself
+.pyladder/
+
+# macOS
+.DS_Store

@@ -1,0 +1,152 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The guard catalogue &middot; sliding window</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/diagram.css">
+<style>
+table.guards { width: 100%; border-collapse: collapse; margin: 1.2rem 0 2.4rem;
+               font-size: 0.86rem; }
+table.guards th { text-align: left; font-family: ui-monospace, Menlo, monospace;
+                  font-size: 0.63rem; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--ink-faint); font-weight: 600;
+                  padding: 0 0.7rem 0.45rem 0; border-bottom: 1px solid var(--rule);
+                  vertical-align: bottom; }
+table.guards td { vertical-align: top; padding: 0.6rem 0.7rem 0.6rem 0; line-height: 1.5;
+                  border-bottom: 1px solid color-mix(in srgb, var(--rule) 40%, transparent); }
+table.guards td.title { font-weight: 600; color: var(--ink); }
+table.guards td.mono code { font-family: ui-monospace, Menlo, monospace;
+                            font-size: 0.76rem; white-space: nowrap; }
+table.guards td.small { color: var(--ink-soft); font-size: 0.8rem; }
+table.guards .none { color: var(--ink-faint); font-style: italic; }
+table.guards .or { color: var(--ink-faint); font-size: 0.7rem; }
+.wrap > table.guards, .wrap > h3 { grid-column: wide; }
+@media (max-width: 60rem) {
+  table.guards, table.guards tr, table.guards td, table.guards th { display: block; width: auto; }
+  table.guards th { display: none; }
+  table.guards tr { padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+  table.guards td { border: none; padding: 0.15rem 0; }
+  table.guards td.title { font-size: 1rem; margin-bottom: 0.3rem; }
+}
+</style>
+
+<div class="wrap">
+<p class="eyebrow">REFERENCE &middot; SLIDING WINDOW</p>
+<h1>The guard catalogue</h1>
+
+<p class="subtitle">Every rung in the ladder, reduced to the same four questions. Each row is
+generated from that problem&rsquo;s own reference solution, and the build fails if a trigger here
+stops matching the code it describes.</p>
+
+<h2>How to read this</h2>
+
+<p>Lesson 01 ends with one idea: a window is a <strong>promise</strong> you keep at every step, and
+when something breaks the promise, <strong>something has to leave</strong>. Every problem below is
+that same idea with different answers filled in.</p>
+
+<p>Four questions, asked in the same order every time:</p>
+
+<ul>
+<li><strong>The invariant.</strong> What am I promising is true of my window at every moment?</li>
+<li><strong>The trigger.</strong> The test that tells me the promise just broke.</li>
+<li><strong>What leaves.</strong> The smallest removal that makes the promise true again.</li>
+<li><strong>The subtle part.</strong> The thing that is easy to get wrong here specifically.</li>
+</ul>
+
+<p class="callout"><strong>A note on the word &ldquo;guard&rdquo;.</strong> In lesson 01 the guard
+is one specific line, <code>last[ch] &gt;= left</code>. Only three of these twenty rungs have a
+guard in that narrow sense &mdash; the jump-form problems. What all twenty <em>do</em> have is a
+<strong>trigger</strong>: the condition that decides whether anything needs to leave. The guard is
+one kind of trigger, not the general case.</p>
+
+<p class="big-idea">Read the trigger column downwards. Almost every one is a <code>while</code>
+loop that runs <em>while the window is broken</em>. The two &lsquo;shortest&rsquo; rungs are the
+exception, and they invert it: their loop runs while the window is <strong>valid</strong>. That
+single difference is why &lsquo;shortest&rsquo; problems feel backwards, and it is the thing to
+notice before you write a line.</p>
+
+<h3>Fixed size &mdash; the window never becomes invalid</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Maximum sum of k consecutive</td><td>The window is exactly k wide</td><td class="mono"><span class="none">(automatic)</span></td><td>One enters on the right, one leaves on the left, same step.</td><td class="small">There is no trigger at all. A fixed window never becomes invalid.</td></tr>
+<tr><td class="title">First average above a threshold</td><td>The window is exactly k wide</td><td class="mono"><span class="none">(automatic)</span></td><td>Same as rung 1; only the reported value changes.</td><td class="small">Returning an index, so &minus;1 must mean &ldquo;none&rdquo; — 0 is a real answer.</td></tr>
+<tr><td class="title">Count of distinct in every window of size k</td><td>The window is exactly k wide</td><td class="mono"><code>i &gt;= k</code></td><td>Drop nums[i&minus;k] from the counter.</td><td class="small">Delete the key when its count hits 0, or len(counts) overcounts.</td></tr>
+</table>
+<h3>Shrink while bad &mdash; step left until the promise holds</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Longest run with at most k zeros</td><td>At most k zeros inside</td><td class="mono"><code>zeros &gt; k</code></td><td>Step left forward, decrementing zeros when a zero leaves.</td><td class="small">Decrement only when the departing value is actually a zero.</td></tr>
+<tr><td class="title">Count subarrays with sum at most t</td><td>The sum is at most t</td><td class="mono"><code>total &gt; t</code></td><td>Step left forward, subtracting as you go.</td><td class="small">The extra <code>left &lt;= right</code> stops left overtaking right.</td></tr>
+<tr><td class="title">Longest substring with at most k distinct</td><td>At most k distinct inside</td><td class="mono"><code>len(counts) &gt; k</code></td><td>Step left, decrement its count, delete the key at zero.</td><td class="small">Forget the delete and len(counts) never falls: the window shrinks to nothing.</td></tr>
+<tr><td class="title">Longest substring without repeats — while form</td><td>No letter appears twice</td><td class="mono"><code>counts[ch] &gt; 1</code></td><td>Step left one at a time until the duplicate is gone.</td><td class="small">Shrinks one place per turn, so it can take several turns.</td></tr>
+<tr><td class="title">Longest run after k replacements</td><td>(window length &minus; most common) &lt;= k</td><td class="mono"><span class="none">(right - left + 1) - most &gt; k</span></td><td>Step left, decrement, recompute <code>most</code>.</td><td class="small">Validity depends on a running MAX of the counts, not on the counts.</td></tr>
+</table>
+<h3>Jump the left edge &mdash; one move, computed exactly</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Longest substring without repeats — jump form</td><td>No letter appears twice</td><td class="mono"><code>ch in last and last[ch] &gt;= left</code></td><td>Jump: left = last[ch] + 1, in a single move.</td><td class="small"><strong>The guard.</strong> Seen-before is not the same as still-inside.</td></tr>
+<tr><td class="title">sliding-window-longest-unique</td><td>No letter appears twice</td><td class="mono"><code>ch in last_seen and last_seen[ch] &gt;= left</code></td><td>Jump: left = last_seen[ch] + 1.</td><td class="small">Same as rung 8. This is lesson 01's own atom.</td></tr>
+</table>
+<h3>Shortest &mdash; the loop is inverted</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Shortest subarray with sum at least t</td><td><em>Inverted:</em> shrink while the sum is at least t</td><td class="mono"><code>total &gt;= t</code></td><td>Record the best FIRST, then subtract and step left.</td><td class="small">The loop runs while the window is <strong>valid</strong>, not while broken.</td></tr>
+<tr><td class="title">Shortest window containing all of t</td><td><em>Inverted:</em> shrink while every letter of t is present</td><td class="mono"><code>missing == 0</code></td><td>Record the best, then remove the left letter.</td><td class="small"><code>missing</code> rises again only when a count drops below what is needed.</td></tr>
+</table>
+<h3>What the window carries</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Longest run of distinct numbers — a set is enough</td><td>No value repeated</td><td class="mono"><code>x in seen</code></td><td>Discard nums[left] and step left, until x is gone.</td><td class="small">x is added AFTER the shrink, or it would evict itself.</td></tr>
+<tr><td class="title">Longest run where each value repeats at most twice</td><td>No value repeats more than twice</td><td class="mono"><code>counts[x] &gt; 2</code></td><td>Step left, decrementing.</td><td class="small">Same skeleton as rung 4 with the threshold moved from 1 to 2.</td></tr>
+<tr><td class="title">Longest run with no value repeated — jump form on ints</td><td>No value repeated</td><td class="mono"><code>x in last and last[x] &gt;= left</code></td><td>Jump: left = last[x] + 1.</td><td class="small">The guard again, now on integers instead of characters.</td></tr>
+</table>
+<h3>Counting windows</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Count subarrays with at most k distinct</td><td>At most k distinct</td><td class="mono"><code>len(counts) &gt; k</code></td><td>Step left, decrement, delete at zero.</td><td class="small">Each right edge contributes <code>right &minus; left + 1</code> subarrays.</td></tr>
+<tr><td class="title">Count subarrays with exactly k distinct</td><td>At most m distinct, run twice</td><td class="mono"><code>len(counts) &gt; m</code></td><td>Same as rung 15.</td><td class="small">&lsquo;Exactly k&rsquo; is not monotone: compute atMost(k) &minus; atMost(k&minus;1).</td></tr>
+</table>
+<h3>Matching a target</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Find every anagram of p in s</td><td>The window is exactly len(p) wide</td><td class="mono"><code>i &gt;= len(p)</code></td><td>Drop the letter leaving on the left and repair <code>missing</code>.</td><td class="small">Fix <code>missing</code> BEFORE decrementing, or the count is read too late.</td></tr>
+</table>
+<h3>Monotonic deque &mdash; the window carries candidates</h3>
+<table class="guards">
+<tr><th>problem</th><th>invariant &mdash; the promise</th><th>trigger &mdash; how you know it broke</th><th>what leaves</th><th>the subtle part</th></tr>
+<tr><td class="title">Maximum of every window of size k</td><td>The deque holds only still-useful candidates</td><td class="mono"><code>nums[candidates[-1]] &lt;= x</code> <span class="or">or</span> <code>candidates[0] &lt;= i - k</code></td><td>Pop weaker candidates off the back; popleft when the front expires.</td><td class="small">TWO evictions for two different reasons: uselessness, and age.</td></tr>
+<tr><td class="title">Longest run with max − min at most limit</td><td>max &minus; min &lt;= limit</td><td class="mono"><code>nums[maxq[0]] - nums[minq[0]] &gt; limit</code></td><td>Advance left; popleft a deque only if its front WAS left.</td><td class="small">Two deques at once, and validity depends on both ends of the value range.</td></tr>
+</table>
+
+<h2>The three shapes, side by side</h2>
+
+<p>Strip away the specifics and there are only three ways the left edge ever moves:</p>
+
+<table class="guards">
+<tr><th>shape</th><th>what the left edge does</th><th>when to reach for it</th></tr>
+<tr><td class="title">Fixed</td>
+<td>Moves automatically, once per step. There is no trigger, because the window can never become
+invalid.</td>
+<td>The problem names a width: &ldquo;of size k&rdquo;, &ldquo;every window of length k&rdquo;.</td></tr>
+<tr><td class="title">Shrink</td>
+<td>Steps forward one place at a time, inside a <code>while</code>, until the promise holds
+again.</td>
+<td>The default. Use it whenever you cannot compute the new left edge in one move.</td></tr>
+<tr><td class="title">Jump</td>
+<td>Moves once, straight to a position you compute exactly.</td>
+<td>Only when the rule tells you <em>precisely</em> where the new edge belongs &mdash; which,
+in this ladder, means &ldquo;no repeats&rdquo; and nothing else.</td></tr>
+</table>
+
+<p class="callout"><strong>Why jump is rare.</strong> Jumping needs the rule to name the exact
+destination. &ldquo;No repeats&rdquo; does: the new left edge is one past the older copy. &ldquo;At
+most k distinct&rdquo; does not &mdash; you cannot tell where to land without walking. That is why
+only <strong>three</strong> of these twenty jump. Of the rest, eleven shrink in a
+<code>while</code> loop, four are fixed-width (no trigger at all), and two evict from a deque.</p>
+
+<p class="callout"><strong>And why the guard belongs to jump alone.</strong> A shrinking loop
+re-tests its own condition every turn, so it cannot overshoot. A jump moves once and trusts its
+arithmetic &mdash; so it needs <code>&gt;= left</code> to check that the older copy is still inside
+the window. Without it the left edge can move <em>backwards</em>, which no shrink loop can do.</p>
+
+</div>

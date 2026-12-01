@@ -1,0 +1,316 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P4 (the PHP array, concepts 22-27 of the course design, slice B1). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to, so RECALL serves it only after that atom was passed on an earlier day. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b1",
+  "title": "PHP P4: the array, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/language.types.array.php",
+    "https://www.php.net/manual/en/control-structures.foreach.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "append-adds-one-element",
+      "shape": "distinction",
+      "concept": "php-array-list-basics",
+      "twin_of": "append-with-empty-brackets",
+      "front": "What does this print?\n\n$a = [10, 20];\n$a[] = 30;\necho count($a);",
+      "back": "3. $a[] = 30 appends at the next integer key, and count() gives the number of elements.",
+      "options": [
+        "2",
+        "30",
+        "3"
+      ],
+      "answer": 2,
+      "why": [
+        "$a[] = 30 added a third element.",
+        "count gives how many elements there are, not the last value.",
+        "Correct. Two elements plus one appended."
+      ]
+    },
+    {
+      "id": "minus-one-is-a-key",
+      "shape": "distinction",
+      "concept": "php-array-list-basics",
+      "twin_of": "last-element-by-count",
+      "front": "What does this print?\n\n$l = [1, 2, 3];\necho $l[-1] ?? \"none\";",
+      "back": "none. $l[-1] looks up the key -1, which this list does not have, so ?? supplies \"none\". PHP never counts from the end; the last element is $l[count($l) - 1].",
+      "options": [
+        "3",
+        "none",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's a[-1]; PHP has no negative indexes.",
+        "Correct. Key -1 is missing, so ?? gives \"none\".",
+        "Key 0 holds 1, and -1 is a different key."
+      ]
+    },
+    {
+      "id": "squares-from-one",
+      "shape": "distinction",
+      "concept": "php-array-list-basics",
+      "twin_of": "squares-with-for-loop",
+      "front": "What does this print?\n\n$sq = [];\nfor ($i = 1; $i <= 3; $i++) {\n    $sq[] = $i * $i;\n}\necho implode(\",\", $sq);",
+      "back": "1,4,9. The loop runs for 1, 2 and 3, and each pass appends one square.",
+      "options": [
+        "0,1,4",
+        "1,4,9",
+        "1,4"
+      ],
+      "answer": 1,
+      "why": [
+        "$i starts at 1, not 0.",
+        "Correct. $i <= 3 includes 3, so three squares.",
+        "<= includes the end value 3."
+      ]
+    },
+    {
+      "id": "next-key-after-explicit-key",
+      "shape": "distinction",
+      "concept": "php-array-as-ordered-map",
+      "twin_of": "map-literal-with-arrows",
+      "front": "What does this print?\n\n$m = [3 => \"a\", \"b\"];\necho $m[4];",
+      "back": "b. An element with no key gets the largest int key so far plus 1, so \"b\" sits at key 4.",
+      "options": [
+        "b",
+        "a",
+        "Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. After key 3, the next key is 4.",
+        "\"a\" is at key 3.",
+        "Key 4 exists: \"b\" was given it."
+      ]
+    },
+    {
+      "id": "only-the-numeric-string-is-new",
+      "shape": "distinction",
+      "concept": "php-array-as-ordered-map",
+      "twin_of": "numeric-string-key-merges",
+      "front": "Which key merges with the int key 1 in a PHP array, but stays a separate key in a Python dict?",
+      "back": "\"1\". In both languages true and 1.0 are the same key as 1 (Python because they are equal and hash alike, PHP because it casts them). Only the cast of a decimal string such as \"1\" to an int is new in PHP.",
+      "options": [
+        "true",
+        "1.0",
+        "\"1\""
+      ],
+      "answer": 2,
+      "why": [
+        "true and 1 are one key in a Python dict too.",
+        "1.0 and 1 are one key in a Python dict too.",
+        "Correct. PHP casts \"1\" to 1; Python keeps \"1\" apart."
+      ]
+    },
+    {
+      "id": "isset-is-false-for-null",
+      "shape": "distinction",
+      "concept": "php-array-as-ordered-map",
+      "twin_of": "key-exists-even-if-null",
+      "front": "What does this print?\n\n$m = [\"a\" => null];\necho isset($m[\"a\"]) ? \"yes\" : \"no\";",
+      "back": "no. isset is false when the value is null, even though the key \"a\" exists. array_key_exists(\"a\", $m) is true.",
+      "options": [
+        "yes",
+        "Warning",
+        "no"
+      ],
+      "answer": 2,
+      "why": [
+        "That is array_key_exists's answer, not isset's.",
+        "isset never warns about a missing key.",
+        "Correct. isset treats a null value as not set."
+      ]
+    },
+    {
+      "id": "foreach-over-empty",
+      "shape": "distinction",
+      "concept": "php-foreach",
+      "twin_of": "foreach-sum-values",
+      "front": "What does this print?\n\n$total = 0;\nforeach ([] as $v) {\n    $total += $v;\n}\necho $total;",
+      "back": "0. Over an empty array the body runs zero times, with no Warning.",
+      "options": [
+        "Warning",
+        "0",
+        "NULL"
+      ],
+      "answer": 1,
+      "why": [
+        "An empty array is a normal case for foreach.",
+        "Correct. The body never runs, so $total stays 0.",
+        "$total was set to 0 before the loop."
+      ]
+    },
+    {
+      "id": "foreach-key-of-a-list",
+      "shape": "distinction",
+      "concept": "php-foreach",
+      "twin_of": "foreach-key-and-value",
+      "front": "What does this print?\n\nforeach ([\"x\", \"y\"] as $k => $v) {\n    echo $k;\n}",
+      "back": "01. A list's keys are 0 and 1, and $k gets the key, like the index from Python's enumerate.",
+      "options": [
+        "xy",
+        "01",
+        "12"
+      ],
+      "answer": 1,
+      "why": [
+        "\"x\" and \"y\" are the values; they go to $v.",
+        "Correct. $k gets each key: 0, then 1.",
+        "Keys start at 0, not 1."
+      ]
+    },
+    {
+      "id": "list-is-the-old-spelling",
+      "shape": "distinction",
+      "concept": "php-array-destructuring",
+      "twin_of": "swap-by-destructuring",
+      "front": "What does this print?\n\nlist($a, $b) = [1, 2];\necho $b;",
+      "back": "2. list($a, $b) is the older spelling of [$a, $b]; both unpack by position.",
+      "options": [
+        "1",
+        "Error",
+        "2"
+      ],
+      "answer": 2,
+      "why": [
+        "1 goes to $a.",
+        "list() is still valid PHP.",
+        "Correct. $b gets the element at key 1."
+      ]
+    },
+    {
+      "id": "keyed-order-does-not-matter",
+      "shape": "distinction",
+      "concept": "php-array-destructuring",
+      "twin_of": "keyed-destructuring",
+      "front": "What does this print?\n\n[\"b\" => $x, \"a\" => $y] = [\"a\" => 1, \"b\" => 2];\necho $x;",
+      "back": "2. Keyed destructuring matches by key, not by position, so $x gets the value under \"b\".",
+      "options": [
+        "1",
+        "2",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "1 is under \"a\"; it goes to $y.",
+        "Correct. $x is bound to the key \"b\".",
+        "Both keys exist, so nothing is missing."
+      ]
+    },
+    {
+      "id": "short-array-gives-null",
+      "shape": "distinction",
+      "concept": "php-array-destructuring",
+      "twin_of": "destructure-missing-is-null",
+      "front": "What does this print?\n\n[$a, $b] = [7];\nvar_dump($b);",
+      "back": "Warning: Undefined array key 1, then NULL. A missing element does not raise; the variable becomes null.",
+      "options": [
+        "Warning, NULL",
+        "fatal error",
+        "int(7), NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Key 1 is missing: a Warning, and $b is null.",
+        "That is Python's ValueError; PHP goes on.",
+        "var_dump($b) shows only $b, and 7 went to $a."
+      ]
+    },
+    {
+      "id": "copy-keeps-the-original",
+      "shape": "distinction",
+      "concept": "php-array-copy-on-assign",
+      "twin_of": "assigned-array-is-a-copy",
+      "front": "What does this print?\n\n$a = [1, 2];\n$b = $a;\n$b[] = 3;\necho count($a);",
+      "back": "2. $b = $a copied the array, so appending to $b leaves $a with two elements. In Python both names would see 3.",
+      "options": [
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's answer, where both names share one list.",
+        "Correct. $b has its own copy.",
+        "Nothing was removed from $a."
+      ]
+    },
+    {
+      "id": "nested-copy-keeps-the-original",
+      "shape": "distinction",
+      "concept": "php-array-copy-on-assign",
+      "twin_of": "nested-array-copy-is-deep",
+      "front": "What does this print?\n\n$g = [[1]];\n$h = $g;\n$h[0][0] = 9;\necho $g[0][0];",
+      "back": "1. The inner array is copied with the outer one, so $g keeps its 1. A Python shallow copy would share the inner list.",
+      "options": [
+        "9",
+        "Warning",
+        "1"
+      ],
+      "answer": 2,
+      "why": [
+        "The inner array is not shared between $g and $h.",
+        "The element exists in $g.",
+        "Correct. $h changed only its own copy."
+      ]
+    },
+    {
+      "id": "next-key-after-unset",
+      "shape": "distinction",
+      "concept": "php-array-keys-and-holes",
+      "twin_of": "append-after-unset-key",
+      "front": "What does this print?\n\n$a = [5 => \"x\"];\nunset($a[5]);\n$a[] = \"y\";\nforeach ($a as $k => $v) {\n    echo $k;\n}",
+      "back": "6. The next key is the largest int key ever used plus 1, even after that key was removed.",
+      "options": [
+        "0",
+        "6",
+        "5"
+      ],
+      "answer": 1,
+      "why": [
+        "The array is empty, but it remembers key 5 was used.",
+        "Correct. Key 5 was used, so the next is 6.",
+        "unset does not free key 5 for the next append."
+      ]
+    },
+    {
+      "id": "negative-start-key",
+      "shape": "distinction",
+      "concept": "php-array-keys-and-holes",
+      "twin_of": "append-after-unset-key",
+      "front": "What does this print?\n\n$a = [-3 => \"a\"];\n$a[] = \"b\";\nforeach ($a as $k => $v) {\n    echo $k, \" \";\n}",
+      "back": "-3 -2. Since PHP 8.3 the next key after a largest key of -3 is -2. Before 8.3 an array with only negative keys appended at 0.",
+      "options": [
+        "-3 0",
+        "0 1",
+        "-3 -2"
+      ],
+      "answer": 2,
+      "why": [
+        "That was the rule before PHP 8.3.",
+        "The explicit key -3 is kept.",
+        "Correct. The largest key is -3, so the next is -2."
+      ]
+    },
+    {
+      "id": "array-values-renumbers",
+      "shape": "distinction",
+      "concept": "php-array-keys-and-holes",
+      "twin_of": "reindex-with-array-values",
+      "front": "What does this print?\n\n$a = [10, 20, 30];\nunset($a[0]);\n$b = array_values($a);\necho $b[0];",
+      "back": "20. array_values returns the remaining values as a new list keyed from 0.",
+      "options": [
+        "20",
+        "10",
+        "Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. 20 is now first, at key 0.",
+        "10 was removed by unset.",
+        "$b is re-indexed, so key 0 exists."
+      ]
+    }
+  ]
+}

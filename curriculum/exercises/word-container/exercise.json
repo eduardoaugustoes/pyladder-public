@@ -1,0 +1,8 @@
+{
+  "id": "word-container",
+  "title": "Word Container",
+  "summary": "Find every word that contains another word from the list as a substring.",
+  "instructions": "README.md",
+  "entry": "src/main.py",
+  "time_limit_seconds": 2700
+}

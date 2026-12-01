@@ -1,0 +1,134 @@
+/* Story components — for lessons that lead with a narrative rather than a
+   diagnosis. Layered ON TOP of lesson.css: this file adds only what a story
+   needs and redefines nothing, so both files stay a single source of truth.
+   Inherits every colour token from lesson.css; declares no palette of its own. */
+
+/* ---- Table of contents ---------------------------------------------------
+   A story has an argument, and the reader should be able to see its shape
+   before committing to it — and to re-enter at step 4 at 2am without rereading
+   steps 1 to 3. */
+
+.toc {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 1rem 1.3rem 0.9rem;
+  margin: 0 0 2.6rem;
+  font-size: 0.9rem;
+}
+
+.toc strong {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 400;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.toc ol { margin: 0; padding-left: 1.3rem; }
+.toc li { margin-bottom: 0.22rem; color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* ---- The fork -------------------------------------------------------------
+   Two instincts side by side at the moment of choice. The whole lesson turns
+   on this comparison, so it gets to be the one visually loud element. */
+
+.fork {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1.8rem 0;
+}
+
+/* Three options, not two: correct-but-slow, fast-but-wrong, correct-and-fast.
+   The lesson used to show only two and called one of them "start over", which
+   collided with the name §2 gives the correct baseline. Three columns keep the
+   three algorithms visibly separate. */
+.fork.three { grid-template-columns: 1fr 1fr 1fr; }
+
+@media (max-width: 52rem) {
+  .fork.three { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 34rem) {
+  .fork { grid-template-columns: 1fr; }
+}
+
+/* Correct, but does redundant work. Neutral — this one is not a mistake. */
+.slow-side { border-color: var(--rule); }
+.slow-side .fork-label { color: var(--ink-soft); }
+
+.fork-side {
+  border-radius: 5px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.92rem;
+  border: 1px solid var(--rule);
+}
+
+.fork-side p { margin: 0 0 0.6rem; }
+.fork-side p:last-child { margin-bottom: 0; }
+
+.fork-label {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.wrong-side { border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); }
+.wrong-side .fork-label { color: var(--bad); }
+
+.right-side { border-color: color-mix(in srgb, var(--good) 45%, var(--rule)); }
+.right-side .fork-label { color: var(--good); }
+
+.fork-note {
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+/* ---- The line worth remembering ------------------------------------------
+   Reserved for the two or three sentences that ARE the lesson. Used sparingly
+   on purpose: if everything is emphasised, nothing is. */
+
+.big-idea {
+  font-size: 1.06rem;
+  line-height: 1.5;
+  border-left: 3px solid var(--accent);
+  padding: 0.5rem 0 0.5rem 1.1rem;
+  margin: 1.8rem 0;
+  color: var(--ink);
+}
+
+/* ---- What to do next ----------------------------------------------------- */
+
+.next-step {
+  background: var(--code-bg);
+  border-radius: 5px;
+  padding: 1.1rem 1.3rem 0.6rem;
+  margin: 2rem 0;
+  font-size: 0.92rem;
+}
+
+.next-step pre { background: var(--paper); margin-bottom: 0.9rem; }
+
+/* ---- Numbered sources ---------------------------------------------------- */
+
+.src { padding-left: 1.2rem; margin: 0 0 1.4rem; }
+.src li { margin-bottom: 0.55rem; }
+
+sup a { text-decoration: none; padding: 0 0.1em; }
+
+/* ---- Print ---------------------------------------------------------------
+   The fork must not break across a page: its whole value is the side-by-side
+   comparison. */
+
+@media print {
+  .toc, .next-step { border: 1px solid #ccc; background: none; }
+  .fork { page-break-inside: avoid; }
+  .big-idea { page-break-inside: avoid; }
+}
