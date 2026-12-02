@@ -60,6 +60,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from pyladder_sidecar.recall import three_way
 from pyladder_sidecar.recall.snapshots import (
     SnapshotError,
     excerpt,
@@ -84,12 +85,14 @@ MAX_ANSWER_POSITION_SHARE = 0.6
 # can be checked against the explanations mechanically.
 CORRECT_PREFIX = "Correct."
 
-SHAPES = {"term", "name", "distinction", "cloze", "steer"}
+# ``three-way`` (engine item E11): three programs, one typed result each,
+# graded by running them (``pyladder_sidecar/recall/three_way.py``).
+SHAPES = {"term", "name", "distinction", "cloze", "steer", three_way.SHAPE}
 
 REQUIRED_FIELDS = {"id", "shape", "front", "back"}
 OPTIONAL_FIELDS = {
     "options", "answer", "why", "blank", "tags", "source", "note", "twin_of", "concept",
-    "snapshot",
+    "snapshot", "runs",
 }
 
 # Stamped by the tool or implied by the file; rejected if authored.
@@ -168,10 +171,18 @@ def check_card(card: object, where: str) -> list[str]:
     # Multiple-choice fields on a shape nothing renders them for is dead weight
     # that still reaches the answer-index gate, producing a confusing complaint
     # about a card that should never have had an answer.
-    if shape in ("term", "name", "steer"):
+    if shape in ("term", "name", "steer", three_way.SHAPE):
         stray = sorted({"options", "answer", "why"} & set(card))
         if stray:
             problems.append(f"{where}: {shape} card carries {stray}")
+    # A three-way card is typed, one result per language; its truth is what
+    # each program prints, so the card holds programs and never an answer.
+    if shape == three_way.SHAPE and three_way.runs_problem(card.get("runs")):
+        problems.append(
+            f"{where}: three-way card needs runs: {{python, php, hack}}, each a non-empty program"
+        )
+    if shape != three_way.SHAPE and "runs" in card:
+        problems.append(f"{where}: {shape} card carries ['runs']")
     if shape != "cloze" and "blank" in card:
         problems.append(f"{where}: {shape} card carries ['blank']")
 

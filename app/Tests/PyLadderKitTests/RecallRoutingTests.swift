@@ -65,13 +65,14 @@ struct RecallRoutingTests {
             )
         }
 
-        func recallReveal(cardKey: String) async throws -> RecallReveal {
+        func recallReveal(cardKey: String, typed: [String: String]?) async throws -> RecallReveal {
             calls.append("reveal \(cardKey)")
             return RecallReveal(cardKey: cardKey, back: "back", why: [], answer: nil, note: nil)
         }
 
         func recallReview(
-            cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+            cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?,
+            typed: [String: String]?
         ) async throws -> RecallReviewResult {
             calls.append("review \(cardKey)")
             return RecallReviewResult(

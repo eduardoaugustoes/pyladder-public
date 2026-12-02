@@ -23,6 +23,8 @@ public enum EditorLanguage: String, Sendable, CaseIterable {
     case none
     case python
     case php
+    /// Hack, taught inside the PHP language: PHP's lexer with Hack's words.
+    case hack
     // typescript, swift, … land here as data (a grammar/highlights file), with no
     // change to the editor's interface or its editing/capture code.
 
@@ -33,6 +35,7 @@ public enum EditorLanguage: String, Sendable, CaseIterable {
         case .none: NullTokenProvider()
         case .python: PythonTokenProvider()
         case .php: PhpTokenProvider()
+        case .hack: HackTokenProvider()
         }
     }
 }

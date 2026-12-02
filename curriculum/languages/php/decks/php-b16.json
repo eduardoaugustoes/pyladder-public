@@ -1,0 +1,1017 @@
+{
+  "schema_note": "RECALL deck: reading twins and pre-read cards for the PHP stage P11, part two (comparing strings with numbers, foreach snapshots and references inside arrays, the cost of copy-on-write, strict_types across files, lazy pipelines, the shared-nothing request model, the Python false-friend review) and capstone C5 over illuminate/collections' LazyCollection; concepts 116-122 and C5 of the course design, slice B16. Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. A card with `twin_of` is a reading twin of the atom (by rule) it follows; the seven pre-read cards that the F and N concepts name in `pre_read` (engine item E13) carry no `twin_of`. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b16",
+  "title": "PHP P11 and C5: comparisons, copies, strict files, lazy pipelines and requests, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/language.operators.comparison.php",
+    "https://www.php.net/manual/en/control-structures.foreach.php",
+    "https://www.php.net/manual/en/features.gc.refcounting-basics.php",
+    "https://www.php.net/manual/en/language.types.declarations.php",
+    "https://www.php.net/manual/en/language.generators.overview.php",
+    "https://www.php.net/manual/en/features.commandline.webserver.php",
+    "https://www.php.net/manual/en/language.types.array.php",
+    "https://github.com/illuminate/collections/blob/cc8609149d9100ec65d1f9a2629aaa2cef70efe5/LazyCollection.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "strnum-ten-vs-nine-a",
+      "shape": "distinction",
+      "concept": "php-string-number-comparison",
+      "front": "What does this print?\n\nvar_dump(\"10\" < \"9\", \"10\" < \"9a\");",
+      "back": "bool(false), then bool(true). \"10\" and \"9\" are both numeric strings, so they compare as numbers. \"9a\" is not numeric, so the second comparison is between strings, and \"1\" comes before \"9\".",
+      "options": [
+        "false, true",
+        "true, true",
+        "false, false"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Numbers for the first pair, text for the second.",
+        "\"10\" < \"9\" compares the numbers 10 and 9.",
+        "\"9a\" is not numeric, so text decides: \"1\" < \"9\"."
+      ]
+    },
+    {
+      "id": "strnum-boxes-cast",
+      "shape": "distinction",
+      "concept": "php-string-number-comparison",
+      "twin_of": "compare-typed-qty-as-number",
+      "front": "What does this print?\n\n$typed = \"9 boxes\";\nvar_dump($typed <= 10, (int) $typed <= 10);",
+      "back": "bool(false), then bool(true). \"9 boxes\" is not numeric, so the first comparison is between the strings \"9 boxes\" and \"10\". The cast makes it 9 <= 10.",
+      "options": [
+        "true, true",
+        "false, true",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "Without the cast PHP compares text: \"9\" comes after \"1\".",
+        "Correct. Cast first to compare numbers.",
+        "That is Python. PHP 8 compares them as strings."
+      ]
+    },
+    {
+      "id": "strnum-zero-eq-a",
+      "shape": "distinction",
+      "concept": "php-string-number-comparison",
+      "front": "PHP 8.6: what does this print?\n\nvar_dump(0 == \"a\");",
+      "back": "bool(false). Since PHP 8.0, a number and a non-numeric string compare as strings, and \"0\" == \"a\" is false. PHP 7 turned \"a\" into 0 and printed bool(true), so older answers online may say true.",
+      "options": [
+        "bool(true)",
+        "TypeError",
+        "bool(false)"
+      ],
+      "answer": 2,
+      "why": [
+        "That was PHP 7, which turned \"a\" into 0.",
+        "PHP never throws for ==.",
+        "Correct. PHP 8 compares \"0\" with \"a\" as text."
+      ]
+    },
+    {
+      "id": "strnum-sort-default",
+      "shape": "distinction",
+      "concept": "php-string-number-comparison",
+      "twin_of": "sort-mixed-codes-with-strcmp",
+      "front": "What does this print?\n\n$codes = [10, \"9a\", 9];\nsort($codes);\necho json_encode($codes);",
+      "back": "[9,10,\"9a\"]. sort()'s default flag compares the ints as numbers and \"9a\" with a number as text. With usort and strcmp the order would be [10,9,\"9a\"].",
+      "options": [
+        "[9,10,\"9a\"]",
+        "[10,9,\"9a\"]",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The default flag uses PHP's mixed comparison rules.",
+        "That is dictionary order, what strcmp gives.",
+        "sort() never throws on mixed values."
+      ]
+    },
+    {
+      "id": "strnum-strcmp-blank",
+      "shape": "cloze",
+      "concept": "php-string-number-comparison",
+      "twin_of": "sort-mixed-codes-with-strcmp",
+      "front": "usort($codes, fn($a, $b) => ____((string) $a, (string) $b)) sorts any mix of ints and strings in dictionary order, with or without strict_types.",
+      "back": "strcmp. It compares two strings byte by byte and returns a negative number, 0 or a positive number.",
+      "blank": "strcmp"
+    },
+    {
+      "id": "strnum-array-size-first",
+      "shape": "distinction",
+      "concept": "php-string-number-comparison",
+      "front": "What does this print?\n\nvar_dump([5] < [1, 2]);",
+      "back": "bool(true). Arrays compare by size first: an array with fewer elements is smaller, whatever it holds.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "5 > 1 would matter only for arrays of the same size.",
+        "Correct. One element is fewer than two.",
+        "Arrays can be compared with <."
+      ]
+    },
+    {
+      "id": "foreach-append-by-value-count",
+      "shape": "distinction",
+      "concept": "php-foreach-snapshot-and-ref-edges",
+      "front": "How many lines does this print?\n\n$a = ['x', 'y'];\nforeach ($a as $v) {\n    $a[] = $v;\n    echo $v, \"\\n\";\n}",
+      "back": "Two. A by-value foreach walks a snapshot of ['x', 'y']; the appended items change $a but are never visited. In Python the same loop would never end.",
+      "options": [
+        "two",
+        "four",
+        "forever"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The loop walks the snapshot taken when it started.",
+        "The appended items are not visited.",
+        "That is Python's for over a growing list."
+      ]
+    },
+    {
+      "id": "foreach-ref-count",
+      "shape": "distinction",
+      "concept": "php-foreach-snapshot-and-ref-edges",
+      "twin_of": "foreach-ref-walks-appended-items",
+      "front": "What does this print?\n\n$a = [1, 2];\n$n = 0;\nforeach ($a as &$v) {\n    if ($v < 2) {\n        $a[] = $v + 5;\n    }\n    $n++;\n}\necho $n;",
+      "back": "3. A by-reference foreach walks the live array, so it also visits the 6 appended in the first step.",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "why": [
+        "That is a by-value foreach.",
+        "Correct. 1 appends 6; 2 and 6 append nothing.",
+        "Only one item is appended."
+      ]
+    },
+    {
+      "id": "foreach-value-skips",
+      "shape": "distinction",
+      "concept": "php-foreach-snapshot-and-ref-edges",
+      "twin_of": "foreach-value-skips-appended-items",
+      "front": "What does this print?\n\n$prices = [40, 10];\nforeach ($prices as $p) {\n    if ($p > 15) {\n        $prices[] = intdiv($p, 2);\n    }\n}\necho implode(',', $prices);",
+      "back": "40,10,20. The appended 20 is not visited by the by-value foreach, so it is never halved again.",
+      "options": [
+        "40,10,20,10",
+        "40,10",
+        "40,10,20"
+      ],
+      "answer": 2,
+      "why": [
+        "That is the by-reference loop, which visits the 20.",
+        "The append itself does happen.",
+        "Correct. The loop walks only 40 and 10."
+      ]
+    },
+    {
+      "id": "foreach-dangling-ref",
+      "shape": "distinction",
+      "concept": "php-foreach-snapshot-and-ref-edges",
+      "front": "What does this print?\n\n$b = [1, 2, 3];\nforeach ($b as &$x) {\n}\nforeach ($b as $x) {\n}\necho implode(',', $b);",
+      "back": "1,2,2. After the first loop $x still refers to $b[2]; the second loop writes each item into $b[2], ending with 2. unset($x) after the first loop prevents it.",
+      "options": [
+        "1,2,3",
+        "1,2,2",
+        "3,3,3"
+      ],
+      "answer": 1,
+      "why": [
+        "$x is still a reference to the last item.",
+        "Correct. The last slot ends up holding 2.",
+        "Only the last slot is written."
+      ]
+    },
+    {
+      "id": "foreach-ref-in-array-copy",
+      "shape": "distinction",
+      "concept": "php-foreach-snapshot-and-ref-edges",
+      "front": "What does this print?\n\n$a = [1, 2];\n$r = &$a[0];\n$b = $a;\n$b[0] = 9;\necho $a[0];",
+      "back": "9. Slot 0 holds a reference, and copying the array copies the reference, so $a and $b share that slot.",
+      "options": [
+        "9",
+        "1",
+        "Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The reference in slot 0 is shared by both copies.",
+        "Without $r = &$a[0] it would be 1.",
+        "This is ordinary code; nothing warns."
+      ]
+    },
+    {
+      "id": "cow-shared-append-copies",
+      "shape": "distinction",
+      "concept": "php-copy-on-write-cost",
+      "front": "$a holds 100000 ints. Which line copies the whole array?\n\n$b = $a;    // line 1\n$b[] = 1;   // line 2\n$c = $b;    // line 3",
+      "back": "Line 2. Assigning only shares the array (lines 1 and 3 cost almost nothing); the first write by a holder while another variable shares the array copies it first.",
+      "options": [
+        "line 1",
+        "line 3",
+        "line 2"
+      ],
+      "answer": 2,
+      "why": [
+        "Assignment only adds a holder.",
+        "Assignment only adds a holder.",
+        "Correct. $b writes while $a shares the array."
+      ]
+    },
+    {
+      "id": "cow-ref-literal",
+      "shape": "distinction",
+      "concept": "php-copy-on-write-cost",
+      "twin_of": "remove-ampersand-added-for-speed",
+      "front": "What happens?\n\nfunction middle(array &$xs): int {\n    sort($xs);\n    return $xs[1];\n}\necho middle([3, 1, 2]);",
+      "back": "Error: middle(): Argument #1 ($xs) could not be passed by reference. A literal is not a variable. Without the &, it prints 2, and nothing is copied until sort() writes.",
+      "options": [
+        "it prints 2",
+        "an Error",
+        "it prints 1"
+      ],
+      "answer": 1,
+      "why": [
+        "It would without the &.",
+        "Correct. Only a variable can be passed by reference.",
+        "sort() would make $xs[1] 2."
+      ]
+    },
+    {
+      "id": "cow-spread-copies",
+      "shape": "distinction",
+      "concept": "php-copy-on-write-cost",
+      "twin_of": "measure-assign-costs-nothing",
+      "front": "$big is a list of 100000 ints. Which line allocates a full copy at once?\n\nA) $c = $big;\nB) $c = [...$big];\nC) $c = array_values($big);",
+      "back": "B. Spreading builds a new array item by item. A only shares the array, and on php 8.6 array_values() of a list with no gaps returns the same shared array, so C copies nothing either (0 bytes measured).",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": 1,
+      "why": [
+        "Assignment shares the array.",
+        "Correct. [...$big] copies every item.",
+        "For a gapless list it returns the same array."
+      ]
+    },
+    {
+      "id": "cow-param-write",
+      "shape": "distinction",
+      "concept": "php-copy-on-write-cost",
+      "twin_of": "stop-writing-a-by-value-array-param",
+      "front": "f(array $xs) is called 800 times with the same 100000-item array. Which body copies the array on every call?\n\nA) return $xs[0] * 2;\nB) return count($xs);\nC) $xs[0] *= 2; return $xs[0];",
+      "back": "C. Writing to the by-value parameter separates it from the caller's array, so each call copies 100000 items. A and B only read.",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": 2,
+      "why": [
+        "Reading an item copies nothing.",
+        "count() only reads.",
+        "Correct. The first write copies the shared array."
+      ]
+    },
+    {
+      "id": "cow-merge-blank",
+      "shape": "cloze",
+      "concept": "php-copy-on-write-cost",
+      "twin_of": "append-instead-of-array-merge-in-a-loop",
+      "front": "In a loop, $out = array_merge($out, [$x]) copies everything collected so far on each step; ____ appends in place instead.",
+      "back": "$out[] = $x. With n steps array_merge copies about n * n / 2 items in all, while appending to the array's only holder is amortized constant time.",
+      "blank": "$out[] = $x"
+    },
+    {
+      "id": "cow-property-sole-holder",
+      "shape": "distinction",
+      "concept": "php-copy-on-write-cost",
+      "front": "Both lines append one int to a 100000-item array. Which one copies the array first?\n\n$box->items[] = 1;   // A: the property is the array's only holder\n$x[] = 1;            // B: $y = $x; ran just before",
+      "back": "B. $x shares its array with $y, so the write separates it: about 2 MB copied on php 8.6 (measured). A writes through a property that is the array's only holder, so it appends in place.",
+      "options": [
+        "A",
+        "B",
+        "both"
+      ],
+      "answer": 1,
+      "why": [
+        "A sole holder writes in place.",
+        "Correct. A shared array is copied before the write.",
+        "Only the shared array is copied."
+      ]
+    },
+    {
+      "id": "cow-ref-myth",
+      "shape": "steer",
+      "concept": "php-copy-on-write-cost",
+      "front": "Should you pass a big array by reference so that the call does not copy it?",
+      "back": "No. Passing by value copies nothing until the function writes to its parameter. & only changes behaviour: the function can then change the caller's array, and a literal can no longer be passed."
+    },
+    {
+      "id": "strict-caller-decides",
+      "shape": "distinction",
+      "concept": "php-strict-types-boundaries",
+      "front": "lib.php has no declare line and defines total(int $qty, int $price): int. app.php starts with declare(strict_types=1); and calls total(\"3\", 4). What happens?",
+      "back": "TypeError: total(): Argument #1 ($qty) must be of type int, string given. Arguments are checked in the mode of the file that makes the call, and app.php is strict.",
+      "options": [
+        "returns 12",
+        "TypeError",
+        "a Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "That happens when the calling file is coercive.",
+        "Correct. The caller's mode checks the arguments.",
+        "Strict mode throws; it does not warn."
+      ]
+    },
+    {
+      "id": "strict-return-declarer",
+      "shape": "distinction",
+      "concept": "php-strict-types-boundaries",
+      "twin_of": "strict-file-checks-its-own-returns",
+      "front": "rows.php starts with declare(strict_types=1); and defines qty_of(array $row): int { return $row['qty']; }. A file with no declare line calls qty_of(['qty' => '3']). What happens?",
+      "back": "TypeError: qty_of(): Return value must be of type int, string returned. A return value is checked in the declaring file's mode, whoever calls.",
+      "options": [
+        "returns 3",
+        "returns \"3\"",
+        "TypeError"
+      ],
+      "answer": 2,
+      "why": [
+        "The caller's coercive mode does not apply to returns.",
+        "An int return type never returns a string.",
+        "Correct. The declaring file is strict."
+      ]
+    },
+    {
+      "id": "strict-caller-cast",
+      "shape": "cloze",
+      "concept": "php-strict-types-boundaries",
+      "twin_of": "strict-caller-casts-for-a-coercive-library",
+      "front": "In a strict file, total(____ $form['qty'], $price) passes the form string \"3\" to a coercive library's int parameter.",
+      "back": "(int). The strict caller must convert; the library's missing declare line does not help.",
+      "blank": "(int)"
+    },
+    {
+      "id": "strict-array-map-coerces",
+      "shape": "cloze",
+      "concept": "php-strict-types-boundaries",
+      "front": "Inside a strict file, array_map(fn(int $x) => $x * 2, [\"5\"]) returns ____, because built-in functions call callbacks in coercive mode.",
+      "back": "[10]. The callback is called from inside PHP, not from the strict file, so \"5\" is coerced to 5. Calling the same closure directly with \"5\" in that file throws TypeError.",
+      "blank": "[10]"
+    },
+    {
+      "id": "lazy-array-map-eager",
+      "shape": "distinction",
+      "concept": "php-lazy-pipelines",
+      "front": "What does this print?\n\n$calls = 0;\n$m = array_map(function ($x) use (&$calls) {\n    $calls++;\n    return $x;\n}, [1, 2, 3]);\necho $calls;",
+      "back": "3. array_map is eager: it calls the function on every item before it returns. Python's map() would not have called it yet.",
+      "options": [
+        "0",
+        "3",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's lazy map().",
+        "Correct. array_map builds the whole result at once.",
+        "It calls the function for every item."
+      ]
+    },
+    {
+      "id": "lazy-gen-not-started",
+      "shape": "distinction",
+      "concept": "php-lazy-pipelines",
+      "twin_of": "lazy-map-and-take-generators",
+      "front": "What does this print?\n\nfunction stage(iterable $xs) {\n    foreach ($xs as $x) {\n        echo \"saw $x \";\n        yield $x;\n    }\n}\n$s = stage([1, 2]);\necho 'made';",
+      "back": "made. Calling a generator function only creates the generator; its body has not started, because nothing asked for an item.",
+      "options": [
+        "made only",
+        "saw 1 made",
+        "saw 1 saw 2"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The body starts at the first request for an item.",
+        "Not even the first item is produced yet.",
+        "That is an eager function."
+      ]
+    },
+    {
+      "id": "lazy-take-endless",
+      "shape": "distinction",
+      "concept": "php-lazy-pipelines",
+      "twin_of": "lazy-map-and-take-generators",
+      "front": "naturals() yields 1, 2, 3, ... forever, and take($n, $xs) is a generator that yields the first $n items. Which returns [1, 2, 3]?\n\nA) iterator_to_array(take(3, naturals()))\nB) take(3, iterator_to_array(naturals()))\nC) array_slice(array_map($f, naturals()), 0, 3)",
+      "back": "A. take stops after three items, so iterator_to_array gets a finite stream. B never finishes: iterator_to_array pulls forever. C throws TypeError: array_map wants an array.",
+      "options": [
+        "B",
+        "A",
+        "C"
+      ],
+      "answer": 1,
+      "why": [
+        "iterator_to_array(naturals()) never ends.",
+        "Correct. The stopping stage comes first.",
+        "array_map rejects a generator."
+      ]
+    },
+    {
+      "id": "lazy-peak-memory",
+      "shape": "distinction",
+      "concept": "php-lazy-pipelines",
+      "twin_of": "stream-a-million-lines-in-flat-memory",
+      "front": "Each version sums the amounts of a million generated lines. Which keeps peak memory near zero?\n\nA) collect the amounts into an array, then add them up\nB) a foreach over a generator stage, adding as it goes\nC) iterator_to_array() on the stage, then a foreach",
+      "back": "B. Each item passes through and is dropped. A and C hold all million items in memory at once.",
+      "options": [
+        "A",
+        "C",
+        "B"
+      ],
+      "answer": 2,
+      "why": [
+        "The array holds every amount.",
+        "iterator_to_array builds the same array.",
+        "Correct. Nothing is collected."
+      ]
+    },
+    {
+      "id": "lazy-iterable-vs-array",
+      "shape": "distinction",
+      "concept": "php-lazy-pipelines",
+      "front": "Which of these accepts a generator?\n\nA) array_map($f, $gen)\nB) function stage(iterable $xs) { foreach ($xs as $x) { yield $x; } }\nC) array_filter($gen)",
+      "back": "B. iterable means an array or any Traversable, generators included. array_map and array_filter accept only arrays and throw TypeError.",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": 1,
+      "why": [
+        "array_map wants an array.",
+        "Correct. A generator is Traversable.",
+        "array_filter wants an array."
+      ]
+    },
+    {
+      "id": "request-php-s-static",
+      "shape": "distinction",
+      "concept": "php-request-lifecycle-shared-nothing",
+      "front": "One php -S process (PHP's built-in development server) serves three requests to this script. What do they print?\n\nfunction hits() {\n    static $n = 0;\n    return ++$n;\n}\necho 'static=', hits();",
+      "back": "static=1 each time. The same process (same pid) serves all three requests, but PHP clears every variable, static and object after each one (measured on php 8.6 with php -S).",
+      "options": [
+        "static=1 three times",
+        "1, then 2, then 3",
+        "static=0 three times"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Each request starts from nothing.",
+        "That is a Python worker keeping module state.",
+        "++$n returns 1 on the first call."
+      ]
+    },
+    {
+      "id": "request-file-counter",
+      "shape": "distinction",
+      "concept": "php-request-lifecycle-shared-nothing",
+      "twin_of": "request-counter-in-a-file",
+      "front": "visits.txt holds 4. Three separate requests each run:\n\n$n = (int) file_get_contents('visits.txt') + 1;\nfile_put_contents('visits.txt', (string) $n);\necho $n;\n\nWhat do they print?",
+      "back": "5, 6, 7. The count lives in the file, outside PHP, so each fresh request reads what the previous one wrote.",
+      "options": [
+        "5, 5, 5",
+        "5, 6, 7",
+        "1, 2, 3"
+      ],
+      "answer": 1,
+      "why": [
+        "Each request writes the new count back.",
+        "Correct. The file carries the state between requests.",
+        "The file starts at 4, not 0."
+      ]
+    },
+    {
+      "id": "request-static-shell",
+      "shape": "distinction",
+      "concept": "php-request-lifecycle-shared-nothing",
+      "twin_of": "predict-static-counter-across-requests",
+      "front": "What does this print?\n\n$code = 'function f() { static $n = 0; return ++$n; } f(); echo f();';\necho shell_exec(PHP_BINARY . ' -n -r ' . escapeshellarg($code));\necho shell_exec(PHP_BINARY . ' -n -r ' . escapeshellarg($code));",
+      "back": "22. Each shell_exec starts a new php process, where the static starts at 0 and two calls reach 2.",
+      "options": [
+        "24",
+        "12",
+        "22"
+      ],
+      "answer": 2,
+      "why": [
+        "The static does not survive the first process.",
+        "Each process calls f() twice before echoing.",
+        "Correct. Both processes print 2."
+      ]
+    },
+    {
+      "id": "request-worker-mode",
+      "shape": "steer",
+      "concept": "php-request-lifecycle-shared-nothing",
+      "front": "Your PHP app moves to an application server that keeps one PHP process alive across requests (worker mode). What can break?",
+      "back": "Code that assumed a fresh start: statics, globals and long-lived objects now keep their values between requests, so one user's data can leak into the next request, as in a Python worker. The elective X track covers it."
+    },
+    {
+      "id": "review-pre-sort-result",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$xs = [3, 1, 2];\n$ys = sort($xs);\nvar_dump($ys);",
+      "back": "bool(true). sort() sorts $xs in place and returns true. Python's sorted() returns a new list.",
+      "options": [
+        "bool(true)",
+        "array(3)",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. sort() returns true and changes $xs.",
+        "That is Python's sorted().",
+        "sort() returns a bool."
+      ]
+    },
+    {
+      "id": "review-sort-copy",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "twin_of": "fix-sort-to-return-a-sorted-copy",
+      "front": "What does this print?\n\nfunction sorted_copy(array $xs): array {\n    sort($xs);\n    return $xs;\n}\n$a = [3, 1, 2];\n$b = sorted_copy($a);\necho implode(',', $a), ' ', implode(',', $b);",
+      "back": "3,1,2 1,2,3. The function sorts its own copy of the array and returns it; the caller's $a is untouched.",
+      "options": [
+        "1,2,3 1,2,3",
+        "3,1,2 1,2,3",
+        "3,1,2 3,1,2"
+      ],
+      "answer": 1,
+      "why": [
+        "$a was passed by value: the copy was sorted.",
+        "Correct. Like Python's sorted(xs).",
+        "The function returns its sorted copy."
+      ]
+    },
+    {
+      "id": "review-copy-assign",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$a = [1, 2];\n$b = $a;\n$b[] = 3;\necho count($a);",
+      "back": "2. Assigning an array gives $b its own copy (made at the first write). In Python, b = a names the same list, so it would print 3.",
+      "options": [
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's shared list.",
+        "Correct. $a keeps two items.",
+        "$a still has both its items."
+      ]
+    },
+    {
+      "id": "review-copy-argument",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\nfunction add_nine(array $xs) {\n    $xs[] = 9;\n}\n$a = [1];\nadd_nine($a);\necho count($a);",
+      "back": "1. The function gets its own copy of the array; appending changes only that copy. A Python function appending to its list argument would change the caller's list.",
+      "options": [
+        "1",
+        "2",
+        "9"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Arrays are passed by value.",
+        "That is Python's shared list.",
+        "count() counts items: $a has one."
+      ]
+    },
+    {
+      "id": "review-zero-if",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$qty = '0';\necho $qty ? 'filled' : 'empty';",
+      "back": "empty. \"0\" is one of PHP's false values. In Python any non-empty string is true.",
+      "options": [
+        "filled",
+        "0",
+        "empty"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's truthiness.",
+        "The ternary prints one of its two strings.",
+        "Correct. \"0\" converts to false."
+      ]
+    },
+    {
+      "id": "review-zero-empty-string",
+      "shape": "cloze",
+      "concept": "php-python-contrast-review",
+      "twin_of": "fix-string-zero-counts-as-filled",
+      "front": "To ask whether a string field holds any text, \"0\" included, test $field !== ____ instead of (bool) $field.",
+      "back": "''. Only the empty string means nothing was typed; (bool) \"0\" is false.",
+      "blank": "''"
+    },
+    {
+      "id": "review-zero-point-zero",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\nvar_dump((bool) '0.0', (bool) '0');",
+      "back": "bool(true), then bool(false). Only \"\" and \"0\" are false strings; \"0.0\" is true. Python would say true for both.",
+      "options": [
+        "true, true",
+        "true, false",
+        "false, false"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python: any non-empty string is true.",
+        "Correct. Only \"0\" and \"\" are false.",
+        "\"0.0\" is not one of the false strings."
+      ]
+    },
+    {
+      "id": "review-arrow-captures-value",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$n = 1;\n$f = fn() => $n;\n$n = 2;\necho $f();",
+      "back": "1. An arrow function captures $n by value when it is created. A Python lambda looks the name up when called and would return 2.",
+      "options": [
+        "2",
+        "1",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's late binding.",
+        "Correct. The value was copied at creation.",
+        "fn captures $n automatically."
+      ]
+    },
+    {
+      "id": "review-use-by-reference",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$n = 1;\n$f = function () use (&$n) {\n    return $n;\n};\n$n = 2;\necho $f();",
+      "back": "2. use (&$n) captures a reference, so the closure sees the later assignment, as Python's closures do.",
+      "options": [
+        "1",
+        "Warning",
+        "2"
+      ],
+      "answer": 2,
+      "why": [
+        "That is use ($n), which copies.",
+        "Nothing is undefined here.",
+        "Correct. The reference sees $n = 2."
+      ]
+    },
+    {
+      "id": "review-json-empty-list",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\necho json_encode(['tags' => []]);",
+      "back": "{\"tags\":[]}. An empty PHP array encodes as a JSON array. Python's json.dumps({'tags': {}}) would give {}.",
+      "options": [
+        "{\"tags\":[]}",
+        "{\"tags\":{}}",
+        "{\"tags\":null}"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. An empty array is a JSON list.",
+        "Only an object, or JSON_FORCE_OBJECT, gives {}.",
+        "An empty array is not null."
+      ]
+    },
+    {
+      "id": "review-json-gap",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "Does this print a JSON array or a JSON object?\n\necho json_encode([0 => 'a', 2 => 'b']);",
+      "back": "An object: {\"0\":\"a\",\"2\":\"b\"}. Only keys 0, 1, 2, ... in order make a JSON array; a gap makes an object.",
+      "options": [
+        "an array",
+        "an object",
+        "an error"
+      ],
+      "answer": 1,
+      "why": [
+        "Key 1 is missing, so it is not a list.",
+        "Correct. Keys 0 and 2 are not a list.",
+        "json_encode handles any keys."
+      ]
+    },
+    {
+      "id": "review-global-unseen",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$tax = 10;\nfunction price(int $p): int {\n    return $p + ($tax ?? 0);\n}\necho price(100);",
+      "back": "100. A function sees only its parameters and its own variables, so $tax is undefined inside it and ?? gives 0. A Python function would read the global and return 110.",
+      "options": [
+        "110",
+        "100",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python, where functions read globals.",
+        "Correct. $tax does not exist inside price().",
+        "?? silences the undefined variable."
+      ]
+    },
+    {
+      "id": "review-global-keyword",
+      "shape": "cloze",
+      "concept": "php-python-contrast-review",
+      "front": "Inside a function, ____ $tax; makes $tax refer to the variable of the file around it.",
+      "back": "global. Without it a PHP function sees only its parameters and its own variables; a Python function can read a global without any keyword.",
+      "blank": "global"
+    },
+    {
+      "id": "review-datetime-same",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$a = new DateTime('2026-05-01');\n$b = $a->modify('+1 day');\nvar_dump($a === $b);",
+      "back": "bool(true). modify() changes the DateTime it is called on and returns that same object. Python's datetime is immutable: date + timedelta is a new object.",
+      "options": [
+        "bool(false)",
+        "Error",
+        "bool(true)"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's immutable datetime.",
+        "modify() is a normal method.",
+        "Correct. Same object, now 2026-05-02."
+      ]
+    },
+    {
+      "id": "review-datetime-immutable",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$a = new DateTimeImmutable('2026-05-01');\n$b = $a->modify('+1 day');\necho $a->format('d'), ' ', $b->format('d');",
+      "back": "01 02. DateTimeImmutable::modify returns a new object and leaves $a alone, as Python's datetime does.",
+      "options": [
+        "02 02",
+        "01 02",
+        "01 01"
+      ],
+      "answer": 1,
+      "why": [
+        "That is the mutable DateTime.",
+        "Correct. $a is unchanged; $b is a new object.",
+        "$b holds the new date."
+      ]
+    },
+    {
+      "id": "review-negative-key",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$l = [10, 20, 30];\nvar_dump(isset($l[-1]));",
+      "back": "bool(false). -1 is an ordinary key, and this list has keys 0, 1 and 2. For the last item use $l[count($l) - 1].",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's l[-1].",
+        "Correct. There is no key -1.",
+        "isset() never warns."
+      ]
+    },
+    {
+      "id": "review-negative-key-write",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\n$l = [10, 20];\n$l[-1] = 99;\necho count($l);",
+      "back": "3. Writing $l[-1] adds a new key -1; it does not replace the last item as Python's l[-1] = 99 would.",
+      "options": [
+        "3",
+        "2",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. -1 is a new key.",
+        "That is Python, which replaces the last item.",
+        "Any int can be a key."
+      ]
+    },
+    {
+      "id": "review-in-array-loose",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\nvar_dump(in_array('1e1', ['10']));",
+      "back": "bool(true). in_array compares with == by default, and two numeric strings compare as numbers: 1e1 is 10. Python's '1e1' in ['10'] is False.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "Warning"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's exact comparison.",
+        "Correct. Loose == compares the numbers.",
+        "in_array never warns."
+      ]
+    },
+    {
+      "id": "review-in-array-strict",
+      "shape": "cloze",
+      "concept": "php-python-contrast-review",
+      "front": "in_array($needle, $list, ____) compares with === instead of ==.",
+      "back": "true. The third parameter, $strict, is false by default.",
+      "blank": "true"
+    },
+    {
+      "id": "review-plus-union",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "twin_of": "fix-array-plus-to-concatenate",
+      "front": "What does this print?\n\necho json_encode([1, 2] + [7, 8, 9]);",
+      "back": "[1,2,9]. + keeps every key of the left array and adds only the right array's missing keys (here key 2). Python's [1, 2] + [7, 8, 9] concatenates.",
+      "options": [
+        "[1,2,7,8,9]",
+        "[1,2,9]",
+        "[8,10,9]"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's +, or PHP's array_merge.",
+        "Correct. Keys 0 and 1 come from the left.",
+        "+ never adds the values."
+      ]
+    },
+    {
+      "id": "review-plus-keys",
+      "shape": "distinction",
+      "concept": "php-python-contrast-review",
+      "front": "What does this print?\n\necho json_encode(['a' => 1] + ['a' => 2, 'b' => 3]);",
+      "back": "{\"a\":1,\"b\":3}. For a key in both arrays, + keeps the left value; array_merge would keep the right one ({\"a\":2,\"b\":3}), as Python's {**x, **y} does.",
+      "options": [
+        "{\"a\":1,\"b\":3}",
+        "{\"a\":2,\"b\":3}",
+        "{\"a\":3,\"b\":3}"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The left array wins.",
+        "That is array_merge, or Python's {**x, **y}.",
+        "+ never adds the values."
+      ]
+    },
+    {
+      "id": "c5-map-not-run",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-lazy-collection",
+      "twin_of": "predict-lazy-collection-map-order",
+      "front": "map() is called on a LazyCollection of three items. How many times has the callback run when map() returns?",
+      "back": "0. map() only wraps a new generator function around the old collection (line 812); the callback runs when the result is iterated, once per item pulled.",
+      "options": [
+        "3",
+        "0",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is the eager Collection::map.",
+        "Correct. Nothing is pulled yet.",
+        "Not even the first item is pulled."
+      ],
+      "snapshot": {
+        "id": "illuminate-lazy-collection",
+        "lines": [
+          810,
+          817
+        ]
+      }
+    },
+    {
+      "id": "c5-map-new-static",
+      "shape": "cloze",
+      "concept": "capstone-php-laravel-lazy-collection",
+      "twin_of": "lazy-collection-add-map",
+      "front": "map() returns new ____(function () use ($callback) { ... }), so a subclass of LazyCollection gets back its own class.",
+      "back": "static. new static names the class the method was called on (late static binding); new self would always build a LazyCollection.",
+      "blank": "static"
+    },
+    {
+      "id": "c5-take-next-guard",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-lazy-collection",
+      "twin_of": "lazy-collection-take-pulls-exactly-n",
+      "front": "In take(), why is $iterator->next() inside if ($limit)?",
+      "back": "So that no extra item is pulled: after the last wanted item is yielded, $limit is 0 and next() is skipped. With a lazy source that extra item could be a database row or a line of a file.",
+      "options": [
+        "no extra item is pulled",
+        "the first item is skipped",
+        "negative limits work"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. It stops before pulling item $limit + 1.",
+        "The first item is yielded before any next().",
+        "Negative limits take the other branch (line 1565)."
+      ],
+      "snapshot": {
+        "id": "illuminate-lazy-collection",
+        "lines": [
+          1585,
+          1600
+        ]
+      }
+    },
+    {
+      "id": "c5-generator-refused",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-lazy-collection",
+      "front": "numbers() is a generator function. What does new LazyCollection(numbers()) do?",
+      "back": "It throws InvalidArgumentException (lines 54-57): a generator can be walked only once. Pass the function instead, new LazyCollection(fn() => numbers()), so each foreach gets a fresh generator.",
+      "options": [
+        "it is lazy",
+        "it runs eagerly",
+        "it throws"
+      ],
+      "answer": 2,
+      "why": [
+        "The constructor refuses a Generator object.",
+        "It never iterates it.",
+        "Correct. Line 54 checks instanceof Generator."
+      ],
+      "snapshot": {
+        "id": "illuminate-lazy-collection",
+        "lines": [
+          48,
+          60
+        ]
+      }
+    },
+    {
+      "id": "c5-remember-pulls-once",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-lazy-collection",
+      "front": "remember() keeps a $cache of [key, value] pairs. A remembered collection is iterated twice. How many times is each source item pulled?",
+      "back": "Once. The second foreach finds each index in $cache (line 156) and yields it without touching the source iterator.",
+      "options": [
+        "once",
+        "twice",
+        "never"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Cached items are yielded from $cache.",
+        "That is a plain LazyCollection without remember().",
+        "The first foreach pulls them."
+      ],
+      "snapshot": {
+        "id": "illuminate-lazy-collection",
+        "lines": [
+          146,
+          177
+        ]
+      }
+    },
+    {
+      "id": "c5-filter-keeps-keys",
+      "shape": "distinction",
+      "concept": "capstone-php-laravel-lazy-collection",
+      "front": "LazyCollection::make([1, 2, 3])->filter(fn($x) => $x !== 2)->all() returns which array?",
+      "back": "[0 => 1, 2 => 3]. filter yields $key => $value, so the keys are kept, and all() calls iterator_to_array (line 128), which keeps them. Call values() for a list.",
+      "options": [
+        "[1, 3, 2]",
+        "[0=>1, 1=>3]",
+        "[0=>1, 2=>3]"
+      ],
+      "answer": 2,
+      "why": [
+        "filter keeps the order of the items.",
+        "That would need values().",
+        "Correct. The keys 0 and 2 survive."
+      ],
+      "snapshot": {
+        "id": "illuminate-lazy-collection",
+        "lines": [
+          446,
+          459
+        ]
+      }
+    }
+  ]
+}

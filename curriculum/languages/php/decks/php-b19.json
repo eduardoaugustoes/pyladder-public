@@ -1,0 +1,895 @@
+{
+  "schema_note": "RECALL deck: reading twins for the Hack stage H5, structural and gradual types and the escape hatches (concepts 138-147 of the course design, slice B19). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. A card with `twin_of` is a reading twin of the write atom (by rule) it names; the ten distinction cards without it whose concept names them as `pre_read` are pre-reads (E13). Every stated HHVM output was run on HHVM 6.33.0-dev (hhvm/hhvm:nightly, sha256:54683d5c...8536) and every hh_client report with hh_server --check in the same image; the case-type cards follow the Hack docs, since 6.33 cannot parse case types.",
+  "deck": "php-b19",
+  "title": "Hack H5: shapes, typed regex, aliases, type constants, variance, reified generics, dynamic, soft types, escape hatches, case types",
+  "sources": [
+    "https://docs.hhvm.com/hack/built-in-types/shape",
+    "https://docs.hhvm.com/hsl/Functions/HH.Lib.Regex/first_match/",
+    "https://docs.hhvm.com/hack/types/type-aliases",
+    "https://docs.hhvm.com/hack/classes/type-constants",
+    "https://docs.hhvm.com/hack/generics/variance",
+    "https://docs.hhvm.com/hack/reified-generics/reified-generics",
+    "https://docs.hhvm.com/hack/built-in-types/dynamic",
+    "https://docs.hhvm.com/hack/types/soft-types",
+    "https://docs.hhvm.com/hack/silencing-errors/introduction",
+    "https://docs.hhvm.com/hack/types/case-types",
+    "https://docs.hhvm.com/hsl/Functions/HH.Lib.Regex/every_match/",
+    "https://docs.hhvm.com/hack/generics/type-constraints",
+    "https://docs.hhvm.com/hack/types/like-types"
+  ],
+  "cards": [
+    {
+      "id": "h5-shape-is-a-dict",
+      "shape": "distinction",
+      "concept": "hack-shapes",
+      "front": "At run time, what kind of value is shape('id' => 1, 'name' => 'ann')?",
+      "back": "A dict: shape('id' => 1) === dict['id' => 1] is true, and it is copied like a dict. Only hh_client knows its fields.",
+      "options": [
+        "a dict",
+        "an object",
+        "a string"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Shapes are dicts at run time.",
+        "A shape is a value, not an instance of a class.",
+        "A shape is not text; at run time it is a dict."
+      ]
+    },
+    {
+      "id": "h5-shape-missing-field",
+      "shape": "distinction",
+      "concept": "hack-shapes",
+      "twin_of": "hack-shape-return-type",
+      "front": "function f(): shape('id' => int, 'name' => string) {\n  return shape('id' => 1);\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4057] Invalid return type: the field name is missing. Every field a closed shape type lists must be present.",
+      "options": [
+        "No errors!",
+        "Typing[4057]",
+        "Typing[4165]"
+      ],
+      "answer": 1,
+      "why": [
+        "A shape type lists required fields.",
+        "Correct. The field name is missing.",
+        "4165 is reading an optional field."
+      ]
+    },
+    {
+      "id": "h5-shape-closed-extra-field",
+      "shape": "distinction",
+      "concept": "hack-shapes",
+      "twin_of": "hack-shape-return-type",
+      "front": "function f(): shape('id' => int) {\n  return shape('id' => 1, 'x' => 2);\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4057]: the shape type is closed, so the extra field x does not fit. shape('id' => int, ...) would accept it.",
+      "options": [
+        "No errors!",
+        "Typing[4108]",
+        "Typing[4057]"
+      ],
+      "answer": 2,
+      "why": [
+        "Without ... the shape is closed.",
+        "4108 is reading a field the shape lacks.",
+        "Correct. Add ... to allow other fields."
+      ]
+    },
+    {
+      "id": "h5-isset-optional-field",
+      "shape": "distinction",
+      "concept": "hack-shapes",
+      "twin_of": "hack-shapes-idx-optional-field",
+      "front": "function f(shape('id' => int, ?'nick' => string) $u): string {\n  return isset($u['nick']) ? $u['nick'] : 'anon';\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4165]: the field nick may not be present; use Shapes::idx() instead. isset does not refine an optional shape field.",
+      "options": [
+        "Typing[4165]",
+        "No errors!",
+        "Typing[4057]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Use Shapes::idx($u, 'nick', 'anon').",
+        "isset does not tell hh_client the field is there.",
+        "4057 is a return shape with a wrong field set."
+      ]
+    },
+    {
+      "id": "h5-shapes-idx-absent",
+      "shape": "cloze",
+      "concept": "hack-shapes",
+      "twin_of": "hack-shapes-idx-optional-field",
+      "front": "Shapes::idx($user, 'nick') returns ____ when the optional field nick is absent.",
+      "back": "null. Give a third argument for another default: Shapes::idx($user, 'nick', 'anon').",
+      "blank": "null"
+    },
+    {
+      "id": "h5-hack-preg-match-no-matches",
+      "shape": "distinction",
+      "concept": "hack-hsl-regex",
+      "front": "In HHVM's own preg_match, what is the third parameter?",
+      "back": "int $flags. HHVM's preg_match has no matches parameter, so PHP's preg_match($p, $s, $m) leaves $m undefined (Naming[2050]). Use Regex\\first_match.",
+      "options": [
+        "$matches by ref",
+        "int $flags",
+        "string $subject"
+      ],
+      "answer": 1,
+      "why": [
+        "That is PHP's preg_match.",
+        "Correct.",
+        "The subject is the second parameter."
+      ]
+    },
+    {
+      "id": "h5-regex-named-only-index",
+      "shape": "cloze",
+      "concept": "hack-hsl-regex",
+      "twin_of": "hack-regex-first-match-named",
+      "front": "$m = Regex\\first_match($s, re\"/(?<year>\\d{4})/\"); after a null check, reading $m[1] is Typing[____]: the shape has no field 1.",
+      "back": "4108. With a named-only group, the match shape has 0 and 'year'; read $m['year'].",
+      "blank": "4108"
+    },
+    {
+      "id": "h5-regex-plain-string-pattern",
+      "shape": "distinction",
+      "concept": "hack-hsl-regex",
+      "twin_of": "hack-regex-first-match-named",
+      "front": "use namespace HH\\Lib\\Regex;\n\nfunction f(string $s): bool {\n  return Regex\\first_match($s, '/\\d+/') is nonnull;\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4110] Invalid argument: expected HH\\Lib\\Regex\\Pattern<_>, got string. Only an re\"...\" literal makes a Pattern.",
+      "options": [
+        "No errors!",
+        "Typing[4108]",
+        "Typing[4110]"
+      ],
+      "answer": 2,
+      "why": [
+        "The pattern must be an re literal.",
+        "4108 is a missing group in a match.",
+        "Correct. Write re\"/\\d+/\"."
+      ]
+    },
+    {
+      "id": "h5-every-match-group-string",
+      "shape": "distinction",
+      "concept": "hack-hsl-regex",
+      "twin_of": "hack-regex-every-match-ids",
+      "front": "use namespace HH\\Lib\\Regex;\n\nfunction ids(string $log): vec<int> {\n  $out = vec[];\n  foreach (Regex\\every_match($log, re\"/id=(?<id>\\d+)/\") as $m) {\n    $out[] = $m['id'];\n  }\n  return $out;\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4110] Invalid return type: expected int, got string resulting from this regex pattern. A group is a string; cast it with (int).",
+      "options": [
+        "Typing[4110]",
+        "No errors!",
+        "Typing[4165]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Write (int)$m['id'].",
+        "Groups are typed string.",
+        "id is a required field of the match."
+      ]
+    },
+    {
+      "id": "h5-every-match-none",
+      "shape": "cloze",
+      "concept": "hack-hsl-regex",
+      "twin_of": "hack-regex-every-match-ids",
+      "front": "Regex\\every_match('no ids', re\"/id=(\\d+)/\") returns ____.",
+      "back": "vec[]: an empty vec, never null. Regex\\first_match returns null when nothing matches.",
+      "blank": "vec[]"
+    },
+    {
+      "id": "h5-newtype-opaque-outside",
+      "shape": "distinction",
+      "concept": "hack-type-aliases-and-newtype",
+      "front": "Which declaration makes UserID an int inside its own file only, so another file cannot pass 4 where a UserID is expected?",
+      "back": "newtype UserID = int;. type UserID = int; is the same type everywhere.",
+      "options": [
+        "type UserID = int;",
+        "newtype UserID = int;",
+        "const UserID = int;"
+      ],
+      "answer": 1,
+      "why": [
+        "A type alias is transparent in every file.",
+        "Correct.",
+        "A constant holds a value, not a type."
+      ]
+    },
+    {
+      "id": "h5-newtype-point-literal",
+      "shape": "distinction",
+      "concept": "hack-type-aliases-and-newtype",
+      "twin_of": "hack-type-alias-point",
+      "front": "point.hack: newtype Point = shape('x' => int, 'y' => int);\n\na.hack:\nfunction origin(): Point {\n  return shape('x' => 0, 'y' => 0);\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4110] Invalid return type: expected Point, got shape('x' => int, 'y' => int). Outside point.hack a newtype is opaque, even to a matching literal.",
+      "options": [
+        "No errors!",
+        "Typing[4057]",
+        "Typing[4110]"
+      ],
+      "answer": 2,
+      "why": [
+        "That is what type Point = ... gives.",
+        "The fields match; the name is what is opaque.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-alias-literal-ok",
+      "shape": "distinction",
+      "concept": "hack-type-aliases-and-newtype",
+      "twin_of": "hack-type-alias-point",
+      "front": "point.hack: type Point = shape('x' => int, 'y' => int);\n\na.hack:\nfunction origin(): Point {\n  return shape('x' => 0, 'y' => 0);\n}\n\nWhat does hh_client report?",
+      "back": "No errors!: a type alias is the same type in every file, so a shape literal is a Point.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is what newtype Point = ... gives.",
+        "The name resolves across files."
+      ]
+    },
+    {
+      "id": "h5-newtype-arithmetic-outside",
+      "shape": "distinction",
+      "concept": "hack-type-aliases-and-newtype",
+      "twin_of": "hack-newtype-user-id",
+      "front": "ids.hack declares newtype UserID = int;. In another file:\n\nfunction bump(UserID $id): int {\n  return $id + 1;\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4110]: outside ids.hack a UserID is not known to be a number. Read it with a function ids.hack exports, such as user_number($id).",
+      "options": [
+        "Typing[4110]",
+        "No errors!",
+        "a TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Opaque means no arithmetic either.",
+        "At run time it is an int; only hh_client objects."
+      ]
+    },
+    {
+      "id": "h5-newtype-as-int",
+      "shape": "distinction",
+      "concept": "hack-type-aliases-and-newtype",
+      "twin_of": "hack-newtype-user-id",
+      "front": "ids.hack declares newtype UserID as int = int;. In another file, which type checks: lookup(4) for lookup(UserID $id), or $id + 1 for a UserID $id?",
+      "back": "$n = $id + 1; with $id a UserID: the as int bound lets other files read a UserID as an int. Passing 4 where a UserID is expected is still Typing[4110].",
+      "options": [
+        "lookup(4)",
+        "$id + 1",
+        "neither"
+      ],
+      "answer": 1,
+      "why": [
+        "An int still cannot become a UserID.",
+        "Correct. as int lets it be read as an int.",
+        "One of them does."
+      ]
+    },
+    {
+      "id": "h5-type-constant-not-generic",
+      "shape": "distinction",
+      "concept": "hack-type-constants",
+      "front": "abstract class Box declares abstract const type TValue;. How does final class IntBox extends Box fix TValue to int?",
+      "back": "Inside IntBox: const type TValue = int;. Box has no type parameter, so extends Box<int> is an error.",
+      "options": [
+        "Box<int> after extends",
+        "type TValue = int; inside",
+        "const type TValue = int;"
+      ],
+      "answer": 2,
+      "why": [
+        "Box takes no type argument.",
+        "A type alias cannot sit in a class body.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-final-child-missing-constant",
+      "shape": "distinction",
+      "concept": "hack-type-constants",
+      "twin_of": "hack-type-constant-concrete-children",
+      "front": "abstract class Box {\n  abstract const type TValue;\n}\n\nfinal class IntBox extends Box {}\n\nWhat does hh_client report?",
+      "back": "Typing[4047]: a final class must provide an implementation for the abstract type constant TValue.",
+      "options": [
+        "Typing[4047]",
+        "No errors!",
+        "Naming[2049]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "A final child must fix it.",
+        "The names resolve."
+      ]
+    },
+    {
+      "id": "h5-constant-fixed-wrong",
+      "shape": "distinction",
+      "concept": "hack-type-constants",
+      "twin_of": "hack-type-constant-concrete-children",
+      "front": "Setting has abstract const type TValue and value(): this::TValue. final class Port extends Setting { const type TValue = string; } and\n\nfunction next_port(Port $p): int {\n  return $p->value() + 1;\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4110]: expected num because this is used in an arithmetic operation, but got string, resulting from expanding the type constant Port::TValue.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Typing[4047]"
+      ],
+      "answer": 1,
+      "why": [
+        "value() is a string for a Port here.",
+        "Correct.",
+        "TValue is fixed, just to the wrong type."
+      ]
+    },
+    {
+      "id": "h5-mixed-return-loses-type",
+      "shape": "distinction",
+      "concept": "hack-type-constants",
+      "twin_of": "hack-this-type-constant-return",
+      "front": "An abstract Box with abstract const type TValue declares get(): mixed. IntBox fixes TValue = int. What does hh_client say about $box->get() + 1 for an IntBox $box?",
+      "back": "Typing[4110]: get() returns mixed, so the int is lost. Declare get(): this::TValue.",
+      "options": [
+        "No errors!",
+        "Typing[4064]",
+        "Typing[4110]"
+      ],
+      "answer": 2,
+      "why": [
+        "mixed throws the type away.",
+        "4064 is a method call on mixed; this is arithmetic.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-this-type-constant",
+      "shape": "cloze",
+      "concept": "hack-type-constants",
+      "twin_of": "hack-this-type-constant-return",
+      "front": "In the parent class, the return type ____::TValue means the TValue of the class the object really is.",
+      "back": "this. For an IntBox, this::TValue is int.",
+      "blank": "this"
+    },
+    {
+      "id": "h5-invariant-box-of-cat",
+      "shape": "distinction",
+      "concept": "hack-variance",
+      "front": "final class Box<T> has get(): T. function take(Box<Animal> $b) is called with a Box<Cat>. What does hh_client report?",
+      "back": "Typing[4110]: the type argument to Box must match exactly (it is invariant). Mark it Box<+T> if Box only hands T out.",
+      "options": [
+        "Typing[4110]",
+        "No errors!",
+        "Typing[4120]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Without +, a Box<Cat> is not a Box<Animal>.",
+        "4120 is a covariant T in a parameter."
+      ]
+    },
+    {
+      "id": "h5-contravariant-return",
+      "shape": "distinction",
+      "concept": "hack-variance",
+      "twin_of": "hack-contravariant-sink",
+      "front": "final class Sink<-T> {\n  public function __construct(private T $last) {}\n\n  public function get(): T {\n    return $this->last;\n  }\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4121]: illegal usage of a contravariant type parameter. A -T may not be a return type.",
+      "options": [
+        "No errors!",
+        "Typing[4120]",
+        "Typing[4121]"
+      ],
+      "answer": 2,
+      "why": [
+        "-T means T only goes in.",
+        "4120 is the covariant case.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-sink-wrong-sign",
+      "shape": "distinction",
+      "concept": "hack-variance",
+      "twin_of": "hack-contravariant-sink",
+      "front": "Sink<+T> has put(T $item): void. What does hh_client report?",
+      "back": "Typing[4120]: a covariant T may not be a parameter type. A sink takes T in, so it is -T.",
+      "options": [
+        "No errors!",
+        "Typing[4120]",
+        "Typing[4121]"
+      ],
+      "answer": 1,
+      "why": [
+        "+ is for out-only.",
+        "Correct. Write Sink<-T>.",
+        "4121 is a -T in a return."
+      ]
+    },
+    {
+      "id": "h5-covariant-public-property",
+      "shape": "distinction",
+      "concept": "hack-variance",
+      "twin_of": "hack-covariant-box-with",
+      "front": "final class Box<+T> {\n  public function __construct(public T $value) {}\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4120]: a non-private class property is always invariant. Anyone could write to it. Make it private and add a getter.",
+      "options": [
+        "No errors!",
+        "Typing[4121]",
+        "Typing[4120]"
+      ],
+      "answer": 2,
+      "why": [
+        "A public property can be written.",
+        "The parameter is covariant, so 4120.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-with-super",
+      "shape": "cloze",
+      "concept": "hack-variance",
+      "twin_of": "hack-covariant-box-with",
+      "front": "On a Box<+T> that keeps its old values, the method that returns a new box with one more is written with<Tu ____ T>(Tu $value): Box<Tu>.",
+      "back": "super: Tu is T or a supertype of it, so the new box can hold the old T values too: a Box<Cat> can return a Box<Animal> that holds the Cat and a Dog.",
+      "blank": "super"
+    },
+    {
+      "id": "h5-vec-is-covariant",
+      "shape": "distinction",
+      "concept": "hack-variance",
+      "front": "function all(vec<Animal> $v): int is called with a vec<Cat>. What does hh_client report?",
+      "back": "No errors!: vec is a value type and covariant, so a vec<Cat> is a vec<Animal>. Writing into the callee's copy cannot change the caller's vec.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Typing[4120]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is an invariant class such as Box<T>.",
+        "4120 is about declaring +T."
+      ]
+    },
+    {
+      "id": "h5-erased-is-fatal",
+      "shape": "distinction",
+      "concept": "hack-reified-generics",
+      "front": "function only<T>(vec<mixed> $v): vec<T> tests $x is T. What does HHVM do when it loads the file?",
+      "back": "Fatal error: Erased generics are not allowed in is/as expressions. hh_client reports Typing[4195]. Use <<__Enforceable>> reify T.",
+      "options": [
+        "A fatal error",
+        "Returns all items",
+        "Returns no items"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. T is erased.",
+        "HHVM refuses it.",
+        "HHVM refuses it."
+      ]
+    },
+    {
+      "id": "h5-reify-needs-enforceable",
+      "shape": "distinction",
+      "concept": "hack-reified-generics",
+      "twin_of": "hack-reified-is-check",
+      "front": "function f<reify T>(mixed $x): bool {\n  return $x is T;\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4195]: is cannot be used with a reified type parameter that is not marked <<__Enforceable>>. (HHVM runs it.)",
+      "options": [
+        "No errors!",
+        "Typing[4195]",
+        "Typing[4303]"
+      ],
+      "answer": 1,
+      "why": [
+        "hh_client wants __Enforceable too.",
+        "Correct.",
+        "4303 is a call missing its type argument."
+      ]
+    },
+    {
+      "id": "h5-enforceable-vec-int",
+      "shape": "distinction",
+      "concept": "hack-reified-generics",
+      "twin_of": "hack-reified-is-check",
+      "front": "f is declared <<__Enforceable>> reify T. What does hh_client say about the call f<vec<int>>(1)?",
+      "back": "Typing[4302]: vec<int> is not enforceable, because its int is erased at run time. f<vec<_>>(1) is Typing[4305] (a wildcard is not a reified argument).",
+      "options": [
+        "No errors!",
+        "Typing[4195]",
+        "Typing[4302]"
+      ],
+      "answer": 2,
+      "why": [
+        "HHVM cannot check the int inside a vec.",
+        "4195 is about the is inside f.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-reified-call-needs-type",
+      "shape": "distinction",
+      "concept": "hack-reified-generics",
+      "twin_of": "hack-reified-filter-instances",
+      "front": "function keep<<<__Enforceable>> reify T>(vec<mixed> $v): vec<T>. What does hh_client say about keep(vec[1])?",
+      "back": "Typing[4303]: all type arguments must be specified because a type parameter is reified. Write keep<int>(vec[1]).",
+      "options": [
+        "Typing[4303]",
+        "No errors!",
+        "Typing[4110]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "The type cannot be inferred for a reified parameter.",
+        "The argument is fine; the type argument is missing."
+      ]
+    },
+    {
+      "id": "h5-classname-is-a",
+      "shape": "distinction",
+      "concept": "hack-reified-generics",
+      "twin_of": "hack-reified-filter-instances",
+      "front": "function keep<T>(vec<mixed> $v, classname<T> $c): vec<T> collects each $x where is_a($x, $c) into $out and returns $out. What does hh_client report?",
+      "back": "Typing[4110] Invalid return type: expected T, got mixed. is_a() does not refine $x for hh_client.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Typing[4195]"
+      ],
+      "answer": 1,
+      "why": [
+        "is_a tells hh_client nothing.",
+        "Correct. Use reify T and is T.",
+        "There is no is expression here."
+      ]
+    },
+    {
+      "id": "h5-dynamic-hides-the-bug",
+      "shape": "distinction",
+      "concept": "hack-dynamic",
+      "front": "function f(dynamic $x): int {\n  return $x->total();\n}\n\nWhat happens to f(42)?",
+      "back": "hh_client reports No errors!, and at run time HHVM throws BadMethodCallException (call to a member function total() on a non-object). dynamic moves the check to run time.",
+      "options": [
+        "hh_client rejects it",
+        "It quietly returns 0",
+        "It throws at run time"
+      ],
+      "answer": 2,
+      "why": [
+        "dynamic lets every call through.",
+        "Nothing returns 0 here.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-mixed-method-call",
+      "shape": "distinction",
+      "concept": "hack-dynamic",
+      "twin_of": "hack-refine-mixed-before-method",
+      "front": "function f(mixed $x): int {\n  return $x->total();\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4064]: you are trying to access the method total but this is a mixed value. Refine first: $x is Invoice.",
+      "options": [
+        "Typing[4064]",
+        "No errors!",
+        "Typing[4110]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "mixed must be refined.",
+        "The call itself is refused, before the int."
+      ]
+    },
+    {
+      "id": "h5-nullsafe-as",
+      "shape": "cloze",
+      "concept": "hack-dynamic",
+      "twin_of": "hack-refine-mixed-before-method",
+      "front": "($x ?as Invoice)?->total() is ____ when $x is 42.",
+      "back": "null: ?as gives null for a value that is not an Invoice, and ?-> skips the call on null.",
+      "blank": "null"
+    },
+    {
+      "id": "h5-as-closed-shape-extra",
+      "shape": "distinction",
+      "concept": "hack-dynamic",
+      "twin_of": "hack-json-as-shape",
+      "front": "What does dict['id' => 1, 'x' => 2] as shape('id' => int) do at run time?",
+      "back": "Throws TypeAssertionException: Expected shape('id' => int), got HH\\dict of length 2. A closed shape allows no other field; add ... to allow them.",
+      "options": [
+        "Returns the dict",
+        "Throws an exception",
+        "Drops the x field"
+      ],
+      "answer": 1,
+      "why": [
+        "A closed shape is checked whole.",
+        "Correct. TypeAssertionException.",
+        "as never changes a value."
+      ]
+    },
+    {
+      "id": "h5-json-trust-typechecks",
+      "shape": "distinction",
+      "concept": "hack-dynamic",
+      "twin_of": "hack-json-as-shape",
+      "front": "function f(string $s): int {\n  $a = \\json_decode($s, true);\n  return $a['id'] + 1;\n}\n\nWhat does hh_client report?",
+      "back": "No errors!: hh_client does not know what json_decode returns, so it trusts every use. Check it with as shape('id' => int, ...).",
+      "options": [
+        "No errors!",
+        "Typing[4064]",
+        "Typing[4110]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Nothing is checked until you add as.",
+        "json_decode's result is not mixed to hh_client.",
+        "No type is known to compare."
+      ]
+    },
+    {
+      "id": "h5-soft-logs-and-continues",
+      "shape": "distinction",
+      "concept": "hack-like-and-soft-types",
+      "front": "function f(<<__Soft>> int $n): string { return 'n'.$n; }\n\nWhat does HHVM do on f('7')?",
+      "back": "It writes a Warning to standard error (must be of type @int, string given) and returns 'n7'. A plain int parameter throws TypeError.",
+      "options": [
+        "Throws TypeError",
+        "Converts '7' to 7",
+        "Warns and goes on"
+      ],
+      "answer": 2,
+      "why": [
+        "That is a plain int.",
+        "HHVM keeps the string.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-soft-still-typechecked",
+      "shape": "distinction",
+      "concept": "hack-like-and-soft-types",
+      "twin_of": "hack-soft-parameter-migration",
+      "front": "function f(<<__Soft>> int $n): int { return $n; }\nfunction g(): int { return f('x'); }\n\nWhat does hh_client report?",
+      "back": "Typing[4110]: expected int, got string. __Soft changes only what HHVM does at run time; hh_client checks an int.",
+      "options": [
+        "Typing[4110]",
+        "No errors!",
+        "a Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "hh_client reads the int.",
+        "Warnings are HHVM's, at run time."
+      ]
+    },
+    {
+      "id": "h5-like-type-flag",
+      "shape": "distinction",
+      "concept": "hack-like-and-soft-types",
+      "front": "On HHVM 6.33 with an empty .hhconfig: function f(~int $n): int { return $n; }. What does hh_client report?",
+      "back": "Cannot use experimental feature: like-types (Other[0000]). like_type_hints = true in .hhconfig turns them on.",
+      "options": [
+        "No errors!",
+        "Other[0000]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "Like types are behind a flag on 6.33.",
+        "Correct.",
+        "~int parses."
+      ]
+    },
+    {
+      "id": "h5-soft-vs-plain-twin",
+      "shape": "distinction",
+      "concept": "hack-like-and-soft-types",
+      "twin_of": "hack-soft-int-receives-string",
+      "front": "Two functions take int $n, one with <<__Soft>>. Each is called with '7' at run time. Which one throws?",
+      "back": "The plain one: TypeError (must be an instance of int). The soft one warns and returns.",
+      "options": [
+        "the soft one",
+        "neither one",
+        "the plain one"
+      ],
+      "answer": 2,
+      "why": [
+        "Soft only warns.",
+        "HHVM checks a plain int.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-unsafe-cast-checks-nothing",
+      "shape": "distinction",
+      "concept": "hack-nullthrows-invariant-unsafe-cast",
+      "front": "Which of these does nothing at run time, so bad data passes on with the wrong type?",
+      "back": "HH\\FIXME\\UNSAFE_CAST<Tin, Tout>($x): it only silences hh_client. as and invariant check at run time and throw.",
+      "options": [
+        "the as operator",
+        "invariant(...)",
+        "UNSAFE_CAST<...>"
+      ],
+      "answer": 2,
+      "why": [
+        "as throws TypeAssertionException.",
+        "invariant throws InvariantException.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-hack-has-no-assert",
+      "shape": "distinction",
+      "concept": "hack-nullthrows-invariant-unsafe-cast",
+      "twin_of": "hack-nullthrows-standin",
+      "front": "function nn(?int $x): int {\n  assert($x !== null);\n  return $x;\n}\n\nWhich error names the cause?",
+      "back": "Naming[2049] Unbound name: assert. Hack has no assert(); write invariant($x !== null, 'message').",
+      "options": [
+        "Naming[2049]",
+        "No errors!",
+        "Typing[4110]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Hack has no assert.",
+        "Any type error follows from it: the cause is that assert is an unbound name."
+      ]
+    },
+    {
+      "id": "h5-invariant-format-string",
+      "shape": "distinction",
+      "concept": "hack-nullthrows-invariant-unsafe-cast",
+      "twin_of": "hack-nullthrows-standin",
+      "front": "function nt(?int $x, string $message): int {\n  invariant($x !== null, $message);\n  return $x;\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4110] Invalid argument: expected HH\\FormatString<PlainSprintf>, got string. invariant's second argument is a format; write invariant($x !== null, '%s', $message).",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "The message is a format string.",
+        "Correct.",
+        "invariant is defined."
+      ]
+    },
+    {
+      "id": "h5-unsafe-cast-shape-passes",
+      "shape": "distinction",
+      "concept": "hack-nullthrows-invariant-unsafe-cast",
+      "twin_of": "hack-unsafe-cast-lies",
+      "front": "load(mixed $raw): shape('id' => int) returns HH\\FIXME\\UNSAFE_CAST<mixed, shape('id' => int)>($raw). What does load(dict['id' => 'oops']) do?",
+      "back": "It returns the dict, with the string in 'id'. HHVM checks only that a shape return value is a dict; the cast checks nothing.",
+      "options": [
+        "It throws TypeError",
+        "It throws an as error",
+        "It returns the dict"
+      ],
+      "answer": 2,
+      "why": [
+        "The outer dict passes HHVM's check.",
+        "Only as throws TypeAssertionException.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-as-shape-message",
+      "shape": "distinction",
+      "concept": "hack-nullthrows-invariant-unsafe-cast",
+      "twin_of": "hack-as-shape-throws",
+      "front": "dict['id' => 'oops'] as shape('id' => int) throws TypeAssertionException. Which message?",
+      "back": "Expected int at [\"id\"], got string: the message names the field and both types.",
+      "options": [
+        "Expected int at [\"id\"], got string",
+        "Argument 1 must be an instance of int",
+        "Expected shape('id' => int), got dict"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is a parameter TypeError.",
+        "The outer dict is fine; the field is not."
+      ]
+    },
+    {
+      "id": "h5-fixme-4110-refused",
+      "shape": "distinction",
+      "concept": "hack-nullthrows-invariant-unsafe-cast",
+      "front": "With an empty .hhconfig, a /* HH_FIXME[4110] */ comment sits above a line with a 4110 error. What does hh_client report?",
+      "back": "Typing[4110]: you cannot use HH_FIXME or HH_IGNORE_ERROR comments to suppress error 4110, unless .hhconfig allows that code.",
+      "options": [
+        "Typing[4110]",
+        "No errors!",
+        "Parsing[1002]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "4110 is not suppressible by default.",
+        "The comment parses."
+      ]
+    },
+    {
+      "id": "h5-unsafe-cast-in-diff",
+      "shape": "steer",
+      "concept": "hack-nullthrows-invariant-unsafe-cast",
+      "front": "Code review: a diff adds HH\\FIXME\\UNSAFE_CAST<mixed, shape('id' => int)>($row) with no comment. What do you ask?",
+      "back": "Why the cast is safe: it checks nothing at run time. Usually $row as shape('id' => int, ...) is the fix, since it checks; or nullthrows for a ?T. If the cast stays, it needs a stated reason."
+    },
+    {
+      "id": "h5-case-type-not-on-633",
+      "shape": "distinction",
+      "concept": "hack-case-types",
+      "front": "On HHVM 6.33, what does hh_client report for the line case type IntOrString = int | string;?",
+      "back": "Parsing[1002]: unexpected text case type. 6.33 cannot parse case types; write arraykey for int or string.",
+      "options": [
+        "No errors!",
+        "Parsing[1002]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "Case types are newer than 6.33.",
+        "Correct.",
+        "It fails before naming."
+      ]
+    },
+    {
+      "id": "h5-union-param-parse",
+      "shape": "distinction",
+      "concept": "hack-case-types",
+      "twin_of": "hack-arraykey-instead-of-case-type",
+      "front": "function f(int|string $key): string { return 'k'; } in a .hack file. What does hh_client report?",
+      "back": "Parsing[1002]: a variable name is expected here. Hack has no union syntax; write arraykey.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 2,
+      "why": [
+        "That is PHP 8 syntax.",
+        "It does not get as far as types.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h5-num-int-or-float",
+      "shape": "cloze",
+      "concept": "hack-case-types",
+      "twin_of": "hack-arraykey-instead-of-case-type",
+      "front": "Hack's built-in num means an int or a ____.",
+      "back": "float: num is int or float, as arraykey is int or string.",
+      "blank": "float"
+    },
+    {
+      "id": "h5-case-type-is-refines",
+      "shape": "distinction",
+      "concept": "hack-case-types",
+      "front": "Newer Hack: case type IntOrString = int | string; and f(IntOrString $x). Inside if ($x is int), what type does $x have?",
+      "back": "int, per the Hack docs on case types (HHVM 6.33 cannot run this). In the else branch it is string.",
+      "options": [
+        "an int",
+        "a string",
+        "unchanged"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. is refines a case type as it refines arraykey.",
+        "That is the else branch.",
+        "is narrows the type in the branch."
+      ]
+    }
+  ]
+}

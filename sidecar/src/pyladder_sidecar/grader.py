@@ -14,7 +14,9 @@ Three strategies ship, and all go through the language plug-in (spec §5.3):
   ``plugin.run_checks`` to execute it under the OS-level sandbox (for Python:
   ``plugins/python/sandbox`` and ``sandbox_runner``). An atom with
   ``expect_diagnostics`` or ``expect_stdout`` is also held to what the
-  language reported and printed (:mod:`pyladder_sidecar.diagnostics`, E2).
+  language reported and printed (:mod:`pyladder_sidecar.diagnostics`, E2),
+  and an atom with ``timing`` to its speed against the atom's slow version,
+  as a ratio (:mod:`pyladder_sidecar.timing`, E17).
 * ``predict`` runs the atom's snippet through ``plugin.run_checks`` and compares
   the typed answer to what it printed (:mod:`pyladder_sidecar.predict`). The
   answer itself never runs.
@@ -22,6 +24,14 @@ Three strategies ship, and all go through the language plug-in (spec §5.3):
   ``run_suite`` (:mod:`pyladder_sidecar.suites`, E4 and E5): hidden tests grade
   the answer, or the answer is a test that must pass on the atom's reference
   code and fail on each of its mutants.
+* ``hhvm-run`` and ``hh-typecheck`` run a Hack answer through the plug-in's
+  ``run_hack`` (:mod:`pyladder_sidecar.hack`, E7 and E8): hhvm runs it with
+  the checks, and for ``hh-typecheck`` the typechecker first checks it under
+  the exercise's own ``.hhconfig``.
+* ``hh-query`` (:mod:`pyladder_sidecar.hh_query`, E8) runs the answer, one
+  ``hh_client`` command, against the atom's fixture code base through the
+  same ``run_hack``, and compares what it printed with the grader's own
+  query, or, after a refactor, typechecks and runs the checks.
 
 What a learner may be told is decided here, not in the plug-in, so every
 language gets the same rule: on the APPLY path (``collect_all``) a failed run
@@ -37,7 +47,15 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from pyladder_sidecar import diagnostics, plugins, predict, suites
+from pyladder_sidecar import (
+    diagnostics,
+    hack,
+    hh_query,
+    plugins,
+    predict,
+    suites,
+    timing,
+)
 from pyladder_sidecar.exercise_db import Atom
 from pyladder_sidecar.plugins.base import (
     AssertResult,
@@ -45,6 +63,7 @@ from pyladder_sidecar.plugins.base import (
     LanguagePlugin,
     ParseError,
     RunPayload,
+    RuntimeUnavailable,
     RunVerdict,
     SuiteRun,
     SuiteVerdict,
@@ -126,6 +145,9 @@ class Grader:
             return GradeResult(
                 passed=False, reason="atom has no run_spec to execute against"
             )
+        problems = timing.spec_problems(_atom_record(request.atom))
+        if problems:
+            return GradeResult(passed=False, reason=f"the atom is broken: {problems[0]}")
 
         payload = run_payload(
             run_spec, request.source, request.bindings, collect_all=request.collect_all
@@ -134,6 +156,8 @@ class Grader:
         result = grade_from_run(run)
         if payload.diagnostics:
             result = diagnostics.judge(result, run, run_spec, request.bindings)
+        if payload.timing is not None and not request.collect_all:
+            result = timing.judge(result, run, timing.max_ratio(run_spec))
         advisory = self.plugin.typecheck(payload)
         if advisory is None:
             return result
@@ -144,7 +168,13 @@ class Grader:
         run_spec = request.atom.run_spec or {}
         snippet = substitute_bindings(str(run_spec.get("snippet") or ""), request.bindings)
         choices = [substitute_bindings(c, request.bindings) for c in run_spec.get("choices") or []]
-        run = self.plugin.run_checks(RunPayload(setup=(), checks=(), source=snippet))
+        runtime = run_spec.get("runtime")
+        if runtime == predict.HHVM and getattr(self.plugin, "run_hack", None) is None:
+            return GradeResult(passed=False, reason=f"no Hack route for {self.plugin.id}")
+        try:
+            run = predict.run_snippet(self.plugin, snippet, runtime)
+        except RuntimeUnavailable as error:
+            return GradeResult(passed=False, reason=f"the Hack runtime is unavailable: {error}")
         ran = grade_from_run(run)
         if not snippet.strip() or not ran.passed:
             return GradeResult(passed=False, reason=f"the atom's snippet did not run: {ran.reason}")
@@ -200,12 +230,69 @@ class Grader:
                 survivors.append(name)
         return suites.grade_mutants(survivors)
 
+    def _grade_hack(self, request: GradeRequest) -> GradeResult:
+        """hhvm runs the answer; for hh-typecheck the typechecker checks it first (E7, E8)."""
+        problems = hack.spec_problems(_atom_record(request.atom))
+        if problems:
+            return GradeResult(passed=False, reason=f"the atom is broken: {problems[0]}")
+        run_hack = getattr(self.plugin, "run_hack", None)
+        if run_hack is None:
+            return GradeResult(passed=False, reason=f"no Hack route for {self.plugin.id}")
+        run_spec = request.atom.run_spec or {}
+        typechecked = request.atom.grader_type == hack.HH_TYPECHECK
+        job = hack.job(run_spec, request.source, request.bindings,
+                       typechecked=typechecked, collect_all=request.collect_all)
+        try:
+            verdict = run_hack(job)
+        except RuntimeUnavailable as error:
+            return GradeResult(passed=False, reason=f"the Hack runtime is unavailable: {error}")
+        if typechecked:
+            failure = hack.typecheck_failure(verdict, run_spec)
+            if failure is not None:
+                return GradeResult(passed=False, reason=failure)
+        if verdict.run is None:
+            return GradeResult(passed=False, reason="grader could not read the sandbox verdict")
+        result = grade_from_run(verdict.run)
+        if job.payload.timing is not None and not request.collect_all:
+            result = timing.judge(result, verdict.run, timing.max_ratio(run_spec))
+        return result
+
+    def _grade_hh_query(self, request: GradeRequest) -> GradeResult:
+        """The answer is an ``hh_client`` command, run against the atom's fixtures (E8)."""
+        problems = hh_query.spec_problems(_atom_record(request.atom))
+        if problems:
+            return GradeResult(passed=False, reason=f"the atom is broken: {problems[0]}")
+        run_hack = getattr(self.plugin, "run_hack", None)
+        if run_hack is None:
+            return GradeResult(passed=False, reason=f"no Hack route for {self.plugin.id}")
+        run_spec = request.atom.run_spec or {}
+        try:
+            query = hh_query.command(request.source or "", run_spec["query"])
+        except hh_query.Refused as refused:
+            return GradeResult(passed=False, reason=str(refused))
+        job = hh_query.job(run_spec, query, request.bindings, collect_all=request.collect_all)
+        try:
+            verdict = run_hack(job)
+        except RuntimeUnavailable as error:
+            return GradeResult(passed=False, reason=f"the Hack runtime is unavailable: {error}")
+        failure = hh_query.failure(verdict, run_spec)
+        if failure is not None:
+            return GradeResult(passed=False, reason=failure)
+        if job.query_only:
+            return GradeResult(passed=True)
+        if verdict.run is None:
+            return GradeResult(passed=False, reason="grader could not read the sandbox verdict")
+        return grade_from_run(verdict.run)
+
     _strategies: dict[str, Callable[[Grader, GradeRequest], GradeResult]] = {
         "parse": _grade_parse,
         "run": _grade_run,
         predict.GRADER_TYPE: _grade_predict,
         suites.PHPUNIT: _grade_phpunit,
         suites.MUTANTS: _grade_mutants,
+        hack.HHVM_RUN: _grade_hack,
+        hack.HH_TYPECHECK: _grade_hack,
+        hh_query.GRADER_TYPE: _grade_hh_query,
     }
 
 

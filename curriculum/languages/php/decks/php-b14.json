@@ -1,0 +1,948 @@
+{
+  "schema_note": "RECALL deck: reading twins for the PHP stage P10, modern class features (asymmetric visibility, readonly, withers, enums, enum cases as objects, PHPUnit expected exceptions and fixtures, data providers, dates) and capstone C4 over symfony/event-dispatcher's EventDispatcher; concepts 101-108 and C4 of the course design, slice B14. Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the PHP concept it belongs to. Every snippet's stated output was run on php 8.6.0, and every PHPUnit outcome on the vendored PHPUnit 13.4.8.",
+  "deck": "php-b14",
+  "title": "PHP P10: modern class features, enums, test fixtures and dates, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/language.oop5.visibility.php",
+    "https://www.php.net/manual/en/language.oop5.properties.php",
+    "https://www.php.net/manual/en/language.oop5.cloning.php",
+    "https://www.php.net/manual/en/language.enumerations.php",
+    "https://docs.phpunit.de/en/13.0/fixtures.html",
+    "https://docs.phpunit.de/en/13.0/writing-tests-for-phpunit.html",
+    "https://www.php.net/manual/en/class.datetimeimmutable.php",
+    "https://github.com/symfony/event-dispatcher/blob/b18c4241475a44e262ceee9066eac8927324a64c/EventDispatcher.php",
+    "php 8.6.0 (cli) and PHPUnit 13.4.8, outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "aviz-outside-write",
+      "shape": "distinction",
+      "concept": "php-asymmetric-visibility",
+      "twin_of": "asymmetric-visibility-counter",
+      "front": "What happens?\n\nclass Counter {\n    public private(set) int $count = 0;\n}\n$c = new Counter();\n$c->count = 5;\necho $c->count;",
+      "back": "Error: Cannot modify private(set) property Counter::$count from global scope. Reading is public; only the class's own methods may assign.",
+      "options": [
+        "Error is thrown",
+        "it prints 5",
+        "it prints 0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Writing from outside is private.",
+        "The assignment never happens; it throws first.",
+        "Nothing is printed: the Error stops the script."
+      ]
+    },
+    {
+      "id": "aviz-private-set-alone",
+      "shape": "distinction",
+      "concept": "php-asymmetric-visibility",
+      "twin_of": "asymmetric-visibility-counter",
+      "front": "What does this print?\n\nclass A {\n    private(set) int $n = 1;\n}\necho (new A())->n;",
+      "back": "1. With only a set visibility written, the read side is public.",
+      "options": [
+        "nothing",
+        "1",
+        "Error"
+      ],
+      "answer": 1,
+      "why": [
+        "The echo runs and prints the value.",
+        "Correct. private(set) alone means public read, private write.",
+        "Reading is allowed; only writing is limited."
+      ]
+    },
+    {
+      "id": "aviz-needs-type",
+      "shape": "cloze",
+      "concept": "php-asymmetric-visibility",
+      "twin_of": "asymmetric-visibility-counter",
+      "front": "public private(set) $n; with nothing between the modifiers and $n stops the file: Fatal error: Property with asymmetric visibility A::$n must have ____.",
+      "back": "type. Write public private(set) int $n;.",
+      "blank": "type"
+    },
+    {
+      "id": "private-set-blocks-child",
+      "shape": "distinction",
+      "concept": "php-asymmetric-visibility",
+      "twin_of": "protected-set-for-subclass",
+      "front": "What happens?\n\nclass Score {\n    public function __construct(public private(set) int $points) {}\n}\nclass Bonus extends Score {\n    public function double(): void {\n        $this->points *= 2;\n    }\n}\n(new Bonus(4))->double();",
+      "back": "Error: Cannot modify private(set) property Score::$points from scope Bonus. private(set) allows only Score's own methods; protected(set) would let Bonus write.",
+      "options": [
+        "Error is thrown",
+        "points becomes 8",
+        "points stays 4"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A subclass is not the class itself.",
+        "That needs protected(set).",
+        "It does not fail quietly: it throws."
+      ]
+    },
+    {
+      "id": "aviz-array-append",
+      "shape": "distinction",
+      "concept": "php-asymmetric-visibility",
+      "twin_of": "protected-set-for-subclass",
+      "front": "What happens?\n\nclass Box {\n    public private(set) array $tags = [];\n}\n$box = new Box();\n$box->tags[] = 'red';",
+      "back": "Error: Cannot indirectly modify private(set) property Box::$tags from global scope. Appending to an array property writes the property.",
+      "options": [
+        "only a Warning",
+        "Error is thrown",
+        "the tag is added"
+      ],
+      "answer": 1,
+      "why": [
+        "It is an Error, not a Warning.",
+        "Correct. Appending is a write.",
+        "Only Box's methods may change $tags."
+      ]
+    },
+    {
+      "id": "readonly-own-method",
+      "shape": "distinction",
+      "concept": "php-readonly",
+      "twin_of": "readonly-promoted-point",
+      "front": "What happens?\n\nclass Point {\n    public function __construct(public readonly int $x) {}\n\n    public function move(): void {\n        $this->x = 5;\n    }\n}\n(new Point(1))->move();",
+      "back": "Error: Cannot modify readonly property Point::$x. The constructor's assignment was the only one; the class's own methods cannot assign it again.",
+      "options": [
+        "x becomes 5",
+        "x stays 1",
+        "Error is thrown"
+      ],
+      "answer": 2,
+      "why": [
+        "That would need a non-readonly property.",
+        "It does not fail quietly: it throws.",
+        "Correct. readonly means once, even inside the class."
+      ]
+    },
+    {
+      "id": "readonly-array-append",
+      "shape": "distinction",
+      "concept": "php-readonly",
+      "twin_of": "readonly-array-new-object",
+      "front": "What happens?\n\nfinal class Order {\n    public function __construct(public readonly array $items) {}\n}\n$o = new Order(['pen']);\n$o->items[] = 'cup';",
+      "back": "Error: Cannot indirectly modify readonly property Order::$items. An array is a value, so appending writes the readonly property. Build a new Order instead.",
+      "options": [
+        "Error is thrown",
+        "cup is added",
+        "only a Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Unlike Python's frozen list, the array cannot change.",
+        "That is Python's frozen dataclass, not PHP.",
+        "It is an Error, not a Warning."
+      ]
+    },
+    {
+      "id": "readonly-object-inside",
+      "shape": "distinction",
+      "concept": "php-readonly",
+      "twin_of": "readonly-array-new-object",
+      "front": "What does this print?\n\nclass Log {\n    public array $lines = [];\n}\nfinal class Order {\n    public function __construct(public readonly Log $log) {}\n}\n$o = new Order(new Log());\n$o->log->lines[] = 'paid';\necho count($o->log->lines);",
+      "back": "1. The property still holds the same Log handle; readonly does not freeze the object it refers to.",
+      "options": [
+        "Error",
+        "1",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "Nothing writes the readonly property itself.",
+        "Correct. readonly is shallow for objects.",
+        "The line was added to the Log object."
+      ]
+    },
+    {
+      "id": "readonly-protected-set",
+      "shape": "cloze",
+      "concept": "php-readonly",
+      "twin_of": "readonly-promoted-point",
+      "front": "Since PHP 8.4 a readonly property is implicitly ____(set), so a subclass may initialise it.",
+      "back": "protected(set). Before 8.4 only the declaring class could (php.net); verified on 8.6 with a subclass constructor that sets it.",
+      "blank": "protected"
+    },
+    {
+      "id": "readonly-default-counts",
+      "shape": "distinction",
+      "concept": "php-readonly",
+      "twin_of": "readonly-promoted-point",
+      "front": "PHP 8.6. What happens?\n\nclass Limits {\n    public readonly int $max = 10;\n\n    public function __construct() {\n        $this->max = 20;\n    }\n}\necho (new Limits())->max;",
+      "back": "Error: Cannot modify readonly property Limits::$max. Since 8.6 a readonly property may have a default, and the default counts as its one assignment.",
+      "options": [
+        "Error is thrown",
+        "it prints 20",
+        "it prints 10"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The default already initialised it.",
+        "The constructor's write is refused.",
+        "The script stops before the echo."
+      ]
+    },
+    {
+      "id": "wither-mutates-this",
+      "shape": "distinction",
+      "concept": "php-immutable-withers",
+      "twin_of": "mutable-wither-keeps-original",
+      "front": "What does this print?\n\nclass Money {\n    public function __construct(private int $cents) {}\n\n    public function cents(): int {\n        return $this->cents;\n    }\n\n    public function withAdded(int $more): static {\n        $this->cents = $this->cents + $more;\n        return $this;\n    }\n}\n$price = new Money(100);\n$total = $price->withAdded(50);\necho $price->cents();",
+      "back": "150. withAdded changed $this and returned it, so $price and $total are one object. A wither clones first.",
+      "options": [
+        "50",
+        "150",
+        "100"
+      ],
+      "answer": 1,
+      "why": [
+        "The method adds; it does not replace.",
+        "Correct. Both names hold one changed object.",
+        "That needs $copy = clone $this."
+      ]
+    },
+    {
+      "id": "clone-then-assign-readonly",
+      "shape": "distinction",
+      "concept": "php-immutable-withers",
+      "twin_of": "readonly-wither-clone-with",
+      "front": "What happens?\n\nclass User {\n    public function __construct(public readonly int $age) {}\n\n    public function withAge(int $age): static {\n        $c = clone $this;\n        $c->age = $age;\n        return $c;\n    }\n}\n(new User(30))->withAge(31);",
+      "back": "Error: Cannot modify readonly property User::$age. The clone already holds its one assignment. Write return clone($this, ['age' => $age]); (PHP 8.5).",
+      "options": [
+        "a 31-year-old copy",
+        "the original changes",
+        "Error is thrown"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs clone($this, ['age' => $age]).",
+        "Nothing changes: it throws.",
+        "Correct. A cloned readonly property is already set."
+      ]
+    },
+    {
+      "id": "clone-with-outside",
+      "shape": "distinction",
+      "concept": "php-immutable-withers",
+      "twin_of": "readonly-wither-clone-with",
+      "front": "What happens? (the clone runs outside the class)\n\nclass User {\n    public function __construct(public readonly int $age) {}\n}\n$ann = new User(30);\n$older = clone($ann, ['age' => 31]);",
+      "back": "Error: Cannot modify protected(set) readonly property User::$age from global scope. clone with a property list follows the normal write rules; put it in a method of the class.",
+      "options": [
+        "Error is thrown",
+        "a copy aged 31",
+        "only a Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Writing a readonly property is for the class only.",
+        "Only inside the class, as in withAge().",
+        "It is an Error, not a Warning."
+      ]
+    },
+    {
+      "id": "clone-with-public",
+      "shape": "distinction",
+      "concept": "php-immutable-withers",
+      "twin_of": "readonly-wither-clone-with",
+      "front": "PHP 8.5+. What does this print?\n\nclass P {\n    public int $x = 1;\n}\n$p = new P();\n$q = clone($p, ['x' => 3]);\necho $p->x, $q->x;",
+      "back": "13. For a plain public property, clone with a list works anywhere; the original keeps 1.",
+      "options": [
+        "11",
+        "13",
+        "33"
+      ],
+      "answer": 1,
+      "why": [
+        "The list sets x on the copy.",
+        "Correct. Only the copy gets x = 3.",
+        "The original is not touched."
+      ]
+    },
+    {
+      "id": "clone-is-shallow",
+      "shape": "distinction",
+      "concept": "php-immutable-withers",
+      "twin_of": "mutable-wither-keeps-original",
+      "front": "What does this print?\n\nclass Tags {\n    public array $list = [];\n}\nclass Post {\n    public function __construct(public Tags $tags) {}\n}\n$a = new Post(new Tags());\n$b = clone $a;\n$b->tags->list[] = 'php';\necho count($a->tags->list);",
+      "back": "1. clone copied the handle to the same Tags object. A __clone() that clones $this->tags would keep $a's list empty.",
+      "options": [
+        "0",
+        "2",
+        "1"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs __clone to copy the inner object.",
+        "One tag was added once.",
+        "Correct. Both posts share one Tags."
+      ]
+    },
+    {
+      "id": "enum-value-or-name",
+      "shape": "cloze",
+      "concept": "php-enums",
+      "twin_of": "backed-enum-declare",
+      "front": "enum Suit: string { case Hearts = 'H'; } Suit::Hearts->____ is 'H'.",
+      "back": "value. Suit::Hearts->name is 'Hearts'.",
+      "blank": "value"
+    },
+    {
+      "id": "pure-enum-has-no-value",
+      "shape": "distinction",
+      "concept": "php-enums",
+      "twin_of": "backed-enum-declare",
+      "front": "What does var_dump print (after any Warning)?\n\nenum Status {\n    case Active;\n}\nvar_dump(Status::Active->value);",
+      "back": "NULL, after Warning: Undefined property: Status::$value. Only a backed enum has ->value.",
+      "options": [
+        "0",
+        "NULL",
+        "Active"
+      ],
+      "answer": 1,
+      "why": [
+        "No number is made up either.",
+        "Correct. A pure case has no value.",
+        "That is ->name."
+      ]
+    },
+    {
+      "id": "enum-from-throws",
+      "shape": "distinction",
+      "concept": "php-enums",
+      "twin_of": "enum-tryfrom-default",
+      "front": "What happens?\n\nenum Suit: string {\n    case Hearts = 'H';\n}\nSuit::from('x');",
+      "back": "ValueError: \"x\" is not a valid backing value for enum Suit. tryFrom('x') would return null.",
+      "options": [
+        "NULL",
+        "Hearts",
+        "ValueError"
+      ],
+      "answer": 2,
+      "why": [
+        "That is tryFrom().",
+        "No case is picked for a missing value.",
+        "Correct. from() insists on a valid value."
+      ]
+    },
+    {
+      "id": "enum-int-from-string",
+      "shape": "distinction",
+      "concept": "php-enums",
+      "twin_of": "enum-tryfrom-default",
+      "front": "No strict_types. What does this print?\n\nenum Level: int {\n    case Low = 1;\n}\necho Level::from('1')->name;",
+      "back": "Low. In the default coercive mode the string '1' becomes the int 1; with declare(strict_types=1) it is a TypeError.",
+      "options": [
+        "Low",
+        "TypeError",
+        "nothing"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The argument is coerced to int.",
+        "Only in strict mode.",
+        "from() found the case, so its name prints."
+      ]
+    },
+    {
+      "id": "enum-match-missing-case",
+      "shape": "distinction",
+      "concept": "php-enums",
+      "twin_of": "enum-method-match-this",
+      "front": "What happens?\n\nenum Suit {\n    case Hearts;\n    case Clubs;\n\n    public function color(): string {\n        return match ($this) {\n            Suit::Hearts => 'Red',\n        };\n    }\n}\necho Suit::Clubs->color();",
+      "back": "UnhandledMatchError: Unhandled match case Suit::Clubs. A forgotten case throws instead of falling through to a wrong answer.",
+      "options": [
+        "it prints Red",
+        "UnhandledMatchError",
+        "it prints nothing"
+      ],
+      "answer": 1,
+      "why": [
+        "Clubs does not match the Hearts arm.",
+        "Correct. match has no arm for Clubs.",
+        "match does not return null silently."
+      ]
+    },
+    {
+      "id": "enum-no-properties",
+      "shape": "distinction",
+      "concept": "php-enums",
+      "twin_of": "enum-method-match-this",
+      "front": "What happens?\n\nenum Suit {\n    case Hearts;\n\n    public int $count = 0;\n}",
+      "back": "Fatal error: Enum Suit cannot include properties. Enums may have methods and constants, not properties.",
+      "options": [
+        "it works",
+        "a Warning",
+        "Fatal error"
+      ],
+      "answer": 2,
+      "why": [
+        "Properties are refused at compile time.",
+        "It stops the file, not just warns.",
+        "Correct. Cases carry no state."
+      ]
+    },
+    {
+      "id": "enum-not-a-key",
+      "shape": "distinction",
+      "concept": "php-enums-as-objects",
+      "twin_of": "enum-value-as-array-key",
+      "front": "What happens?\n\nenum Suit: string {\n    case Hearts = 'H';\n}\n$counts = [];\n$counts[Suit::Hearts] = 1;",
+      "back": "TypeError: Cannot access offset of type Suit on array. A key must be an int or a string; use Suit::Hearts->value.",
+      "options": [
+        "TypeError",
+        "key 'H'",
+        "key 'Hearts'"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. An object cannot be a key.",
+        "PHP does not read ->value for you.",
+        "PHP does not read ->name for you."
+      ]
+    },
+    {
+      "id": "json-pure-enum",
+      "shape": "distinction",
+      "concept": "php-enums-as-objects",
+      "twin_of": "enum-value-as-array-key",
+      "front": "What does var_dump print?\n\nenum Status {\n    case Active;\n}\nvar_dump(json_encode(Status::Active));",
+      "back": "bool(false). json_last_error_msg() says Non-backed enums have no default serialization; with JSON_THROW_ON_ERROR it throws JsonException.",
+      "options": [
+        "{}",
+        "false",
+        "\"Active\""
+      ],
+      "answer": 1,
+      "why": [
+        "Cases are not encoded as objects.",
+        "Correct. A pure case cannot be encoded.",
+        "Only a backed case is written, as its value."
+      ]
+    },
+    {
+      "id": "json-backed-enum",
+      "shape": "distinction",
+      "concept": "php-enums-as-objects",
+      "twin_of": "enum-value-as-array-key",
+      "front": "What does this print?\n\nenum Suit: string {\n    case Hearts = 'H';\n}\necho json_encode(['s' => Suit::Hearts]);",
+      "back": "{\"s\":\"H\"}. A backed case is written as its value.",
+      "options": [
+        "{\"s\":\"Hearts\"}",
+        "{\"s\":{}}",
+        "{\"s\":\"H\"}"
+      ],
+      "answer": 2,
+      "why": [
+        "The name is not used.",
+        "Cases are not written as objects.",
+        "Correct. The backing value is used."
+      ]
+    },
+    {
+      "id": "pure-value-compare",
+      "shape": "distinction",
+      "concept": "php-enums-as-objects",
+      "twin_of": "enum-identity-compare",
+      "front": "What does the last line print? (each ->value read prints a Warning first)\n\nenum Status {\n    case Active;\n    case Paused;\n}\nvar_dump(Status::Active->value == Status::Paused->value);",
+      "back": "bool(true), after two Warnings (Undefined property: Status::$value). Both sides read a missing property and get null, and null == null. Compare cases with ===.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. null == null for every pair.",
+        "That is what === on the cases gives.",
+        "A missing property only warns."
+      ]
+    },
+    {
+      "id": "enum-no-order",
+      "shape": "distinction",
+      "concept": "php-enums-as-objects",
+      "twin_of": "enum-identity-compare",
+      "front": "What does var_dump print?\n\nenum Suit: string {\n    case Hearts = 'H';\n    case Spades = 'S';\n}\nvar_dump(Suit::Hearts < Suit::Spades, Suit::Spades < Suit::Hearts);",
+      "back": "bool(false) twice. Cases do not order, whatever their backing values.",
+      "options": [
+        "false, true",
+        "false, false",
+        "true, false"
+      ],
+      "answer": 1,
+      "why": [
+        "The cases have no order.",
+        "Correct. Neither case is less than the other.",
+        "'H' < 'S' is not consulted."
+      ]
+    },
+    {
+      "id": "enum-one-object",
+      "shape": "distinction",
+      "concept": "php-enums-as-objects",
+      "twin_of": "enum-identity-compare",
+      "front": "What does var_dump print?\n\nenum Suit: string {\n    case Hearts = 'H';\n}\nvar_dump(Suit::from('H') === Suit::Hearts);",
+      "back": "bool(true). There is exactly one object per case.",
+      "options": [
+        "bool(false)",
+        "Error",
+        "bool(true)"
+      ],
+      "answer": 2,
+      "why": [
+        "=== compares identity, and it is the same object.",
+        "Comparing cases is fine.",
+        "Correct. from() returns that one object."
+      ]
+    },
+    {
+      "id": "expect-after-the-call",
+      "shape": "distinction",
+      "concept": "php-phpunit-exceptions-and-fixtures",
+      "twin_of": "phpunit-expect-exception",
+      "front": "What does PHPUnit report for this test?\n\npublic function testEmpty(): void {\n    parse_qty('');\n    $this->expectException(InvalidArgumentException::class);\n}",
+      "back": "An error (E): InvalidArgumentException: empty quantity. The call threw before the expectation was declared, so it is an ordinary uncaught exception.",
+      "options": [
+        "an error",
+        "a pass",
+        "a failure"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Declare the expectation before the call.",
+        "The expectation line never runs.",
+        "It is an error: an exception escaped the test."
+      ]
+    },
+    {
+      "id": "catch-proves-nothing",
+      "shape": "distinction",
+      "concept": "php-phpunit-exceptions-and-fixtures",
+      "twin_of": "phpunit-expect-exception",
+      "front": "parse_qty('5') does not throw. What does PHPUnit report?\n\npublic function testEmpty(): void {\n    try {\n        parse_qty('5');\n    } catch (InvalidArgumentException $e) {\n        $this->assertTrue(true);\n    }\n}",
+      "back": "Risky (R): This test did not perform any assertions. It does not fail, so the missing exception goes unnoticed (the grader's --fail-on-risky would fail it).",
+      "options": [
+        "an error",
+        "risky",
+        "a failure"
+      ],
+      "answer": 1,
+      "why": [
+        "No exception escaped.",
+        "Correct. No assertion ran, and nothing failed.",
+        "No assertion failed; none ran."
+      ]
+    },
+    {
+      "id": "parent-class-expected",
+      "shape": "distinction",
+      "concept": "php-phpunit-exceptions-and-fixtures",
+      "twin_of": "phpunit-expect-exception",
+      "front": "parse_qty('') throws InvalidArgumentException. The test expects LogicException::class. Result?",
+      "back": "It passes. InvalidArgumentException extends LogicException, and expectException accepts a subclass.",
+      "options": [
+        "fails",
+        "errors",
+        "passes"
+      ],
+      "answer": 2,
+      "why": [
+        "The class hierarchy is respected.",
+        "The exception was expected, so it does not escape.",
+        "Correct. A subclass satisfies the expectation."
+      ]
+    },
+    {
+      "id": "static-survives-tests",
+      "shape": "distinction",
+      "concept": "php-phpunit-exceptions-and-fixtures",
+      "twin_of": "phpunit-setup-fixture",
+      "front": "setUp() runs self::$runs++ on a private static int $runs = 0. testOne asserts 1. What must testTwo assert to pass?\n\nprotected function setUp(): void {\n    self::$runs++;\n}",
+      "back": "2. Each test gets a new test object, but a static property belongs to the class, so it is shared and not reset.",
+      "options": [
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Statics are not reset between tests.",
+        "Only instance properties start fresh.",
+        "setUp has run twice by then."
+      ]
+    },
+    {
+      "id": "setup-needs-void",
+      "shape": "distinction",
+      "concept": "php-phpunit-exceptions-and-fixtures",
+      "twin_of": "phpunit-setup-fixture",
+      "front": "What happens when the test file declares this?\n\nprotected function setUp() {\n}",
+      "back": "Fatal error: Declaration of VoidTest::setUp() must be compatible with PHPUnit\\Framework\\TestCase::setUp(): void. Write protected function setUp(): void.",
+      "options": [
+        "a deprecation",
+        "Fatal error",
+        "tests run"
+      ],
+      "answer": 1,
+      "why": [
+        "It is a Fatal error, not a notice.",
+        "Correct. The override must keep : void.",
+        "The class cannot even load."
+      ]
+    },
+    {
+      "id": "provider-not-static",
+      "shape": "cloze",
+      "concept": "php-phpunit-data-providers",
+      "twin_of": "phpunit-static-data-provider",
+      "front": "PHPUnit 13 refuses a provider declared public function years(): array with: Data Provider method LeapTest::years() is not ____.",
+      "back": "static. The run prints There was 1 PHPUnit error, that message, and No tests executed!",
+      "blank": "static"
+    },
+    {
+      "id": "docblock-provider-ignored",
+      "shape": "distinction",
+      "concept": "php-phpunit-data-providers",
+      "twin_of": "phpunit-static-data-provider",
+      "front": "PHPUnit 13. What happens?\n\n/** @dataProvider cases */\npublic function testParses(string $in, int $out): void { ... }",
+      "back": "ArgumentCountError: Too few arguments. The doc-comment form was removed in PHPUnit 12, so the method runs once with no data. Use #[DataProvider('cases')].",
+      "options": [
+        "ArgumentCountError",
+        "each case runs",
+        "a deprecation"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. No provider is attached.",
+        "The annotation is ignored.",
+        "It is silently ignored, then the call fails."
+      ]
+    },
+    {
+      "id": "unnamed-case-index",
+      "shape": "distinction",
+      "concept": "php-phpunit-data-providers",
+      "twin_of": "phpunit-static-data-provider",
+      "front": "A provider returns [['1', 1], ['2', 3]] and the second case fails. How is it named in the report?",
+      "back": "ListTest::testP#1 with data ('2', 3): a list is named by index. A string key would give testP@<key>.",
+      "options": [
+        "@2",
+        "#1",
+        "#2"
+      ],
+      "answer": 1,
+      "why": [
+        "@ comes before a string key.",
+        "Correct. Indexes start at 0.",
+        "The first case is #0."
+      ]
+    },
+    {
+      "id": "testwith-name",
+      "shape": "distinction",
+      "concept": "php-phpunit-data-providers",
+      "twin_of": "phpunit-testwith-cases",
+      "front": "#[TestWith(['4', 5], 'four')] fails. How is the case named in the report?",
+      "back": "ListTest::testW@four with data ('4', 5). The second argument of TestWith names the case.",
+      "options": [
+        "testW#0",
+        "testW#four",
+        "testW@four"
+      ],
+      "answer": 2,
+      "why": [
+        "Only an unnamed case is numbered.",
+        "# is for indexes; names follow @.",
+        "Correct. Named cases use @name."
+      ]
+    },
+    {
+      "id": "datetime-both-move",
+      "shape": "distinction",
+      "concept": "php-datetime",
+      "twin_of": "datetime-immutable-from-mutable",
+      "front": "What does this print?\n\n$d = new DateTime('2026-01-01');\n$e = $d->modify('+1 day');\necho $d->format('m-d'), ' ', $e->format('m-d');",
+      "back": "01-02 01-02. DateTime::modify changes the object and returns it, so $d and $e are one object.",
+      "options": [
+        "01-02 01-02",
+        "01-01 01-02",
+        "01-01 01-01"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. DateTime changes itself.",
+        "That is DateTimeImmutable.",
+        "modify did move the date."
+      ]
+    },
+    {
+      "id": "immutable-new-object",
+      "shape": "distinction",
+      "concept": "php-datetime",
+      "twin_of": "rewrite-datetime-immutable",
+      "front": "What does this print?\n\n$d = new DateTimeImmutable('2026-01-01');\n$e = $d->modify('+1 day');\necho $d->format('m-d'), ' ', $e->format('m-d');",
+      "back": "01-01 01-02. DateTimeImmutable::modify returns a new object and leaves $d alone.",
+      "options": [
+        "01-01 01-01",
+        "01-01 01-02",
+        "01-02 01-02"
+      ],
+      "answer": 1,
+      "why": [
+        "The returned object did move.",
+        "Correct. A new object for the new date.",
+        "That is the mutable DateTime."
+      ]
+    },
+    {
+      "id": "immutable-result-dropped",
+      "shape": "distinction",
+      "concept": "php-datetime",
+      "twin_of": "rewrite-datetime-immutable",
+      "front": "What does this print?\n\n$d = new DateTimeImmutable('2026-01-01');\n$d->modify('+1 day');\necho $d->format('m-d');",
+      "back": "01-01, after a Warning (since PHP 8.5): the new date was returned and thrown away. Keep it: $d = $d->modify('+1 day');.",
+      "options": [
+        "01-02",
+        "Error",
+        "01-01"
+      ],
+      "answer": 2,
+      "why": [
+        "The moved date was not stored.",
+        "PHP 8.5 warns, but the script runs on.",
+        "Correct. $d never changes."
+      ]
+    },
+    {
+      "id": "month-overflow",
+      "shape": "cloze",
+      "concept": "php-datetime",
+      "twin_of": "rewrite-datetime-immutable",
+      "front": "(new DateTimeImmutable('2026-01-31'))->modify('+1 month') gives 2026-____.",
+      "back": "03-03. February 31 does not exist, so it overflows by three days. 'last day of next month' gives 2026-02-28.",
+      "blank": "03-03"
+    },
+    {
+      "id": "default-zone-utc",
+      "shape": "distinction",
+      "concept": "php-datetime",
+      "twin_of": "datetime-immutable-from-mutable",
+      "front": "PHP runs with no php.ini (php -n). What does this print?\n\necho date_default_timezone_get();",
+      "back": "UTC. With no date.timezone setting, PHP uses UTC. Pass a DateTimeZone when the zone matters.",
+      "options": [
+        "GMT",
+        "UTC",
+        "local"
+      ],
+      "answer": 1,
+      "why": [
+        "The name is UTC.",
+        "Correct. UTC is the fallback.",
+        "PHP does not read the system zone here."
+      ]
+    },
+    {
+      "id": "c4-same-priority-order",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "predict-dispatcher-priority-order",
+      "front": "addListener stores $this->listeners[$eventName][$priority][] = $listener (line 143). Two listeners are added at priority 0: A, then B. Which runs first?",
+      "back": "A. Within one priority the inner array keeps insertion order; krsort only reorders priorities.",
+      "options": [
+        "B",
+        "random",
+        "A"
+      ],
+      "answer": 2,
+      "why": [
+        "Insertion order decides within a priority.",
+        "Arrays keep their order.",
+        "Correct. [] appends, and the order is kept."
+      ],
+      "snapshot": {
+        "id": "symfony-event-dispatcher",
+        "lines": [
+          141,
+          145
+        ]
+      }
+    },
+    {
+      "id": "c4-krsort-highest-first",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "predict-dispatcher-priority-order",
+      "front": "Line 260 sorts with krsort. Listeners sit at priorities -5, 0 and 10. In what order do the priorities run?",
+      "back": "10, 0, -5. krsort sorts the keys from highest to lowest, so a higher priority runs earlier and a negative one after the default 0.",
+      "options": [
+        "10, 0, -5",
+        "-5, 0, 10",
+        "0, 10, -5"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Highest key first.",
+        "That is ksort, ascending.",
+        "Priorities are sorted, not kept in insertion order."
+      ],
+      "snapshot": {
+        "id": "symfony-event-dispatcher",
+        "lines": [
+          254,
+          263
+        ]
+      }
+    },
+    {
+      "id": "c4-default-event-name",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "dispatcher-stop-propagation",
+      "front": "dispatch(new OrderPlaced()) is called with no name. Which listeners run?",
+      "back": "Those added for 'OrderPlaced': line 49 sets $eventName ??= $event::class, the class name.",
+      "options": [
+        "every listener",
+        "for 'OrderPlaced'",
+        "none at all"
+      ],
+      "answer": 1,
+      "why": [
+        "Only one event name is looked up.",
+        "Correct. The class name is the event name.",
+        "A name is filled in from the class."
+      ],
+      "snapshot": {
+        "id": "symfony-event-dispatcher",
+        "lines": [
+          47,
+          62
+        ]
+      }
+    },
+    {
+      "id": "c4-stop-before-next",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "dispatcher-stop-propagation",
+      "front": "A listener at priority 10 stops a stoppable event; listeners at 0 and -5 remain. How many of them run?",
+      "back": "0. callListeners checks isPropagationStopped() before each listener and breaks at the first check after the stop.",
+      "options": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 2,
+      "why": [
+        "The check comes before every call, not after.",
+        "The flag is read before each listener.",
+        "Correct. The loop breaks before the next listener."
+      ],
+      "snapshot": {
+        "id": "symfony-event-dispatcher",
+        "lines": [
+          227,
+          237
+        ]
+      }
+    },
+    {
+      "id": "c4-only-stoppable-asked",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "dispatcher-stop-propagation",
+      "front": "An event class that does not implement StoppableEventInterface has a public $stopped = true. What happens on dispatch?",
+      "back": "Every listener runs. $stoppable is false (line 229), so the flag is never read; only the interface promises isPropagationStopped().",
+      "options": [
+        "every listener runs",
+        "the loop stops",
+        "Error is thrown"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Only the interface is consulted.",
+        "The property is never looked at.",
+        "No method is called, so nothing throws."
+      ],
+      "snapshot": {
+        "id": "symfony-event-dispatcher",
+        "lines": [
+          227,
+          237
+        ]
+      }
+    },
+    {
+      "id": "c4-extra-arguments",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "dispatcher-stop-propagation",
+      "front": "Line 235 calls $listener($event, $eventName, $this). A listener declares only (object $e). What happens? This mimics the call:\n\nfunction onSave(object $e) {\n    echo 'saved';\n}\nonSave(new class {}, 'save', null);",
+      "back": "It runs and prints saved. PHP ignores extra arguments passed to a user function, so a listener may take only the event.",
+      "options": [
+        "only a Warning",
+        "prints saved",
+        "ArgumentCountError"
+      ],
+      "answer": 1,
+      "why": [
+        "Extra arguments are silent.",
+        "Correct. Extra arguments are allowed.",
+        "Only too few arguments is an error."
+      ],
+      "snapshot": {
+        "id": "symfony-event-dispatcher",
+        "lines": [
+          231,
+          236
+        ]
+      }
+    },
+    {
+      "id": "c4-optimized-only-base",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "dispatcher-tests-kill-mutants",
+      "front": "The constructor sets $this->optimized only when __CLASS__ === static::class (line 42). __CLASS__ is the name of the class the code is written in. When is that false?",
+      "back": "When the object is a subclass of EventDispatcher: static::class is then the subclass, and dispatch() falls back to getListeners() (line 54), so a subclass's overridden methods are honoured.",
+      "options": [
+        "never at all",
+        "always true",
+        "for a subclass"
+      ],
+      "answer": 2,
+      "why": [
+        "A subclass makes the two names differ.",
+        "For a plain EventDispatcher the names match.",
+        "Correct. static::class names the class actually built."
+      ],
+      "snapshot": {
+        "id": "symfony-event-dispatcher",
+        "lines": [
+          40,
+          62
+        ]
+      }
+    },
+    {
+      "id": "c4-test-low-first",
+      "shape": "distinction",
+      "concept": "capstone-php-symfony-event-dispatcher",
+      "twin_of": "dispatcher-tests-kill-mutants",
+      "front": "A priority test adds the high-priority listener first, then the low one, and asserts ['high', 'low']. Which priority bug does it miss?",
+      "back": "The one that ignores priorities: insertion order already gives ['high', 'low']. Add the low-priority listener first so only the sort can put high first.",
+      "options": [
+        "one with no sort",
+        "one sorting upward",
+        "one dropping low"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Insertion order passes by luck.",
+        "Ascending order would give ['low', 'high'] and fail.",
+        "['high'] alone fails the assertion."
+      ]
+    }
+  ]
+}

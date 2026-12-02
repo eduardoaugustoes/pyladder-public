@@ -1,0 +1,683 @@
+{
+ "schema_note": "Red proofs for tools/quality_audit.py, from the hostile reviews B10-B16: each atom is the version the review read (B15 from its review scratch copy, B16 from the pre-fix build, older ones from git history), and each answer is the reviewer's own probe file. Regenerate by hand only.",
+ "cases": [
+  {
+   "review": "B13 #8: string-names-a-function fires on any call with a string argument",
+   "concept": {
+    "key": "hack-function-references",
+    "atoms": [
+     219
+    ],
+    "prerequisite_concepts": [
+     "php-callables",
+     "hack-lambdas",
+     "php-static-and-class-constants"
+    ],
+    "habits": [
+     {
+      "id": "string-names-a-function",
+      "from": "php",
+      "matcher": {
+       "kind": "node",
+       "node": "function_call_expression",
+       "constraints": [
+        {
+         "check": "has_child",
+         "node": "arguments",
+         "constraints": [
+          {
+           "check": "has_child",
+           "node": "argument",
+           "constraints": [
+            {
+             "check": "has_child",
+             "node": "string"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "check": "lacks",
+         "node": "integer"
+        }
+       ]
+      },
+      "note": "A string argument is only a string to hh_client (Typing[4110], expected a function). Pass the function itself: strtoupper<>."
+     },
+     {
+      "id": "callable-array",
+      "from": "php",
+      "matcher": {
+       "kind": "node",
+       "node": "array_creation_expression",
+       "constraints": [
+        {
+         "check": "contains",
+         "node": "class_constant_access_expression"
+        }
+       ]
+      },
+      "note": "[Price::class, 'double'] is PHP's callable array. In Hack, write Price::double<>."
+     }
+    ]
+   },
+   "atom": {
+    "id": 219,
+    "rule": "hack-pass-builtin-function-reference",
+    "grader_type": "hh-typecheck",
+    "name_pool": [
+     "shout_all",
+     "upper_all",
+     "loud"
+    ],
+    "value_pool": [
+     "tea",
+     "go",
+     "hack",
+     "xy"
+    ],
+    "difficulty": 1,
+    "ladder_order": 21900,
+    "prerequisites": [
+     217,
+     100
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Another file of the project defines this function. Do not declare it again:\n\n```\nfunction apply_each(vec<string> $xs, (function(string): string) $f): vec<string>\n```\n\nWrite `{name}(vec<string> $words): vec<string>` that returns `apply_each($words, ...)`, passing PHP's built-in `strtoupper` itself as the function: no lambda around it. The file must type check clean.",
+    "run_spec": {
+     "hhconfig": "",
+     "expect_errors": [],
+     "setup": [],
+     "checks": [
+      "assert({name}(vec['ab', '{value}']) === vec['AB', \\strtoupper('{value}')]);",
+      "assert({name}(vec[]) === vec[]);",
+      "assert(Pyladder::uses('function_pointer_expression', $p ==> \\ltrim(Pyladder::code($p['function_pointer_receiver']), '\\\\') === 'strtoupper'));",
+      "assert(!Pyladder::uses('lambda_expression') && !Pyladder::uses('anonymous_function'));"
+     ],
+     "files": {
+      "ApplyEach.hack": "function apply_each(vec<string> $xs, (function(string): string) $f): vec<string> {\n  $out = vec[];\n  foreach ($xs as $x) {\n    $out[] = $f($x);\n  }\n  return $out;\n}\n"
+     }
+    },
+    "track": "general-purpose",
+    "category": "Control Flow & Functions",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(vec<string> $words): vec<string> {\n  return apply_each($words, strtoupper<>);\n}\n",
+     "wrong": "function {name}(vec<string> $words): vec<string> {\n  return apply_each($words, 'strtoupper');\n}\n",
+     "alternatives": [
+      "function {name}(vec<string> $words): vec<string> {\n  return apply_each($words, strtoupper<>);\n}\n\nfunction words_of(string $csv): vec<string> {\n  return vec(\\explode(',', $csv));\n}\n"
+     ]
+    }
+   },
+   "habit": "string-names-a-function"
+  },
+  {
+   "review": "B14 #5: public-property-anyone-writes fires on a readonly class",
+   "concept": {
+    "key": "php-readonly",
+    "atoms": [
+     239
+    ],
+    "prerequisite_concepts": [
+     "php-asymmetric-visibility",
+     "php-variadics-and-spread"
+    ],
+    "habits": [
+     {
+      "id": "append-to-readonly-array",
+      "matcher": {
+       "kind": "node",
+       "node": "expression_statement",
+       "constraints": [
+        {
+         "check": "has_child",
+         "node": "assignment_expression",
+         "constraints": [
+          {
+           "check": "has_child",
+           "node": "subscript_expression",
+           "field": "left",
+           "constraints": [
+            {
+             "check": "has_child",
+             "node": "member_access_expression"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "note": "Appending to an array that sits in a property ($o->items[] = ...) writes that property; when it is readonly this throws Error, even though Python's frozen dataclass lets o.items.append(...) through. Copy the array into a variable, append to the copy, and pass it to new Order(...)."
+     },
+     {
+      "id": "public-property-anyone-writes",
+      "matcher": {
+       "kind": "any",
+       "children": [
+        {
+         "kind": "node",
+         "node": "property_declaration",
+         "constraints": [
+          {
+           "check": "has_child",
+           "node": "visibility_modifier",
+           "constraints": [
+            {
+             "check": "value_is",
+             "value": "public"
+            }
+           ]
+          },
+          {
+           "check": "lacks",
+           "node": "operation"
+          },
+          {
+           "check": "lacks",
+           "node": "readonly_modifier"
+          }
+         ]
+        },
+        {
+         "kind": "node",
+         "node": "property_promotion_parameter",
+         "constraints": [
+          {
+           "check": "has_child",
+           "node": "visibility_modifier",
+           "constraints": [
+            {
+             "check": "value_is",
+             "value": "public"
+            }
+           ]
+          },
+          {
+           "check": "lacks",
+           "node": "operation"
+          },
+          {
+           "check": "lacks",
+           "node": "readonly_modifier"
+          }
+         ]
+        }
+       ]
+      },
+      "note": "A plain public property can be assigned again by any code. To have it set once and never again, declare it public readonly int $x."
+     }
+    ]
+   },
+   "atom": {
+    "id": 239,
+    "rule": "readonly-promoted-point",
+    "grader_type": "run",
+    "name_pool": [
+     "Point",
+     "Coord",
+     "Size",
+     "Pair"
+    ],
+    "value_pool": [
+     2,
+     9,
+     14,
+     31
+    ],
+    "difficulty": 1,
+    "ladder_order": 23900,
+    "prerequisites": [
+     238
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Write `class {name}` whose constructor takes `int $x` and `int $y` and keeps them in promoted properties that are set once, by the constructor, and can never be assigned again: not from outside, and not by the class's own methods either. Both stay readable from anywhere.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "{ $p = new {name}({value}, 3); assert($p->x === {value} && $p->y === 3); }",
+      "{ $p = new {name}(1, 2); $threw = false; try { $p->x = {value}; } catch (\\Error $e) { $threw = true; } assert($threw && $p->x === 1); }",
+      "foreach (['x', 'y'] as $n) { $r = new \\ReflectionProperty({name}::class, $n); assert($r->isReadOnly() && $r->isPromoted() && $r->isPublic() && (string) $r->getType() === 'int'); }"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Data Structures",
+    "tier": "beginner",
+    "example": {
+     "correct": "class {name} {\n    public function __construct(\n        public readonly int $x,\n        public readonly int $y,\n    ) {}\n}\n",
+     "wrong": "class {name} {\n    public function __construct(\n        public int $x,\n        public int $y,\n    ) {}\n}\n",
+     "alternatives": [
+      "readonly class {name} {\n    public function __construct(\n        public int $x,\n        public int $y,\n    ) {}\n}\n"
+     ]
+    }
+   },
+   "habit": "public-property-anyone-writes"
+  },
+  {
+   "review": "B14 #5: case-as-array-key fires on any $s[$i]",
+   "concept": {
+    "key": "php-enums-as-objects",
+    "atoms": [
+     247
+    ],
+    "prerequisite_concepts": [
+     "php-json",
+     "php-exceptions",
+     "php-enums"
+    ],
+    "habits": [
+     {
+      "id": "value-on-pure-enum",
+      "matcher": {
+       "kind": "node",
+       "node": "binary_expression",
+       "constraints": [
+        {
+         "check": "operator_is",
+         "operator": "=="
+        },
+        {
+         "check": "contains",
+         "node": "member_access_expression",
+         "constraints": [
+          {
+           "check": "name_is",
+           "name": "value"
+          }
+         ]
+        }
+       ]
+      },
+      "note": "A pure enum has no ->value: reading it warns and gives null, so $a->value == $b->value is true for any two cases. Compare the cases themselves with $a === $b; there is one object per case."
+     },
+     {
+      "id": "case-as-array-key",
+      "matcher": {
+       "kind": "node",
+       "node": "subscript_expression",
+       "constraints": [
+        {
+         "check": "has_child",
+         "node": "variable_name"
+        },
+        {
+         "check": "lacks",
+         "node": "member_access_expression"
+        },
+        {
+         "check": "lacks",
+         "node": "string"
+        },
+        {
+         "check": "lacks",
+         "node": "integer"
+        }
+       ]
+      },
+      "note": "If the index is an enum case, PHP throws TypeError: Cannot access offset of type Suit on array, because a key must be an int or a string. Index by the case's ->value instead: $counts[$card->value]."
+     }
+    ]
+   },
+   "atom": {
+    "id": 247,
+    "rule": "enum-identity-compare",
+    "grader_type": "run",
+    "name_pool": [
+     "count_status",
+     "how_many",
+     "count_in",
+     "tally_status"
+    ],
+    "value_pool": [
+     "Active",
+     "Paused",
+     "Closed"
+    ],
+    "difficulty": 1,
+    "ladder_order": 24700,
+    "prerequisites": [
+     243,
+     63
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`enum Status { case Active; case Paused; case Closed; }` is given: a pure enum, with no backing values. Write `{name}(array $statuses, Status $wanted): int`, which counts the items of the list `$statuses` that are the case `$wanted`.",
+    "run_spec": {
+     "setup": [
+      "enum Status { case Active; case Paused; case Closed; }"
+     ],
+     "checks": [
+      "assert({name}([Status::Active, Status::Paused, Status::Active], Status::Active) === 2);",
+      "{ $all = [Status::Paused, Status::Closed, Status::Closed, Status::Active, Status::Closed]; assert({name}($all, Status::{value}) === ['Active' => 1, 'Paused' => 1, 'Closed' => 3]['{value}']); }",
+      "assert({name}([], Status::Closed) === 0 && {name}([Status::Paused], Status::Closed) === 0);"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Data Structures",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(array $statuses, Status $wanted): int {\n    $n = 0;\n    foreach ($statuses as $s) {\n        if ($s === $wanted) {\n            $n++;\n        }\n    }\n    return $n;\n}\n",
+     "wrong": "function {name}(array $statuses, Status $wanted): int {\n    $n = 0;\n    foreach ($statuses as $s) {\n        if ($s->value == $wanted->value) {\n            $n++;\n        }\n    }\n    return $n;\n}\n",
+     "alternatives": [
+      "function {name}(array $statuses, Status $wanted): int {\n    $n = 0;\n    for ($i = 0; $i < count($statuses); $i++) {\n        if ($statuses[$i] === $wanted) {\n            $n++;\n        }\n    }\n    return $n;\n}\n"
+     ]
+    }
+   },
+   "habit": "case-as-array-key"
+  },
+  {
+   "review": "B14 #5: value-on-pure-enum fires on a backed ->value comparison",
+   "concept": {
+    "key": "php-enums-as-objects",
+    "atoms": [
+     246
+    ],
+    "prerequisite_concepts": [
+     "php-json",
+     "php-exceptions",
+     "php-enums"
+    ],
+    "habits": [
+     {
+      "id": "value-on-pure-enum",
+      "matcher": {
+       "kind": "node",
+       "node": "binary_expression",
+       "constraints": [
+        {
+         "check": "operator_is",
+         "operator": "=="
+        },
+        {
+         "check": "contains",
+         "node": "member_access_expression",
+         "constraints": [
+          {
+           "check": "name_is",
+           "name": "value"
+          }
+         ]
+        }
+       ]
+      },
+      "note": "A pure enum has no ->value: reading it warns and gives null, so $a->value == $b->value is true for any two cases. Compare the cases themselves with $a === $b; there is one object per case."
+     },
+     {
+      "id": "case-as-array-key",
+      "matcher": {
+       "kind": "node",
+       "node": "subscript_expression",
+       "constraints": [
+        {
+         "check": "has_child",
+         "node": "variable_name"
+        },
+        {
+         "check": "lacks",
+         "node": "member_access_expression"
+        },
+        {
+         "check": "lacks",
+         "node": "string"
+        },
+        {
+         "check": "lacks",
+         "node": "integer"
+        }
+       ]
+      },
+      "note": "If the index is an enum case, PHP throws TypeError: Cannot access offset of type Suit on array, because a key must be an int or a string. Index by the case's ->value instead: $counts[$card->value]."
+     }
+    ]
+   },
+   "atom": {
+    "id": 246,
+    "rule": "enum-value-as-array-key",
+    "grader_type": "run",
+    "name_pool": [
+     "count_by_suit",
+     "tally_suits",
+     "suit_counts",
+     "per_suit"
+    ],
+    "value_pool": [
+     1,
+     2,
+     4,
+     7
+    ],
+    "difficulty": 1,
+    "ladder_order": 24600,
+    "prerequisites": [
+     244,
+     63
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`enum Suit: string { case Hearts = 'H'; case Spades = 'S'; }` is given. Write `{name}(array $cards): array`, where `$cards` is a list of `Suit` cases. Return how many cards each suit has, keyed by the suit's backing value, in first-seen order: `[Suit::Spades, Suit::Hearts, Suit::Spades]` gives `['S' => 2, 'H' => 1]`.",
+    "run_spec": {
+     "setup": [
+      "enum Suit: string { case Hearts = 'H'; case Spades = 'S'; }"
+     ],
+     "checks": [
+      "assert({name}([Suit::Spades, Suit::Hearts, Suit::Spades]) === ['S' => 2, 'H' => 1]);",
+      "assert({name}(array_fill(0, {value}, Suit::Hearts)) === ['H' => {value}] && {name}([]) === []);"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Data Structures",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(array $cards): array {\n    $counts = [];\n    foreach ($cards as $card) {\n        $counts[$card->value] = ($counts[$card->value] ?? 0) + 1;\n    }\n    return $counts;\n}\n",
+     "wrong": "function {name}(array $cards): array {\n    $counts = [];\n    foreach ($cards as $card) {\n        $counts[$card] = ($counts[$card] ?? 0) + 1;\n    }\n    return $counts;\n}\n",
+     "alternatives": [
+      "function {name}(array $cards): array {\n    $counts = [];\n    foreach ($cards as $card) {\n        $key = $card->value == 'H' ? 'H' : 'S';\n        $counts[$key] = ($counts[$key] ?? 0) + 1;\n    }\n    return $counts;\n}\n"
+     ]
+    }
+   },
+   "habit": "value-on-pure-enum"
+  },
+  {
+   "review": "B16 #8: count-then-break-pulls-one-more fires when the count check follows the yield",
+   "concept": {
+    "key": "capstone-php-laravel-lazy-collection",
+    "atoms": [
+     301
+    ],
+    "prerequisite_concepts": [
+     "php-lazy-pipelines",
+     "php-late-static-binding",
+     "php-closure-binding",
+     "php-closures-use",
+     "php-iterators-and-arrayaccess",
+     "php-immutable-withers",
+     "capstone-php-symfony-event-dispatcher"
+    ],
+    "habits": [
+     {
+      "id": "eager-step-in-a-collection",
+      "matcher": {
+       "kind": "any",
+       "children": [
+        {
+         "kind": "node",
+         "node": "function_call_expression",
+         "constraints": [
+          {
+           "check": "name_is",
+           "name": "array_map"
+          }
+         ]
+        },
+        {
+         "kind": "node",
+         "node": "function_call_expression",
+         "constraints": [
+          {
+           "check": "name_is",
+           "name": "array_slice"
+          }
+         ]
+        }
+       ]
+      },
+      "note": "This step works on an array, so it pulls every item first; with an endless or huge source it never finishes. LazyCollection's steps return new static(function () use (...) { foreach ($this as $key => $value) { ... yield ... } }) and touch an item only when it is pulled."
+     },
+     {
+      "id": "count-then-break-pulls-one-more",
+      "matcher": {
+       "kind": "node",
+       "node": "foreach_statement",
+       "constraints": [
+        {
+         "check": "contains",
+         "node": "break_statement"
+        },
+        {
+         "check": "contains",
+         "node": "yield_expression"
+        }
+       ]
+      },
+      "note": "A foreach that checks the count and then breaks has already pulled item n + 1 from the source when the check ends the loop. LazyCollection's take() (line 1586) drives the iterator by hand: it yields, and calls next() only while more items are wanted."
+     }
+    ]
+   },
+   "atom": {
+    "id": 301,
+    "rule": "lazy-collection-take-pulls-exactly-n",
+    "grader_type": "run",
+    "name_pool": [
+     "Lazy"
+    ],
+    "value_pool": [
+     1,
+     2,
+     4,
+     7
+    ],
+    "difficulty": 7,
+    "ladder_order": 30100,
+    "prerequisites": [
+     300,
+     52,
+     241,
+     256
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "A cut-down copy of illuminate/collections' LazyCollection (commit cc86091) is defined:\n\nabstract class LazyBase implements IteratorAggregate {\n    public function __construct(protected Closure $source) {}\n\n    public function getIterator(): Generator {\n        return ($this->source)();\n    }\n\n    public function all(): array {\n        return iterator_to_array($this->getIterator());\n    }\n\n    public function map(callable $callback): static {\n        return new static(function () use ($callback) {\n            foreach ($this as $key => $value) {\n                yield $key => $callback($value, $key);\n            }\n        });\n    }\n}\n\n`naturals()` is defined too: a generator that never ends (1, 2, 3, ...). Write `class Lazy extends LazyBase` with `take(int $limit): static` for a `$limit` of 0 or more: a new collection of the same class that yields the first `$limit` items with their keys. It must pull exactly `$limit` items from the source and no more, because pulling an item can run a query or read a file; the real file's `take()` (line 1563) is written so.",
+    "run_spec": {
+     "setup": [
+      "abstract class LazyBase implements \\IteratorAggregate {\n    public function __construct(protected \\Closure $source) {}\n\n    public function getIterator(): \\Generator {\n        return ($this->source)();\n    }\n\n    public function all(): array {\n        return iterator_to_array($this->getIterator());\n    }\n\n    public function map(callable $callback): static {\n        return new static(function () use ($callback) {\n            foreach ($this as $key => $value) {\n                yield $key => $callback($value, $key);\n            }\n        });\n    }\n}",
+      "function naturals() {\n    $i = 1;\n    while (true) {\n        yield $i++;\n    }\n}"
+     ],
+     "checks": [
+      "assert((new Lazy(function () { yield from ['a' => 1, 'b' => 2, 'c' => 3]; }))->take(2)->all() === ['a' => 1, 'b' => 2]);",
+      "{ $pulled = 0; $src = new Lazy(function () use (&$pulled) { for ($i = 1; $i <= 100; $i++) { $pulled++; yield $i; } }); $t = $src->take({value}); assert($pulled === 0 && $t instanceof Lazy); assert($t->all() === range(1, {value}) && $pulled === {value}); }",
+      "{ $pulled = 0; $src = new Lazy(function () use (&$pulled) { while (true) { $pulled++; yield $pulled; } }); assert($src->take(0)->all() === [] && $pulled === 0); }",
+      "assert((new Lazy(fn() => naturals()))->map(fn($x) => $x * 2)->take(3)->all() === [2, 4, 6] && (new Lazy(function () { yield from [5]; }))->take({value})->all() === [5]);",
+      "{ $sub = new class(fn() => naturals()) extends Lazy {}; assert($sub->take(1) instanceof $sub); }"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Control Flow & Functions",
+    "tier": "beginner",
+    "example": {
+     "correct": "class Lazy extends LazyBase {\n    public function take(int $limit): static {\n        return new static(function () use ($limit) {\n            $iterator = $this->getIterator();\n            while ($limit--) {\n                if (!$iterator->valid()) {\n                    break;\n                }\n                yield $iterator->key() => $iterator->current();\n                if ($limit) {\n                    $iterator->next();\n                }\n            }\n        });\n    }\n}\n",
+     "wrong": "class Lazy extends LazyBase {\n    public function take(int $limit): static {\n        return new static(function () use ($limit) {\n            $count = 0;\n            foreach ($this as $key => $value) {\n                if ($count >= $limit) {\n                    break;\n                }\n                yield $key => $value;\n                $count++;\n            }\n        });\n    }\n}\n",
+     "alternatives": [
+      "class Lazy extends LazyBase {\n    public function take(int $limit): static {\n        return new static(function () use ($limit) {\n            if ($limit <= 0) {\n                return;\n            }\n            $count = 0;\n            foreach ($this as $key => $value) {\n                yield $key => $value;\n                if (++$count >= $limit) {\n                    break;\n                }\n            }\n        });\n    }\n}\n"
+     ]
+    }
+   },
+   "habit": "count-then-break-pulls-one-more"
+  },
+  {
+   "review": "B10 #7: plain-use-of-function fires on use HH\\Lib\\Str;, the form the card teaches as valid",
+   "concept": {
+    "key": "hack-use-kinds-and-global-calls",
+    "atoms": [
+     182
+    ],
+    "prerequisite_concepts": [
+     "php-namespaces",
+     "hack-typechecker-workflow"
+    ],
+    "habits": [
+     {
+      "id": "expects-global-fallback",
+      "from": "php",
+      "matcher": {
+       "kind": "node",
+       "node": "program",
+       "constraints": [
+        {
+         "check": "uses_function",
+         "name": "strlen"
+        }
+       ]
+      },
+      "note": "Hack has no fallback to global functions: inside a namespace, strlen means App\\strlen. Write \\strlen."
+     },
+     {
+      "id": "plain-use-of-function",
+      "from": "python",
+      "matcher": {
+       "kind": "node",
+       "node": "namespace_use_declaration",
+       "constraints": [
+        {
+         "check": "lacks",
+         "node": "function"
+        }
+       ]
+      },
+      "note": "A use with no kind never imports a function. Import the namespace (use namespace HH\\Lib\\Str;) and call Str\\length, or write use function."
+     }
+    ]
+   },
+   "atom": {
+    "id": 182,
+    "rule": "hack-use-namespace-hsl",
+    "grader_type": "hhvm-run",
+    "name_pool": [
+     "trimmed_length",
+     "clean_length",
+     "core_length",
+     "inner_length"
+    ],
+    "value_pool": [
+     1,
+     3,
+     6,
+     10
+    ],
+    "difficulty": 1,
+    "ladder_order": 18200,
+    "prerequisites": [
+     181
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "The Hack Standard Library puts its string functions in the namespace `HH\\Lib\\Str`: `Str\\trim(string $s): string` and `Str\\length(string $s): int`. Write a Hack file that starts with `namespace App;`, imports that namespace with one `use` statement, and defines `{name}(string $s): int`, which returns the length of `$s` after trimming, calling both as `Str\\trim` and `Str\\length`. The checks call it as `\\App\\{name}`.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "assert(\\App\\{name}(\"  hack \") === 4);",
+      "assert(\\App\\{name}(\\str_repeat(\" \", {value}).\"ab\") === 2);",
+      "assert(\\App\\{name}(\"\") === 0);"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+     "correct": "namespace App;\n\nuse namespace HH\\Lib\\Str;\n\nfunction {name}(string $s): int {\n  return Str\\length(Str\\trim($s));\n}\n",
+     "wrong": "namespace App;\n\nuse HH\\Lib\\Str\\length;\nuse HH\\Lib\\Str\\trim;\n\nfunction {name}(string $s): int {\n  return length(trim($s));\n}\n",
+     "alternatives": [
+      "namespace App;\n\nuse HH\\Lib\\Str;\n\nfunction {name}(string $s): int {\n  return Str\\length(Str\\trim($s));\n}\n"
+     ]
+    }
+   },
+   "habit": "plain-use-of-function"
+  }
+ ]
+}

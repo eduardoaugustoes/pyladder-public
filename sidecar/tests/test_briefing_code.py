@@ -22,8 +22,6 @@ from pathlib import Path
 
 import pytest
 
-from pyladder_sidecar.languages import resolve
-
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
     "verify_briefings", REPO / "sidecar" / "tools" / "verify_briefings.py"
@@ -39,26 +37,14 @@ MAXIMUM_INERT_BLOCKS = {"python": 0, "php": 0}
 LANGUAGES = ["python", "php"]
 
 
-def verifier_for(language: str):
-    """A fresh verifier that reads and runs ``language``'s briefings."""
-    spec = importlib.util.spec_from_file_location(
-        f"verify_briefings_{language}", REPO / "sidecar" / "tools" / "verify_briefings.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    if language != "python":
-        module._use(resolve(language))
-    return module
-
-
 @pytest.fixture(scope="module", params=LANGUAGES)
 def language(request) -> str:
     return request.param
 
 
 @pytest.fixture(scope="module")
-def report(language):
-    return verifier_for(language).verify()
+def report(language, verified_briefings):
+    return verified_briefings(language)
 
 
 class DescribeGrading:

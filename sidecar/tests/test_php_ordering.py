@@ -140,8 +140,8 @@ class DescribeHowAReferenceIsDetected:
     def it_reports_a_prerequisite_cycle(self):
         module = tool("concept_graph")
         concepts = [
-            {"key": "a", "atoms": [], "prerequisite_concepts": ["b"]},
-            {"key": "b", "atoms": [], "prerequisite_concepts": ["a"]},
+            {"key": "a", "atoms": [], "briefing_only": True, "prerequisite_concepts": ["b"]},
+            {"key": "b", "atoms": [], "briefing_only": True, "prerequisite_concepts": ["a"]},
         ]
         assert module.check([], concepts, []) == [
             "a: prerequisite_concepts form a cycle back to itself",

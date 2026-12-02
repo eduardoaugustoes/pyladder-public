@@ -44,6 +44,9 @@ struct TypingSessionView: View {
     /// The concept the current atom belongs to, so the verdict can report the
     /// progress it just made rather than only announcing completions.
     @State private var conceptProgress: ConceptProgress?
+    /// The predict card owed before this concept's first atom (engine item
+    /// E13), shown once the milestones are read. Nil for most atoms.
+    @State private var preRead: RecallCard?
 
     var body: some View {
         content
@@ -53,7 +56,7 @@ struct TypingSessionView: View {
             // "Start drilling" and the drill's Submit are both ⌘↵; with the drill
             // still enabled underneath, the keypress meant to close the briefing
             // could submit an empty editor — three lapsed atoms in the live DB.
-            .disabled(!hasStarted || !milestones.isEmpty)
+            .disabled(!hasStarted || !milestones.isEmpty || preRead != nil)
             .overlay {
                 if !hasStarted { StartGate(onStart: start) }
             }
@@ -68,6 +71,8 @@ struct TypingSessionView: View {
                         }
                     }
                     .transition(.opacity)
+                } else if let card = preRead {
+                    preReadPanel(card)
                 }
             }
             // Keyed on BOTH, because either can be the last to arrive. The atom
@@ -124,10 +129,32 @@ struct TypingSessionView: View {
         conceptProgress = state.concepts.first { $0.atoms.contains(atomID) }
         // Awards first: finishing an idea should be celebrated before being
         // handed the next one.
-        let queued = state.awards + [state.entry].compactMap { $0 }
+        // Then any briefing-only concept this one leans on (E21), before its
+        // own entry, so the opener is read first.
+        let queued = state.awards + state.briefings + [state.entry].compactMap { $0 }
         if !queued.isEmpty {
             withAnimation { milestones.append(contentsOf: queued) }
         }
+        // After the briefing, before the atom: predict, then write (E13).
+        preRead = state.preRead
+    }
+
+    /// The pre-read card over the drill, on the milestone scrim.
+    private func preReadPanel(_ card: RecallCard) -> some View {
+        ZStack {
+            Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
+            RecallPracticeScreen(recallService: session.connection, preRead: card) {
+                withAnimation { preRead = nil }
+            }
+            .id(card.cardKey)
+            .frame(maxWidth: 680)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(PyLadderPalette.editorFill)
+            )
+            .padding(40)
+        }
+        .transition(.opacity)
     }
 
     /// Re-read the concept the just-graded atom belongs to, after its review.
@@ -225,13 +252,14 @@ struct TypingSessionView: View {
 
                 EditorView(
                     configuration: EditorConfiguration(
-                        language: profile.editor,
+                        language: profile.editing(graderType: prompt.graderType).editor,
                         initialText: "",
                         captureTiming: true,
                         highlighting: false,   // v1 stub; flip on when tree-sitter lands
                         wrapsLines: wrapsLines
                     ),
-                    tokenProvider: profile.tokens(),
+                    // A Hack atom inside PHP gets Hack's words (E7).
+                    tokenProvider: profile.editing(graderType: prompt.graderType).tokens(),
                     onEvent: { event in
                         switch event {
                         case .textChanged(let text):

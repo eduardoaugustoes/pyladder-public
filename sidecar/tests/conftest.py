@@ -13,8 +13,10 @@ them must pass a temp ``--db`` themselves.
 
 from __future__ import annotations
 
+import functools
+import importlib.util
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, unquote
@@ -73,3 +75,29 @@ def live_database_guard(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
     monkeypatch.setattr(sqlite3, "connect", guarded)
     yield
+
+
+def _verify_briefings(language: str) -> dict[str, Any]:
+    """Load a fresh ``tools/verify_briefings.py`` for ``language`` and run it."""
+    from pyladder_sidecar.languages import resolve
+
+    spec = importlib.util.spec_from_file_location(
+        f"verify_briefings_session_{language}", REPO / "sidecar" / "tools" / "verify_briefings.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if language != "python":
+        module._use(resolve(language))
+    report: dict[str, Any] = module.verify()
+    return report
+
+
+@pytest.fixture(scope="session")
+def verified_briefings() -> Callable[[str], dict[str, Any]]:
+    """The real curriculum's briefing report per language, verified once a session.
+
+    Running every PHP block takes over a minute, and two modules assert on the
+    same report (``test_briefing_code``, ``test_concept_tools_per_language``).
+    """
+    return functools.cache(_verify_briefings)

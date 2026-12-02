@@ -22,9 +22,24 @@ import Foundation
 /// `<?php`.
 ///
 /// Lexical only, like `PythonLexer`: no braces, no block structure.
+///
+/// **Hack.** The `.hack` dialect (`HackLexer`) is the same lexer with Hack's
+/// open tag `<?hh` and its extra keywords and types (`vec`, `dict`, `shape`,
+/// `inout`, `await`, `arraykey`, …). Hack is taught inside the PHP language,
+/// so a Hack atom gets it from `LanguageProfile.editing(graderType:)`.
 public struct PhpLexer: LineLexer {
 
-    public init() {}
+    /// Which language's words the lexer knows.
+    public enum Dialect: Sendable {
+        case php
+        case hack
+    }
+
+    public let dialect: Dialect
+
+    public init() { self.dialect = .php }
+
+    public init(dialect: Dialect) { self.dialect = dialect }
 
     /// What carries from the end of one line into the next. Every construct
     /// that can span lines in PHP is here; everything else is line-local.
@@ -231,7 +246,7 @@ public struct PhpLexer: LineLexer {
         return Array(characters[index..<(index + wanted.count)]) == wanted
     }
 
-    /// The next `<?php` or `<?=` at or after `start`.
+    /// The next `<?php` or `<?=` (or, in Hack, `<?hh`) at or after `start`.
     private func openTag(_ characters: [Character], from start: Int) -> Range<Int>? {
         var index = start
         while index + 1 < characters.count {
@@ -239,6 +254,10 @@ public struct PhpLexer: LineLexer {
                 if index + 5 <= characters.count,
                    String(characters[(index + 2)..<(index + 5)]).lowercased() == "php" {
                     return index..<(index + 5)
+                }
+                if dialect == .hack, index + 4 <= characters.count,
+                   String(characters[(index + 2)..<(index + 4)]) == "hh" {
+                    return index..<(index + 4)
                 }
                 if peek(characters, index + 2) == "=" { return index..<(index + 3) }
             }
@@ -367,7 +386,9 @@ public struct PhpLexer: LineLexer {
         if isMemberName(characters: characters, start: start) { return nil }
         let lowered = word.lowercased()
         if Self.keywords.contains(lowered) { return .keyword }
+        if dialect == .hack, Self.hackKeywords.contains(lowered) { return .keyword }
         if Self.builtins.contains(lowered) { return .builtin }
+        if dialect == .hack, Self.hackBuiltins.contains(lowered) { return .builtin }
         if isDefinitionName(characters: characters, start: start) { return .definitionName }
         return nil
     }
@@ -432,6 +453,19 @@ public struct PhpLexer: LineLexer {
         "is_float", "intval", "strval", "json_encode", "json_decode",
     ]
 
+    /// Hack's words beyond PHP's (docs.hhvm.com, HHVM 6.33): only in `.hack`,
+    /// so a PHP function named `shape` stays a plain name.
+    static let hackKeywords: Set<String> = [
+        "async", "await", "concurrent", "inout", "invariant", "is", "nameof",
+        "newtype", "shape", "type", "upcast",
+    ]
+
+    /// Hack's types and collection literals.
+    static let hackBuiltins: Set<String> = [
+        "arraykey", "awaitable", "dict", "dynamic", "keyset", "nonnull",
+        "noreturn", "nothing", "num", "this", "tuple", "vec",
+    ]
+
     /// Words whose next name is the thing being defined.
     static let definers: Set<String> = ["function", "class", "interface", "trait", "enum"]
 
@@ -452,9 +486,28 @@ extension ScopeName {
     /// A `$name`: PHP's sigil makes it lexically certain.
     public static let variable = ScopeName("variable")
     public static let `operator` = ScopeName("operator")
-    /// `<?php`, `<?=`, `?>`.
+    /// `<?php`, `<?=`, `?>`, and Hack's `<?hh`.
     public static let tag = ScopeName("tag")
 }
 
 /// PHP highlighting with the same incremental cache Python uses.
 public typealias PhpTokenProvider = LineTokenProvider<PhpLexer>
+
+/// The Hack dialect of `PhpLexer`, as a lexer type the token cache can build.
+public struct HackLexer: LineLexer {
+    private let php = PhpLexer(dialect: .hack)
+
+    public init() {}
+
+    public static var initialState: PhpLexer.LineState { PhpLexer.initialState }
+
+    public func tokenize(
+        line: String,
+        startingFrom state: PhpLexer.LineState
+    ) -> (tokens: [LexedToken], next: PhpLexer.LineState) {
+        php.tokenize(line: line, startingFrom: state)
+    }
+}
+
+/// Hack highlighting, for an atom that hhvm grades.
+public typealias HackTokenProvider = LineTokenProvider<HackLexer>

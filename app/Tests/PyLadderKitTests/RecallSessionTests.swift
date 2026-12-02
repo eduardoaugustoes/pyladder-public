@@ -27,6 +27,8 @@ struct RecallSessionTests {
         private(set) var sentSeconds: [Double?] = []
         private(set) var sentChoices: [Int?] = []
         private(set) var revealedCards: [String] = []
+        private(set) var revealedTyped: [[String: String]?] = []
+        private(set) var sentTyped: [[String: String]?] = []
 
         init(queue: [RecallNext], reveal: RecallReveal = .fixture) {
             self.queue = queue
@@ -45,15 +47,18 @@ struct RecallSessionTests {
             return index < queue.count ? queue[index] : RecallNext(card: nil, remaining: 0)
         }
 
-        func recallReveal(cardKey: String) async throws -> RecallReveal {
+        func recallReveal(cardKey: String, typed: [String: String]?) async throws -> RecallReveal {
             revealedCards.append(cardKey)
+            revealedTyped.append(typed)
             return reveal
         }
 
         func recallReview(
-            cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+            cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?,
+            typed: [String: String]?
         ) async throws -> RecallReviewResult {
             reviewedCards.append(cardKey)
+            sentTyped.append(typed)
             sentChoices.append(chosen)
             sentGrades.append(rating.grade)
             sentSeconds.append(seconds)
@@ -344,6 +349,105 @@ struct RecallChoiceTests {
         #expect(session.chosen == nil)
         #expect(session.order == [], "the new card has no options, so no order")
     }
+
+    // Three-way cards (engine item E11): one typed result per program.
+
+    @Test("checking a three-way card sends the typed answers to reveal and review")
+    func threeWaySendsTyped() async {
+        let sidecar = ScriptedSidecar(queue: [RecallNext(card: .threeWay, remaining: 1)])
+        let session = Self.session(sidecar)
+        await session.loadNext()
+        session.typed = ["python": "False", "php": "bool(true)", "hack": "bool(false)"]
+
+        await session.check()
+        session.typed["hack"] = "edited after the check"
+        await session.rate(.good)
+
+        let sent = ["python": "False", "php": "bool(true)", "hack": "bool(false)"]
+        #expect(sidecar.revealedTyped == [sent])
+        #expect(sidecar.sentTyped == [sent], "the review grades what was checked")
+    }
+
+    @Test("a three-way card is not checked while a field is blank")
+    func threeWayNeedsEveryField() async {
+        let sidecar = ScriptedSidecar(queue: [RecallNext(card: .threeWay, remaining: 1)])
+        let session = Self.session(sidecar)
+        await session.loadNext()
+        session.typed = ["python": "False", "php": "  ", "hack": "bool(false)"]
+
+        await session.check()
+
+        #expect(sidecar.revealedCards == [])
+        #expect(session.phase == .asking(.threeWay))
+    }
+
+    @Test("check does nothing on a card that is not three-way")
+    func checkIgnoresOtherCards() async {
+        let sidecar = ScriptedSidecar(queue: [RecallNext(card: .fixture, remaining: 1)])
+        let session = Self.session(sidecar)
+        await session.loadNext()
+        session.typed = ["python": "a", "php": "b", "hack": "c"]
+
+        await session.check()
+
+        #expect(sidecar.revealedCards == [])
+    }
+
+    @Test("showing a three-way answer without typing sends no answers")
+    func threeWayShowAnswerSendsNothing() async {
+        let sidecar = ScriptedSidecar(queue: [RecallNext(card: .threeWay, remaining: 1)])
+        let session = Self.session(sidecar)
+        await session.loadNext()
+
+        await session.reveal()
+        await session.rate(.again)
+
+        #expect(sidecar.revealedTyped == [nil])
+        #expect(sidecar.sentTyped == [nil])
+    }
+
+    @Test("the next card starts with nothing typed")
+    func nextCardStartsUntyped() async {
+        let sidecar = ScriptedSidecar(
+            queue: [RecallNext(card: .threeWay, remaining: 2), RecallNext(card: .other, remaining: 1)]
+        )
+        let session = Self.session(sidecar)
+        await session.loadNext()
+        session.typed = ["python": "False", "php": "bool(true)", "hack": "bool(false)"]
+        await session.check()
+
+        await session.rate(.good)
+
+        #expect(session.typed == [:])
+        #expect(session.checked == nil)
+    }
+
+    /// A pre-read (engine item E13) is one card handed over by `concept_state`
+    /// before a concept's first atom: asked, answered and rated like any other,
+    /// but never followed by a card the RECALL queue would pick.
+    @Test("a pre-read asks its one card, reviews it, and ends without pulling another")
+    func preReadAsksOneCard() async {
+        let sidecar = ScriptedSidecar(queue: [RecallNext(card: .other, remaining: 1)])
+        let session = RecallSession(
+            recallService: sidecar, preRead: .fixture, clock: { Date(timeIntervalSince1970: 0) },
+            shuffle: { $0 }
+        )
+
+        #expect(session.phase == .asking(.fixture))
+        #expect(session.order == [0, 1])
+        await session.loadNext()
+        #expect(session.phase == .asking(.fixture))
+
+        await session.choose(0)
+        await session.rate(.good)
+
+        #expect(sidecar.revealedCards == ["backup/rpo-definition"])
+        #expect(sidecar.reviewedCards == ["backup/rpo-definition"])
+        #expect(sidecar.sentChoices == [0])
+        #expect(sidecar.requestedTags.isEmpty)
+        #expect(session.phase == .caughtUp)
+        #expect(session.isPreRead)
+    }
 }
 
 /// A clock the test moves by hand, mirroring `ApplyClock`
@@ -397,6 +501,21 @@ extension RecallCard {
         options: ["Data loss", "Downtime"],
         blank: nil,
         tags: ["rpo"]
+    )
+
+    static let threeWay = RecallCard(
+        cardKey: "php-b13/tw-int-equals-string",
+        deck: "php-b13",
+        shape: "three-way",
+        front: "What does each print?",
+        options: [],
+        blank: nil,
+        tags: ["three-way"],
+        runs: [
+            RecallRun(field: "python", label: "Python", code: "print(1 == '1')"),
+            RecallRun(field: "php", label: "PHP", code: "var_dump(1 == '1');"),
+            RecallRun(field: "hack", label: "Hack", code: "<<__EntryPoint>> ..."),
+        ]
     )
 
     static let other = RecallCard(

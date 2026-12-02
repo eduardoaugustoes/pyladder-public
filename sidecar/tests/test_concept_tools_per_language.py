@@ -64,6 +64,7 @@ class DescribeValidateConcepts:
         "https://php.net/array_sum",
         "https://docs.hhvm.com/hack/",
         "https://github.com/hhvm/hsl",
+        "https://hhvm.com/blog/2017/09/18/the-future-of-hhvm.html",
     ])
     def it_trusts_the_php_hosts(self, url):
         assert problems("php", "$x = 1;", url) == []
@@ -97,7 +98,7 @@ class DescribeVerifyBriefings:
         verify = load_tool("verify_briefings", "php")
         assert verify.grade_block("assert(double(2) === 4);", "function double($n) { return $n * 2; }")[0] == "verified"
 
-    def it_verifies_every_block_of_the_real_php_curriculum(self):
-        report = load_tool("verify_briefings", "php").verify()
+    def it_verifies_every_block_of_the_real_php_curriculum(self, verified_briefings):
+        report = verified_briefings("php")
         assert report["total"] > 0
         assert report["counts"]["verified"] == report["total"], report["counts"]

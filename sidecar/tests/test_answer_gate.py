@@ -113,6 +113,24 @@ class DescribeReplay:
         assert problem == "no known-wrong answer"
         assert grader.graded == []
 
+    def it_needs_every_alternative_to_pass_every_draw(self):
+        grader = FakeGrader({"ok a": (True, ""), "bad a": (False, "no"), "alt a": (True, ""),
+                             "ok b": (True, ""), "bad b": (False, "no"), "alt b": (False, "too tight")})
+        example = {"correct": "ok {name}", "wrong": "bad {name}", "alternatives": ["alt {name}"]}
+        problem = answer_gate.replay(grader, atom(["a", "b"]), example, range(20))
+        assert problem is not None
+        assert "name='b'" in problem and "alternative 1 was REJECTED (too tight)" in problem
+
+    @pytest.mark.parametrize(("alternatives", "problem"), [
+        (["ok"], "alternative 1 repeats the reference or another alternative"),
+        (["x", " x "], "alternative 2 repeats the reference or another alternative"),
+        (["bad"], "alternative 1 is the known-wrong answer"),
+        ([""], "alternative 1 is empty"),
+        ("x", "alternatives must be a list of answers"),
+    ])
+    def it_refuses_alternatives_that_prove_nothing(self, alternatives, problem):
+        assert answer_gate.alternative_problems("ok", "bad", alternatives) == [problem]
+
 
 def load_atomctl(monkeypatch, plugin: str) -> ModuleType:
     spec = importlib.util.spec_from_file_location(f"atomctl_e24_{plugin}", TOOLS / "atomctl.py")

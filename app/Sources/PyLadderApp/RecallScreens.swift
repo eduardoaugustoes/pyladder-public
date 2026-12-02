@@ -22,9 +22,21 @@ struct RecallPracticeScreen: View {
     /// filter only once a card had loaded.
     private let tag: String?
 
+    /// Called once a pre-read card (E13) is rated or skipped; nil otherwise.
+    private let onFinished: (() -> Void)?
+
     init(recallService: any RecallService, deck: String? = nil, tag: String? = nil) {
         _session = State(wrappedValue: RecallSession(recallService: recallService, deck: deck, tag: tag))
         self.tag = tag
+        self.onFinished = nil
+    }
+
+    /// The predict card a concept serves before its first atom (engine item
+    /// E13): the same card, answer and rating as a review, then back to the drill.
+    init(recallService: any RecallService, preRead card: RecallCard, onFinished: @escaping () -> Void) {
+        _session = State(wrappedValue: RecallSession(recallService: recallService, preRead: card))
+        self.tag = nil
+        self.onFinished = onFinished
     }
 
     var body: some View {
@@ -53,6 +65,9 @@ struct RecallPracticeScreen: View {
             // otherwise throw away the card in view and pull another.
             if session.phase == .idle { await session.loadNext() }
         }
+        .onChange(of: session.phase) { _, phase in
+            if session.isPreRead, phase == .caughtUp { onFinished?() }
+        }
     }
 
     /// Where the learner is, before what they are being asked.
@@ -64,8 +79,13 @@ struct RecallPracticeScreen: View {
     /// look like two applications.
     private var header: some View {
         HStack(spacing: 26) {
-            cell("DUE", "\(session.remaining)")
-            cell(tag == nil ? "DECK" : "TAG", tag ?? deckLabel)
+            if session.isPreRead {
+                // Not a review session: one prediction before the first atom.
+                cell("BEFORE YOU WRITE", "PREDICT")
+            } else {
+                cell("DUE", "\(session.remaining)")
+                cell(tag == nil ? "DECK" : "TAG", tag ?? deckLabel)
+            }
             cell("STEP", stepLabel)
             Spacer()
         }
@@ -126,6 +146,10 @@ struct RecallPracticeScreen: View {
                 .foregroundStyle(PyLadderPalette.title)
                 .fixedSize(horizontal: false, vertical: true)
 
+            if card.isThreeWay {
+                threeWayRuns(card, answered: answered)
+            }
+
             if !card.options.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     // `session.order` is the shuffled order: position on screen
@@ -147,6 +171,20 @@ struct RecallPracticeScreen: View {
 
             if answered {
                 ratingRow
+            } else if card.isThreeWay {
+                HStack(spacing: 10) {
+                    Button("Check") {
+                        Task { await session.check() }
+                    }
+                    .keyboardShortcut(.return, modifiers: [.command])
+                    .buttonStyle(.borderedProminent)
+                    .tint(PyLadderPalette.accent)
+                    // Recorded as no answer, as a pick card's "show answer" is.
+                    Button("Don't know — show answer") {
+                        Task { await session.reveal() }
+                    }
+                    .buttonStyle(.bordered)
+                }
             } else if card.options.isEmpty {
                 Button("Reveal") {
                     Task { await session.reveal() }
@@ -166,6 +204,61 @@ struct RecallPracticeScreen: View {
         }
         .padding(22)
         .background(PyLadderPalette.card, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    /// A three-way card's programs (E11), each with the field its output is
+    /// typed into. Once revealed, each shows what it really printed, marked
+    /// by the sidecar's verdict on what was typed.
+    @ViewBuilder
+    private func threeWayRuns(_ card: RecallCard, answered: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(card.runs) { run in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(run.label.uppercased())
+                        .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(PyLadderPalette.subtle)
+                        .kerning(1.2)
+                    Text(run.code)
+                        .font(.system(size: 13, design: .monospaced))
+                        .foregroundStyle(PyLadderPalette.title)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(PyLadderPalette.subtle.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+                    if answered, let reveal = session.reveal {
+                        threeWayResult(run, reveal: reveal)
+                    } else {
+                        TextField("What \(run.label) prints", text: Binding(
+                            get: { session.typed[run.field] ?? "" },
+                            set: { session.typed[run.field] = $0 }
+                        ), axis: .vertical)
+                        .font(.system(size: 13, design: .monospaced))
+                        .textFieldStyle(.roundedBorder)
+                    }
+                }
+            }
+        }
+    }
+
+    private func threeWayResult(_ run: RecallRun, reveal: RecallReveal) -> some View {
+        let right = reveal.fieldCorrect?[run.field]
+        let typed = session.checked?[run.field]
+        return VStack(alignment: .leading, spacing: 4) {
+            if let typed {
+                HStack(spacing: 6) {
+                    Image(systemName: right == true ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .foregroundStyle(right == true ? PyLadderPalette.pass : PyLadderPalette.fail)
+                    Text("You: \(typed)")
+                        .font(.system(size: 13, design: .monospaced))
+                        .foregroundStyle(PyLadderPalette.title)
+                }
+            }
+            Text("Prints: \(reveal.results?[run.field] ?? "?")")
+                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                .foregroundStyle(PyLadderPalette.title)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// An option: a button while asking, a marked result once answered.
@@ -341,8 +434,14 @@ struct RecallPracticeScreen: View {
             Text(message)
                 .font(.system(size: 12, design: .monospaced))
                 .foregroundStyle(PyLadderPalette.subtle)
-            Button("Try again") { Task { await session.loadNext() } }
-                .buttonStyle(.bordered)
+            if let onFinished {
+                // A pre-read has no queue to retry; the drill must not be blocked.
+                Button("Skip to the exercise", action: onFinished)
+                    .buttonStyle(.bordered)
+            } else {
+                Button("Try again") { Task { await session.loadNext() } }
+                    .buttonStyle(.bordered)
+            }
         }
     }
 }

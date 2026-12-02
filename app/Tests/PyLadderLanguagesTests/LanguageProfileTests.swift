@@ -103,4 +103,15 @@ struct LanguageProfileTests {
         #expect(LanguageProfiles.compiled["php"]?.editor == .php)
         #expect(LanguageProfiles.compiled["python"]?.editor == .python)
     }
+
+    @Test("a PHP atom that hhvm grades is typed in Hack; every other atom keeps its profile")
+    func hackAtomsGetTheHackProfile() {
+        let php = LanguageProfiles.php
+        #expect(php.editing(graderType: "hhvm-run").editor == .hack)
+        #expect(php.editing(graderType: "hh-typecheck").editor == .hack)
+        #expect(php.editing(graderType: "hhvm-run").tokens() is HackTokenProvider)
+        #expect(php.editing(graderType: "run").editor == .php)
+        #expect(LanguageProfiles.python.editing(graderType: "hhvm-run").editor == .python)
+        #expect(LanguageProfiles.compiled["hack"] == nil)
+    }
 }

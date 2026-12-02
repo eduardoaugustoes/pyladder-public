@@ -19,18 +19,58 @@ what the learner knows.
 The prompt must show the snippet and letter every choice (``A) <choice>``)
 verbatim, checked by :func:`spec_problems` before atomctl writes the atom: the
 learner can only predict the code they are shown.
+
+``"runtime": "hhvm"`` runs the snippet on hhvm instead of the language's own
+runtime (E11 three-way, the Hack field): the snippet is a whole ``.hack``
+file whose ``<<__EntryPoint>>`` prints, so a learner who knows the PHP result
+types the Hack one. :func:`run_snippet` is the one place a snippet meets a
+runtime; three-way cards (:mod:`pyladder_sidecar.recall.three_way`) use it too.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from pyladder_sidecar.plugins.base import (
+    HackRun,
+    LanguagePlugin,
+    RunPayload,
+    RuntimeUnavailable,
+    RunVerdict,
+)
+
 GRADER_TYPE = "predict"
+
+#: The one runtime a snippet may name; absent, it runs on the language's own.
+HHVM = "hhvm"
 
 #: Below three a lucky guess is indistinguishable from knowing (the deck rule,
 #: ``validate_decks.MIN_OPTIONS``).
 MIN_CHOICES = 3
 LETTERS = "ABCDEFGH"
+
+
+def run_snippet(plugin: LanguagePlugin, snippet: str, runtime: str | None = None) -> RunVerdict:
+    """What ``snippet`` does as a whole program, on ``plugin``'s runtime or hhvm.
+
+    Raises :class:`RuntimeUnavailable` when the runtime cannot be reached (no
+    Hack route in this language, no docker), so a caller never mistakes a
+    missing runtime for a snippet that failed.
+    """
+    payload = RunPayload(setup=(), checks=(), source=snippet)
+    if runtime != HHVM:
+        return plugin.run_checks(payload)
+    run_hack = getattr(plugin, "run_hack", None)
+    if run_hack is None:
+        raise RuntimeUnavailable(f"no Hack route for {plugin.id}")
+    verdict = run_hack(HackRun(payload=payload))
+    return verdict.run if verdict.run is not None else RunVerdict(verdict=None)
+
+
+def runs_on_hhvm(atom: dict[str, Any]) -> bool:
+    """Whether ``atom`` is a predict atom whose snippet is Hack."""
+    run_spec = atom.get("run_spec") or {}
+    return atom.get("grader_type") == GRADER_TYPE and run_spec.get("runtime") == HHVM
 
 
 def normalize(text: str) -> str:
@@ -67,9 +107,11 @@ def spec_problems(atom: dict[str, Any]) -> list[str]:
     if not isinstance(run_spec, dict):
         return ["a predict atom needs a run_spec with a snippet"]
     problems = []
-    stray = sorted(set(run_spec) - {"snippet", "choices"})
+    stray = sorted(set(run_spec) - {"snippet", "choices", "runtime"})
     if stray:
-        problems.append(f"a predict run_spec holds only snippet and choices, not {stray}")
+        problems.append(f"a predict run_spec holds only snippet, choices and runtime, not {stray}")
+    if run_spec.get("runtime", HHVM) != HHVM:
+        problems.append(f"run_spec.runtime may only be {HHVM!r} (absent: the language's own)")
     snippet = run_spec.get("snippet")
     if not isinstance(snippet, str) or not snippet.strip():
         return [*problems, "a predict atom needs a non-empty run_spec.snippet"]

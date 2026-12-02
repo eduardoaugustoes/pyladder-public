@@ -1,0 +1,300 @@
+{
+ "schema_note": "Red proofs for tools/quality_audit.py, from the hostile reviews B10-B16: each atom is the version the review read (B15 from its review scratch copy, B16 from the pre-fix build, older ones from git history), and each answer is the reviewer's own probe file. Regenerate by hand only.",
+ "cases": [
+  {
+   "review": "B15 #3: 264 rejects yield from",
+   "atom": {
+    "id": 264,
+    "rule": "iterator-aggregate-generator",
+    "grader_type": "run",
+    "name_pool": [
+     "Playlist",
+     "Album",
+     "Setlist",
+     "Mixtape"
+    ],
+    "value_pool": [
+     "intro",
+     "outro",
+     "bonus",
+     "encore"
+    ],
+    "difficulty": 3,
+    "ladder_order": 26400,
+    "prerequisites": [
+     146,
+     118,
+     261
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Write `class {name} implements IteratorAggregate`. Its constructor `__construct(array $songs)` keeps the list in a private property (a promoted one is fine), and `getIterator(): Generator` yields each song, so `foreach (new {name}([...]) as $song)` walks the songs in order, as often as you like.",
+    "run_spec": {
+     "namespace": false,
+     "setup": [],
+     "checks": [
+      "{ $p = new {name}(['a', 'b', '{value}']); $out = []; foreach ($p as $s) { $out[] = $s; } assert($out === ['a', 'b', '{value}']); $again = []; foreach ($p as $s) { $again[] = $s; } assert($again === $out); }",
+      "{ $p = new {name}([]); assert($p instanceof IteratorAggregate && iterator_to_array($p) === []); }",
+      "{ $r = new ReflectionProperty({name}::class, (new ReflectionClass({name}::class))->getProperties()[0]->getName()); assert($r->isPrivate()); }",
+      "assert(Pyladder::uses('Stmt\\\\ClassMethod', fn($m) => $m->name->toLowerString() === 'getiterator' && Pyladder::uses('Expr\\\\Yield_', null, $m)));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Data Structures",
+    "tier": "beginner",
+    "example": {
+     "correct": "class {name} implements IteratorAggregate {\n    public function __construct(private array $songs) {}\n\n    public function getIterator(): Generator {\n        foreach ($this->songs as $song) {\n            yield $song;\n        }\n    }\n}\n",
+     "wrong": "class {name} {\n    private array $songs;\n\n    public function __construct(array $songs) {\n        $this->songs = $songs;\n    }\n\n    public function __iter__() {\n        foreach ($this->songs as $song) {\n            yield $song;\n        }\n    }\n}\n",
+     "alternatives": [
+      "class {name} implements IteratorAggregate {\n    public function __construct(private array $songs) {}\n\n    public function getIterator(): Generator {\n        yield from $this->songs;\n    }\n}\n"
+     ]
+    }
+   }
+  },
+  {
+   "review": "B15 #3: 266 rejects catch (Error) and catch (Throwable)",
+   "atom": {
+    "id": 266,
+    "rule": "catch-division-by-zero",
+    "grader_type": "run",
+    "name_pool": [
+     "share",
+     "per_part",
+     "split_evenly",
+     "each_gets"
+    ],
+    "value_pool": [
+     7,
+     9,
+     12,
+     40
+    ],
+    "difficulty": 3,
+    "ladder_order": 26600,
+    "prerequisites": [
+     164
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Write `{name}(int $total, int $parts): int` that returns `intdiv($total, $parts)`, or 0 when `$parts` is 0. Let PHP fail and catch the error it throws; do not test `$parts` yourself (no `if`, ternary or `match`).",
+    "run_spec": {
+     "namespace": false,
+     "setup": [],
+     "checks": [
+      "assert({name}({value}, 2) === intdiv({value}, 2) && {name}({value}, 0) === 0);",
+      "assert({name}(-7, 2) === -3 && {name}(0, 0) === 0 && {name}(10, 5) === 2);",
+      "assert(Pyladder::uses('Stmt\\\\TryCatch', fn($t) => Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'intdiv', $t->stmts) && Pyladder::uses('Stmt\\\\Catch_', fn($c) => array_intersect(['divisionbyzeroerror', 'arithmeticerror'], array_map(fn($n) => $n->toLowerString(), $c->types)) !== [], $t->catches)));",
+      "assert(!Pyladder::uses('Stmt\\\\If_') && !Pyladder::uses('Expr\\\\Ternary') && !Pyladder::uses('Expr\\\\Match_') && !Pyladder::uses('Expr\\\\BinaryOp\\\\BooleanAnd') && !Pyladder::uses('Expr\\\\BinaryOp\\\\BooleanOr') && !Pyladder::uses('Expr\\\\BinaryOp\\\\LogicalAnd') && !Pyladder::uses('Expr\\\\BinaryOp\\\\LogicalOr'));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Correctness & Testing",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(int $total, int $parts): int {\n    try {\n        return intdiv($total, $parts);\n    } catch (DivisionByZeroError $e) {\n        return 0;\n    }\n}\n",
+     "wrong": "function {name}(int $total, int $parts): int {\n    try {\n        return intdiv($total, $parts);\n    } catch (ZeroDivisionError $e) {\n        return 0;\n    }\n}\n",
+     "alternatives": [
+      "function {name}(int $total, int $parts): int {\n    try {\n        return intdiv($total, $parts);\n    } catch (Error $e) {\n        return 0;\n    }\n}\n",
+      "function {name}(int $total, int $parts): int {\n    try {\n        return intdiv($total, $parts);\n    } catch (Throwable $e) {\n        return 0;\n    }\n}\n"
+     ]
+    }
+   }
+  },
+  {
+   "review": "B15 #3: 269 rejects (Traversable&Countable)|null",
+   "atom": {
+    "id": 269,
+    "rule": "dnf-type-countable-traversable",
+    "grader_type": "run",
+    "name_pool": [
+     "size_of",
+     "item_count",
+     "how_many",
+     "count_or_zero"
+    ],
+    "value_pool": [
+     2,
+     3,
+     5,
+     9
+    ],
+    "difficulty": 5,
+    "ladder_order": 26900,
+    "prerequisites": [
+     268,
+     146
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Write `{name}($items): int`, where `$items` may be an object that is both `Countable` and `Traversable` (such as `ArrayObject`), or `null`. Say exactly that in the parameter's type, as one type in disjunctive normal form, and return the count, or 0 for null.",
+    "run_spec": {
+     "namespace": false,
+     "setup": [],
+     "checks": [
+      "assert({name}(new ArrayObject(range(1, {value}))) === {value} && {name}(null) === 0);",
+      "{ $only = new class implements Countable { public function count(): int { return 1; } }; $threw = false; try { {name}($only); } catch (TypeError $e) { $threw = true; } assert($threw); }",
+      "{ $t = (new ReflectionFunction('{name}'))->getParameters()[0]->getType(); assert($t instanceof ReflectionUnionType && (string) $t === '(Countable&Traversable)|null'); }"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Control Flow & Functions",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}((Countable&Traversable)|null $items): int {\n    return $items === null ? 0 : count($items);\n}\n",
+     "wrong": "function {name}(?Countable $items): int {\n    return $items === null ? 0 : count($items);\n}\n",
+     "alternatives": [
+      "function {name}((Traversable&Countable)|null $items): int {\n    return $items === null ? 0 : count($items);\n}\n"
+     ]
+    }
+   }
+  },
+  {
+   "review": "B15 #3: 271 rejects a string callable in the hidden namespace",
+   "atom": {
+    "id": 271,
+    "rule": "union-int-float-from-strings",
+    "grader_type": "run",
+    "name_pool": [
+     "numbers_from",
+     "parse_cells",
+     "to_numbers",
+     "numeric_row"
+    ],
+    "value_pool": [
+     9,
+     12,
+     40,
+     7
+    ],
+    "difficulty": 5,
+    "ladder_order": 27100,
+    "prerequisites": [
+     270,
+     63
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Without `declare(strict_types=1)`, write `to_number($n)` whose body is only `return $n;`, with a parameter type that makes PHP turn \"3\" into the int 3 and \"1.5\" into the float 1.5 as the value comes in. Then write `{name}($cells)` that returns the list of numbers made by passing each numeric string of `$cells` through `to_number`. No casts, `intval`, `floatval` or `is_numeric`: let the type do it.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "assert({name}(['3', '1.5', '2e2', '{value}']) === [3, 1.5, 200.0, {value}]);",
+      "assert(to_number('0.5') === 0.5 && to_number('{value}') === {value} && {name}([]) === []);",
+      "assert(Pyladder::uses('Stmt\\\\Function_', fn($f) => $f->name->toLowerString() === 'to_number' && count($f->stmts) === 1 && $f->stmts[0] instanceof PhpParser\\Node\\Stmt\\Return_ && $f->stmts[0]->expr instanceof PhpParser\\Node\\Expr\\Variable));",
+      "assert(!Pyladder::uses('Expr\\\\Cast\\\\Int_') && !Pyladder::uses('Expr\\\\Cast\\\\Double') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Plus') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Mul') && !Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && in_array($c->name->toLowerString(), ['intval', 'floatval', 'is_numeric', 'settype', 'json_decode', 'filter_var', 'sscanf', 'round'], true)));",
+      "assert(Pyladder::uses('Stmt\\\\Function_', fn($f) => $f->name->toLowerString() === strtolower('{name}') && Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'to_number', $f)));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+     "correct": "function to_number(int|float $n) {\n    return $n;\n}\n\nfunction {name}($cells) {\n    $out = [];\n    foreach ($cells as $cell) {\n        $out[] = to_number($cell);\n    }\n    return $out;\n}\n",
+     "wrong": "function to_number($n) {\n    return $n;\n}\n\nfunction {name}($cells) {\n    $out = [];\n    foreach ($cells as $cell) {\n        $out[] = to_number($cell);\n    }\n    return $out;\n}\n",
+     "alternatives": [
+      "function to_number(int|float $n) {\n    return $n;\n}\n\nfunction {name}($cells) {\n    return array_map('to_number', $cells);\n}\n"
+     ]
+    }
+   }
+  },
+  {
+   "review": "B15 #3: 258 rejects the error_reporting() check the concept teaches",
+   "atom": {
+    "id": 258,
+    "rule": "warning-to-error-exception",
+    "grader_type": "run",
+    "name_pool": [
+     "lookup",
+     "read_key",
+     "field_or",
+     "value_or"
+    ],
+    "value_pool": [
+     5,
+     9,
+     12,
+     40
+    ],
+    "difficulty": 5,
+    "ladder_order": 25800,
+    "prerequisites": [
+     257,
+     96
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Reading a missing array key is only a Warning in PHP, so `try`/`catch` alone never sees it. Write `{name}(array $row, string $key, $default)` that returns `$row[$key]`, or `$default` when the key is missing, by turning the Warning into an exception: install a handler with `set_error_handler` that throws an `ErrorException`, read `$row[$key]` inside `try`, catch `ErrorException`, and call `restore_error_handler()` before you return, so the caller's handler is back. Do not test the key yourself (no `isset`, `array_key_exists` or `??`), and no Warning may reach the output.",
+    "run_spec": {
+     "namespace": false,
+     "setup": [],
+     "checks": [
+      "assert({name}(['a' => 1], 'a', 0) === 1 && {name}(['a' => 1], 'b', {value}) === {value});",
+      "assert({name}(['n' => null], 'n', {value}) === null && {name}([], 'n', 'none') === 'none');",
+      "{ $mine = fn() => false; set_error_handler($mine); {name}([], 'x', 1); {name}(['x' => 2], 'x', 1); $now = set_error_handler(null); restore_error_handler(); restore_error_handler(); assert($now === $mine); }",
+      "assert(Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'set_error_handler') && Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'restore_error_handler'));",
+      "assert(Pyladder::uses('Expr\\\\New_', fn($n) => $n->class instanceof PhpParser\\Node\\Name && $n->class->toLowerString() === 'errorexception'));",
+      "assert(Pyladder::uses('Stmt\\\\Catch_', fn($c) => in_array('errorexception', array_map(fn($t) => $t->toLowerString(), $c->types), true)));",
+      "assert(!Pyladder::uses('Expr\\\\Isset_') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Coalesce') && !Pyladder::uses('Expr\\\\AssignOp\\\\Coalesce') && !Pyladder::uses('Expr\\\\ErrorSuppress'));",
+      "assert(!Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && in_array($c->name->toLowerString(), ['array_key_exists', 'key_exists', 'array_keys', 'in_array', 'error_reporting', 'ini_set'], true)));"
+     ],
+     "expect_diagnostics": []
+    },
+    "track": "general-purpose",
+    "category": "Correctness & Testing",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(array $row, string $key, $default) {\n    set_error_handler(function (int $severity, string $message, string $file, int $line): bool {\n        throw new ErrorException($message, 0, $severity, $file, $line);\n    });\n    try {\n        $value = $row[$key];\n    } catch (ErrorException $e) {\n        $value = $default;\n    }\n    restore_error_handler();\n    return $value;\n}\n",
+     "wrong": "function {name}(array $row, string $key, $default) {\n    try {\n        return $row[$key];\n    } catch (Exception $e) {\n        return $default;\n    }\n}\n",
+     "alternatives": [
+      "function {name}(array $row, string $key, $default) {\n    set_error_handler(function (int $severity, string $message, string $file, int $line): bool {\n        if (!(error_reporting() & $severity)) {\n            return false;\n        }\n        throw new ErrorException($message, 0, $severity, $file, $line);\n    });\n    try {\n        $value = $row[$key];\n    } catch (ErrorException $e) {\n        $value = $default;\n    }\n    restore_error_handler();\n    return $value;\n}\n"
+     ]
+    }
+   }
+  },
+  {
+   "review": "B16 #3: 283 rejects array_map('trim', ...) on one line",
+   "atom": {
+    "id": 283,
+    "rule": "stream-a-million-lines-in-flat-memory",
+    "grader_type": "run",
+    "name_pool": [
+     "sum_over",
+     "total_over",
+     "big_amounts",
+     "sum_above"
+    ],
+    "value_pool": [
+     10,
+     40,
+     70,
+     90
+    ],
+    "difficulty": 7,
+    "ladder_order": 28300,
+    "prerequisites": [
+     282,
+     275
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`order_lines($n)` is defined: a generator of `$n` lines such as `\"order-7,7\"` (an order id, a comma, an amount). Write `{name}(iterable $lines, int $min): int` that returns the sum of the amounts greater than `$min`. Build it from generator stages: one generator function that turns lines into int amounts and one that keeps the amounts over `$min`, chained, with one `foreach` adding up the last stage. It runs on 1,000,000 lines, and its peak memory must stay under 2 MB (checked with `memory_get_peak_usage()`).",
+    "run_spec": {
+     "setup": [
+      "function order_lines(int $n) {\n    for ($i = 1; $i <= $n; $i++) {\n        yield \"order-$i,\" . ($i % 97);\n    }\n}"
+     ],
+     "checks": [
+      "assert({name}(['a,5', 'b,{value}1', 'c,1'], 4) === 5 + {value}1);",
+      "assert({name}(order_lines(300), {value}) === array_sum(array_filter(array_map(fn($i) => $i % 97, range(1, 300)), fn($a) => $a > {value})));",
+      "{ $want = 0; for ($i = 1; $i <= 1000000; $i++) { if ($i % 97 > 50) { $want += $i % 97; } } memory_reset_peak_usage(); $base = memory_get_usage(); $got = {name}(order_lines(1000000), 50); $peak = memory_get_peak_usage() - $base; assert($got === $want && $peak < 2097152); }",
+      "assert(Pyladder::count('Stmt\\Function_', fn($f) => Pyladder::uses('Expr\\Yield_', null, $f)) >= 2);",
+      "assert(!Pyladder::uses('Expr\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && in_array($c->name->toLowerString(), ['iterator_to_array', 'array_map', 'array_filter', 'array_sum'], true)));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Control Flow & Functions",
+    "tier": "beginner",
+    "example": {
+     "correct": "function amounts(iterable $lines) {\n    foreach ($lines as $line) {\n        yield (int) explode(',', $line)[1];\n    }\n}\n\nfunction over(int $min, iterable $xs) {\n    foreach ($xs as $x) {\n        if ($x > $min) {\n            yield $x;\n        }\n    }\n}\n\nfunction {name}(iterable $lines, int $min): int {\n    $sum = 0;\n    foreach (over($min, amounts($lines)) as $amount) {\n        $sum += $amount;\n    }\n    return $sum;\n}\n",
+     "wrong": "function {name}(iterable $lines, int $min): int {\n    $amounts = [];\n    foreach ($lines as $line) {\n        $amounts[] = (int) explode(',', $line)[1];\n    }\n    $sum = 0;\n    foreach ($amounts as $amount) {\n        if ($amount > $min) {\n            $sum += $amount;\n        }\n    }\n    return $sum;\n}\n",
+     "alternatives": [
+      "function amounts(iterable $lines) {\n    foreach ($lines as $line) {\n        [$id, $amount] = array_map('trim', explode(',', $line));\n        yield (int) $amount;\n    }\n}\nfunction over(int $min, iterable $xs) {\n    foreach ($xs as $x) {\n        if ($x > $min) {\n            yield $x;\n        }\n    }\n}\nfunction {name}(iterable $lines, int $min): int {\n    $sum = 0;\n    foreach (over($min, amounts($lines)) as $amount) {\n        $sum += $amount;\n    }\n    return $sum;\n}\n"
+     ]
+    }
+   }
+  }
+ ]
+}

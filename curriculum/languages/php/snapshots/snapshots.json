@@ -39,6 +39,45 @@
       "licence_blob": "79810c848f8bdbd8f1629f46079ad482f33fc371",
       "copyright": "Copyright (c) Taylor Otwell",
       "used_by": "C3"
+    },
+    {
+      "id": "symfony-event-dispatcher",
+      "repo": "https://github.com/symfony/event-dispatcher",
+      "commit": "b18c4241475a44e262ceee9066eac8927324a64c",
+      "dir": "symfony-event-dispatcher-b18c424",
+      "path": "EventDispatcher.php",
+      "blob": "a0f9ce210956e08a2c87853f79625a5c9580462f",
+      "licence": "MIT",
+      "licence_path": "LICENSE",
+      "licence_blob": "0138f8f0713513e6452a5b7a428b9cf555bb1377",
+      "copyright": "Copyright (c) 2004-present Fabien Potencier",
+      "used_by": "C4"
+    },
+    {
+      "id": "illuminate-lazy-collection",
+      "repo": "https://github.com/illuminate/collections",
+      "commit": "cc8609149d9100ec65d1f9a2629aaa2cef70efe5",
+      "dir": "illuminate-collections-cc86091",
+      "path": "LazyCollection.php",
+      "blob": "0079777397352733e7bc5c0c282ff6cfe0ff0972",
+      "licence": "MIT",
+      "licence_path": "LICENSE.md",
+      "licence_blob": "79810c848f8bdbd8f1629f46079ad482f33fc371",
+      "copyright": "Copyright (c) Taylor Otwell",
+      "used_by": "C5"
+    },
+    {
+      "id": "hhvm-hsl-vec-transform",
+      "repo": "https://github.com/hhvm/hsl",
+      "commit": "fd98852f3f9255ca2ad9577c2a1b2f747ece8a12",
+      "dir": "hhvm-hsl-fd98852",
+      "path": "src/vec/transform.php",
+      "blob": "4e2bfd129b149fb88a74da06c9da315dc31ea1b5",
+      "licence": "MIT",
+      "licence_path": "LICENSE",
+      "licence_blob": "29e2bc2145ab487bd4e5cdee157c0843ae819eb1",
+      "copyright": "Copyright (c) 2013-present, Facebook, Inc.",
+      "used_by": "H-C1"
     }
   ]
 }

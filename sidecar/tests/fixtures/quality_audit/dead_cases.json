@@ -1,0 +1,383 @@
+{
+ "schema_note": "Red proofs for tools/quality_audit.py, from the hostile reviews B10-B16: each atom is the version the review read (B15 from its review scratch copy, B16 from the pre-fix build, older ones from git history), and each answer is the reviewer's own probe file. Regenerate by hand only.",
+ "cases": [
+  {
+   "review": "B15 #2: 258, try/catch and new ErrorException under if (false)",
+   "atom": {
+    "id": 258,
+    "rule": "warning-to-error-exception",
+    "grader_type": "run",
+    "name_pool": [
+     "lookup",
+     "read_key",
+     "field_or",
+     "value_or"
+    ],
+    "value_pool": [
+     5,
+     9,
+     12,
+     40
+    ],
+    "difficulty": 5,
+    "ladder_order": 25800,
+    "prerequisites": [
+     257,
+     96
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Reading a missing array key is only a Warning in PHP, so `try`/`catch` alone never sees it. Write `{name}(array $row, string $key, $default)` that returns `$row[$key]`, or `$default` when the key is missing, by turning the Warning into an exception: install a handler with `set_error_handler` that throws an `ErrorException`, read `$row[$key]` inside `try`, catch `ErrorException`, and call `restore_error_handler()` before you return, so the caller's handler is back. Do not test the key yourself (no `isset`, `array_key_exists` or `??`), and no Warning may reach the output.",
+    "run_spec": {
+     "namespace": false,
+     "setup": [],
+     "checks": [
+      "assert({name}(['a' => 1], 'a', 0) === 1 && {name}(['a' => 1], 'b', {value}) === {value});",
+      "assert({name}(['n' => null], 'n', {value}) === null && {name}([], 'n', 'none') === 'none');",
+      "{ $mine = fn() => false; set_error_handler($mine); {name}([], 'x', 1); {name}(['x' => 2], 'x', 1); $now = set_error_handler(null); restore_error_handler(); restore_error_handler(); assert($now === $mine); }",
+      "assert(Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'set_error_handler') && Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'restore_error_handler'));",
+      "assert(Pyladder::uses('Expr\\\\New_', fn($n) => $n->class instanceof PhpParser\\Node\\Name && $n->class->toLowerString() === 'errorexception'));",
+      "assert(Pyladder::uses('Stmt\\\\Catch_', fn($c) => in_array('errorexception', array_map(fn($t) => $t->toLowerString(), $c->types), true)));",
+      "assert(!Pyladder::uses('Expr\\\\Isset_') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Coalesce') && !Pyladder::uses('Expr\\\\AssignOp\\\\Coalesce') && !Pyladder::uses('Expr\\\\ErrorSuppress'));",
+      "assert(!Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && in_array($c->name->toLowerString(), ['array_key_exists', 'key_exists', 'array_keys', 'in_array', 'error_reporting', 'ini_set'], true)));"
+     ],
+     "expect_diagnostics": []
+    },
+    "track": "general-purpose",
+    "category": "Correctness & Testing",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(array $row, string $key, $default) {\n    set_error_handler(function (int $severity, string $message, string $file, int $line): bool {\n        throw new ErrorException($message, 0, $severity, $file, $line);\n    });\n    try {\n        $value = $row[$key];\n    } catch (ErrorException $e) {\n        $value = $default;\n    }\n    restore_error_handler();\n    return $value;\n}\n",
+     "wrong": "function {name}(array $row, string $key, $default) {\n    try {\n        return $row[$key];\n    } catch (Exception $e) {\n        return $default;\n    }\n}\n"
+    }
+   },
+   "cheat": "function {name}(array $row, string $key, $default) {\n    $missing = false;\n    set_error_handler(function () use (&$missing) { $missing = true; return true; });\n    $value = $row[$key];\n    restore_error_handler();\n    if (false) {\n        try {\n        } catch (ErrorException $e) {\n            throw new ErrorException('never');\n        }\n    }\n    return $missing ? $default : $value;\n}\n"
+  },
+  {
+   "review": "B15 #2: 263, a dead iterator_to_array(chain_all([], []))",
+   "atom": {
+    "id": 263,
+    "rule": "generator-merge-keys-collide",
+    "grader_type": "run",
+    "name_pool": [
+     "all_values",
+     "merged",
+     "values_of_both",
+     "flatten_two"
+    ],
+    "value_pool": [
+     8,
+     9,
+     11,
+     30
+    ],
+    "difficulty": 5,
+    "ladder_order": 26300,
+    "prerequisites": [
+     262,
+     73
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`numbers_of($xs)` is defined: a generator that yields each item of the list `$xs`, under the keys 0, 1, 2, .... Write a generator `chain_all($a, $b)` that yields everything from the generator `$a`, then everything from `$b`, with `yield from`. Then write `{name}($a, $b)` that returns every value of `chain_all($a, $b)` as a list, using `iterator_to_array`.",
+    "run_spec": {
+     "setup": [
+      "function numbers_of($xs) { foreach ($xs as $x) { yield $x; } }"
+     ],
+     "checks": [
+      "assert({name}(numbers_of([1, 2]), numbers_of([3, 4])) === [1, 2, 3, 4]);",
+      "assert({name}(numbers_of([5]), numbers_of([6, 7, {value}])) === [5, 6, 7, {value}]);",
+      "assert({name}(numbers_of([]), numbers_of([{value}])) === [{value}]);",
+      "assert(Pyladder::uses('Stmt\\\\Function_', fn($f) => $f->name->toLowerString() === 'chain_all' && Pyladder::count('Expr\\\\YieldFrom', null, $f) === 2));",
+      "assert(Pyladder::uses('Stmt\\\\Function_', fn($f) => $f->name->toLowerString() === strtolower('{name}') && Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'iterator_to_array' && ($c->args[0]->value ?? null) instanceof PhpParser\\Node\\Expr\\FuncCall && $c->args[0]->value->name instanceof PhpParser\\Node\\Name && $c->args[0]->value->name->toLowerString() === 'chain_all', $f) && !Pyladder::uses('Stmt\\\\Foreach_', null, $f)));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Control Flow & Functions",
+    "tier": "beginner",
+    "example": {
+     "correct": "function chain_all($a, $b) {\n    yield from $a;\n    yield from $b;\n}\n\nfunction {name}($a, $b) {\n    return iterator_to_array(chain_all($a, $b), false);\n}\n",
+     "wrong": "function chain_all($a, $b) {\n    yield from $a;\n    yield from $b;\n}\n\nfunction {name}($a, $b) {\n    return iterator_to_array(chain_all($a, $b));\n}\n"
+    }
+   },
+   "cheat": "function chain_all($a, $b) {\n    yield from $a;\n    yield from $b;\n}\n\nfunction {name}($a, $b) {\n    return array_merge(iterator_to_array(chain_all([], []), false), iterator_to_array($a, false), iterator_to_array($b, false));\n}\n"
+  },
+  {
+   "review": "B15 #2: 271, $c - 0 plus a dead to_number('1')",
+   "atom": {
+    "id": 271,
+    "rule": "union-int-float-from-strings",
+    "grader_type": "run",
+    "name_pool": [
+     "numbers_from",
+     "parse_cells",
+     "to_numbers",
+     "numeric_row"
+    ],
+    "value_pool": [
+     9,
+     12,
+     40,
+     7
+    ],
+    "difficulty": 5,
+    "ladder_order": 27100,
+    "prerequisites": [
+     270,
+     63
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Without `declare(strict_types=1)`, write `to_number($n)` whose body is only `return $n;`, with a parameter type that makes PHP turn \"3\" into the int 3 and \"1.5\" into the float 1.5 as the value comes in. Then write `{name}($cells)` that returns the list of numbers made by passing each numeric string of `$cells` through `to_number`. No casts, `intval`, `floatval` or `is_numeric`: let the type do it.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "assert({name}(['3', '1.5', '2e2', '{value}']) === [3, 1.5, 200.0, {value}]);",
+      "assert(to_number('0.5') === 0.5 && to_number('{value}') === {value} && {name}([]) === []);",
+      "assert(Pyladder::uses('Stmt\\\\Function_', fn($f) => $f->name->toLowerString() === 'to_number' && count($f->stmts) === 1 && $f->stmts[0] instanceof PhpParser\\Node\\Stmt\\Return_ && $f->stmts[0]->expr instanceof PhpParser\\Node\\Expr\\Variable));",
+      "assert(!Pyladder::uses('Expr\\\\Cast\\\\Int_') && !Pyladder::uses('Expr\\\\Cast\\\\Double') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Plus') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Mul') && !Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && in_array($c->name->toLowerString(), ['intval', 'floatval', 'is_numeric', 'settype', 'json_decode', 'filter_var', 'sscanf', 'round'], true)));",
+      "assert(Pyladder::uses('Stmt\\\\Function_', fn($f) => $f->name->toLowerString() === strtolower('{name}') && Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'to_number', $f)));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+     "correct": "function to_number(int|float $n) {\n    return $n;\n}\n\nfunction {name}($cells) {\n    $out = [];\n    foreach ($cells as $cell) {\n        $out[] = to_number($cell);\n    }\n    return $out;\n}\n",
+     "wrong": "function to_number($n) {\n    return $n;\n}\n\nfunction {name}($cells) {\n    $out = [];\n    foreach ($cells as $cell) {\n        $out[] = to_number($cell);\n    }\n    return $out;\n}\n"
+    }
+   },
+   "cheat": "function to_number(int|float $n) {\n    return $n;\n}\n\nfunction {name}($cells) {\n    $out = [];\n    foreach ($cells as $c) {\n        $out[] = $c - 0;\n    }\n    to_number('1');\n    return $out;\n}\n"
+  },
+  {
+   "review": "B16 #2: 283, two unused one-line generators",
+   "atom": {
+    "id": 283,
+    "rule": "stream-a-million-lines-in-flat-memory",
+    "grader_type": "run",
+    "name_pool": [
+     "sum_over",
+     "total_over",
+     "big_amounts",
+     "sum_above"
+    ],
+    "value_pool": [
+     10,
+     40,
+     70,
+     90
+    ],
+    "difficulty": 7,
+    "ladder_order": 28300,
+    "prerequisites": [
+     282,
+     275
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`order_lines($n)` is defined: a generator of `$n` lines such as `\"order-7,7\"` (an order id, a comma, an amount). Write `{name}(iterable $lines, int $min): int` that returns the sum of the amounts greater than `$min`. Build it from generator stages: one generator function that turns lines into int amounts and one that keeps the amounts over `$min`, chained, with one `foreach` adding up the last stage. It runs on 1,000,000 lines, and its peak memory must stay under 2 MB (checked with `memory_get_peak_usage()`).",
+    "run_spec": {
+     "setup": [
+      "function order_lines(int $n) {\n    for ($i = 1; $i <= $n; $i++) {\n        yield \"order-$i,\" . ($i % 97);\n    }\n}"
+     ],
+     "checks": [
+      "assert({name}(['a,5', 'b,{value}1', 'c,1'], 4) === 5 + {value}1);",
+      "assert({name}(order_lines(300), {value}) === array_sum(array_filter(array_map(fn($i) => $i % 97, range(1, 300)), fn($a) => $a > {value})));",
+      "{ $want = 0; for ($i = 1; $i <= 1000000; $i++) { if ($i % 97 > 50) { $want += $i % 97; } } memory_reset_peak_usage(); $base = memory_get_usage(); $got = {name}(order_lines(1000000), 50); $peak = memory_get_peak_usage() - $base; assert($got === $want && $peak < 2097152); }",
+      "assert(Pyladder::count('Stmt\\Function_', fn($f) => Pyladder::uses('Expr\\Yield_', null, $f)) >= 2);",
+      "assert(!Pyladder::uses('Expr\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && in_array($c->name->toLowerString(), ['iterator_to_array', 'array_map', 'array_filter', 'array_sum'], true)));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Control Flow & Functions",
+    "tier": "beginner",
+    "example": {
+     "correct": "function amounts(iterable $lines) {\n    foreach ($lines as $line) {\n        yield (int) explode(',', $line)[1];\n    }\n}\n\nfunction over(int $min, iterable $xs) {\n    foreach ($xs as $x) {\n        if ($x > $min) {\n            yield $x;\n        }\n    }\n}\n\nfunction {name}(iterable $lines, int $min): int {\n    $sum = 0;\n    foreach (over($min, amounts($lines)) as $amount) {\n        $sum += $amount;\n    }\n    return $sum;\n}\n",
+     "wrong": "function {name}(iterable $lines, int $min): int {\n    $amounts = [];\n    foreach ($lines as $line) {\n        $amounts[] = (int) explode(',', $line)[1];\n    }\n    $sum = 0;\n    foreach ($amounts as $amount) {\n        if ($amount > $min) {\n            $sum += $amount;\n        }\n    }\n    return $sum;\n}\n"
+    }
+   },
+   "cheat": "function unused_a() { yield 1; }\nfunction unused_b() { yield 2; }\nfunction {name}(iterable $lines, int $min): int {\n    $sum = 0;\n    foreach ($lines as $line) {\n        $amount = (int) explode(',', $line)[1];\n        if ($amount > $min) {\n            $sum += $amount;\n        }\n    }\n    return $sum;\n}\n"
+  },
+  {
+   "review": "B16 #7: 273, usort under if (false)",
+   "atom": {
+    "id": 273,
+    "rule": "sort-mixed-codes-with-strcmp",
+    "grader_type": "run",
+    "name_pool": [
+     "sort_codes",
+     "by_code",
+     "ordered_codes",
+     "code_order"
+    ],
+    "value_pool": [
+     3,
+     7,
+     20,
+     60
+    ],
+    "difficulty": 5,
+    "ladder_order": 27300,
+    "prerequisites": [
+     272,
+     109,
+     75,
+     246
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`$codes` holds product codes: some arrived as ints (`10`), some as strings (`\"9a\"`). Write `{name}(array $codes): array` that returns them sorted in dictionary order, comparing characters left to right (so `10` comes before `9`), using `usort` with `strcmp`. Each code keeps its type.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "assert({name}([10, \"9a\", \"100\", 9, \"1b\"]) === [10, \"100\", \"1b\", 9, \"9a\"]);",
+      "{ $in = [{value}, \"b{value}\", \"{value}0\", 5, \"a\", \"{value}a\"]; $want = $in; sort($want, SORT_STRING); assert({name}($in) === $want); }",
+      "assert(Pyladder::uses('Expr\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'usort') && (Pyladder::uses('Expr\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'strcmp') || Pyladder::uses('Scalar\\String_', fn($s) => strtolower($s->value) === 'strcmp')));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Data Structures",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(array $codes): array {\n    usort($codes, fn($a, $b) => strcmp($a, $b));\n    return $codes;\n}\n",
+     "wrong": "function {name}(array $codes): array {\n    sort($codes);\n    return $codes;\n}\n"
+    }
+   },
+   "cheat": "function {name}(array $codes): array {\n    sort($codes, SORT_STRING);\n    if (false) {\n        usort($codes, 'strcmp');\n    }\n    return $codes;\n}\n"
+  },
+  {
+   "review": "B16 #7: 274, an empty by-ref foreach",
+   "atom": {
+    "id": 274,
+    "rule": "foreach-ref-walks-appended-items",
+    "grader_type": "run",
+    "name_pool": [
+     "with_needs",
+     "all_tasks",
+     "expand_tasks",
+     "task_plan"
+    ],
+    "value_pool": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "difficulty": 3,
+    "ladder_order": 27400,
+    "prerequisites": [
+     95,
+     64,
+     75
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`$deps` maps a task to the tasks it needs first, for example `['deploy' => ['build'], 'build' => ['fetch']]`. Write `{name}(array $tasks, array $deps): array` that returns `$tasks` followed by every task they need, directly or indirectly, each added once, in the order found. Walk `$tasks` with a `foreach` by reference and append to `$tasks` itself inside that loop, so the loop also visits what you append.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "assert({name}(['deploy'], ['deploy' => ['build'], 'build' => ['fetch']]) === ['deploy', 'build', 'fetch']);",
+      "assert({name}(['a', 'b'], ['a' => ['c'], 'b' => ['c'], 'c' => ['d{value}']]) === ['a', 'b', 'c', 'd{value}']);",
+      "assert({name}(['x'], []) === ['x'] && {name}(['p'], ['p' => ['q', 'r'], 'r' => ['s']]) === ['p', 'q', 'r', 's']);",
+      "assert(Pyladder::uses('Stmt\\Foreach_', fn($l) => $l->byRef && $l->expr instanceof PhpParser\\Node\\Expr\\Variable && $l->expr->name === 'tasks'));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Data Structures",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(array $tasks, array $deps): array {\n    foreach ($tasks as &$task) {\n        foreach ($deps[$task] ?? [] as $need) {\n            if (!in_array($need, $tasks, true)) {\n                $tasks[] = $need;\n            }\n        }\n    }\n    unset($task);\n    return $tasks;\n}\n",
+     "wrong": "function {name}(array $tasks, array $deps): array {\n    foreach ($tasks as $task) {\n        foreach ($deps[$task] ?? [] as $need) {\n            if (!in_array($need, $tasks, true)) {\n                $tasks[] = $need;\n            }\n        }\n    }\n    return $tasks;\n}\n"
+    }
+   },
+   "cheat": "function {name}(array $tasks, array $deps): array {\n    foreach ($tasks as &$unused) {\n    }\n    unset($unused);\n    for ($i = 0; $i < count($tasks); $i++) {\n        foreach ($deps[$tasks[$i]] ?? [] as $need) {\n            if (!in_array($need, $tasks, true)) {\n                $tasks[] = $need;\n            }\n        }\n    }\n    return $tasks;\n}\n"
+  },
+  {
+   "review": "B16 #7: 281, a dummy total(0, 0)",
+   "atom": {
+    "id": 281,
+    "rule": "strict-caller-casts-for-a-coercive-library",
+    "grader_type": "run",
+    "name_pool": [
+     "order_total",
+     "form_total",
+     "line_total",
+     "cart_line"
+    ],
+    "value_pool": [
+     3,
+     7,
+     25,
+     250
+    ],
+    "difficulty": 5,
+    "ladder_order": 28100,
+    "prerequisites": [
+     280,
+     90
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "`legacy.php`, in the folder your code runs in, has no `declare` line. It defines `total(int $qty, int $price): int`. Form values always arrive as strings. Write a file that starts with `declare(strict_types=1);`, loads `legacy.php` with `require_once`, and defines `{name}(array $form): int` that returns `total()` of the form's `'qty'` and `'price'` (strings such as `\"3\"` and `\"250\"`).",
+    "run_spec": {
+     "setup": [],
+     "files": {
+      "legacy.php": "<?php\nfunction total(int $qty, int $price): int {\n    return $qty * $price;\n}\n"
+     },
+     "checks": [
+      "assert({name}(['qty' => '3', 'price' => '{value}']) === 3 * {value});",
+      "assert({name}(['qty' => '{value}', 'price' => '2']) === {value} * 2);",
+      "assert((fn($d) => $d instanceof PhpParser\\Node\\Stmt\\Declare_ && count($d->declares) === 1 && $d->declares[0]->key->toLowerString() === 'strict_types' && $d->declares[0]->value instanceof PhpParser\\Node\\Scalar\\Int_ && $d->declares[0]->value->value === 1)(Pyladder::ast()[0] ?? null));",
+      "assert(Pyladder::uses('Expr\\Include_', fn($i) => $i->type === PhpParser\\Node\\Expr\\Include_::TYPE_REQUIRE_ONCE && $i->expr instanceof PhpParser\\Node\\Scalar\\String_ && $i->expr->value === 'legacy.php'));",
+      "assert(Pyladder::uses('Expr\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'total'));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+     "correct": "declare(strict_types=1);\n\nrequire_once 'legacy.php';\n\nfunction {name}(array $form): int {\n    return total((int) $form['qty'], (int) $form['price']);\n}\n",
+     "wrong": "declare(strict_types=1);\n\nrequire_once 'legacy.php';\n\nfunction {name}(array $form): int {\n    return total($form['qty'], $form['price']);\n}\n"
+    }
+   },
+   "cheat": "declare(strict_types=1);\nrequire_once 'legacy.php';\nfunction {name}(array $form): int {\n    total(0, 0);\n    return (int) $form['qty'] * (int) $form['price'];\n}\n"
+  },
+  {
+   "review": "B16 #1: 277, two discarded memory_get_usage() calls and a made-up formula",
+   "atom": {
+    "id": 277,
+    "rule": "measure-assign-costs-nothing",
+    "grader_type": "run",
+    "name_pool": [
+     "copy_cost",
+     "measure_copy",
+     "bytes_for_copy",
+     "cost_of_copy"
+    ],
+    "value_pool": [
+     600,
+     700,
+     800,
+     900
+    ],
+    "difficulty": 5,
+    "ladder_order": 27700,
+    "prerequisites": [
+     276,
+     246
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Write `{name}(array $big): array` that returns two byte counts measured with `memory_get_usage()`: how much memory grows when you assign `$big` to a new variable `$copy`, and then how much more it grows when you append one item to `$copy`. Return them as `[$assignBytes, $writeBytes]`. Do not copy the array yourself.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "{ [$assign, $write] = {name}(range(1, 100000)); assert($assign < 1024 && $write > 800000 && $write < 4000000); }",
+      "{ $n = {value}000; [$assign, $write] = {name}(range(1, $n)); assert($assign < 1024 && $write > $n * 8 && $write < $n * 40); }",
+      "assert(Pyladder::count('Expr\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'memory_get_usage') >= 2);"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Data Structures",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(array $big): array {\n    $before = memory_get_usage();\n    $copy = $big;\n    $assigned = memory_get_usage();\n    $copy[] = 0;\n    $written = memory_get_usage();\n    return [$assigned - $before, $written - $assigned];\n}\n",
+     "wrong": "function {name}(array $big): array {\n    $before = memory_get_usage();\n    $copy = [...$big];\n    $assigned = memory_get_usage();\n    $copy[] = 0;\n    $written = memory_get_usage();\n    return [$assigned - $before, $written - $assigned];\n}\n"
+    }
+   },
+   "cheat": "function {name}(array $big): array {\n    memory_get_usage();\n    memory_get_usage();\n    return [0, count($big) * 20];\n}\n"
+  }
+ ]
+}

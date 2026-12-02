@@ -27,6 +27,36 @@ struct RecallClientTests {
         }
         """
 
+    @Test("a three-way card carries its programs, and an older card none")
+    func threeWayCardDecodes() throws {
+        let json = """
+            {"card_key": "php-b13/tw", "deck": "php-b13", "shape": "three-way",
+             "front": "What does each print?", "options": [], "blank": null, "tags": [],
+             "runs": [{"field": "python", "label": "Python", "code": "print(1 == '1')"},
+                      {"field": "php", "label": "PHP", "code": "var_dump(1 == '1');"},
+                      {"field": "hack", "label": "Hack", "code": "<<__EntryPoint>>"}]}
+            """
+        let card = try JSONDecoder().decode(RecallCard.self, from: Data(json.utf8))
+        #expect(card.isThreeWay)
+        #expect(card.runs.map(\.field) == ["python", "php", "hack"])
+        #expect(card.runs[1].code == "var_dump(1 == '1');")
+
+        let older = try JSONDecoder().decode(RecallCard.self, from: Data(Self.cardJSON.utf8))
+        #expect(older.runs == [] && !older.isThreeWay)
+    }
+
+    @Test("a three-way reveal carries what each program printed and each verdict")
+    func threeWayRevealDecodes() throws {
+        let json = """
+            {"card_key": "php-b13/tw", "back": "b", "why": [], "answer": null, "note": null,
+             "results": {"python": "False", "php": "bool(true)", "hack": "bool(false)"},
+             "field_correct": {"python": true, "php": false, "hack": true}}
+            """
+        let reveal = try JSONDecoder().decode(RecallReveal.self, from: Data(json.utf8))
+        #expect(reveal.results == ["python": "False", "php": "bool(true)", "hack": "bool(false)"])
+        #expect(reveal.fieldCorrect == ["python": true, "php": false, "hack": true])
+    }
+
     @Test("a card carries the prompt and its options")
     func cardDecodes() throws {
         let card = try JSONDecoder().decode(RecallCard.self, from: Data(Self.cardJSON.utf8))

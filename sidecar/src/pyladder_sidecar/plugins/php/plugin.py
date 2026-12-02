@@ -12,12 +12,15 @@ from typing import Any
 
 from pyladder_sidecar.plugins.base import (
     GradeResult,
+    HackRun,
+    HackVerdict,
     RunPayload,
     RunVerdict,
     SuiteRun,
     SuiteVerdict,
     TypeVerdict,
 )
+from pyladder_sidecar.plugins.hack import sandbox as hack_sandbox
 from pyladder_sidecar.plugins.php import matcher, patterns, sandbox
 
 
@@ -55,6 +58,12 @@ class PhpPlugin:
         # simply has no such route (``pyladder_sidecar.suites``).
         return sandbox.run_suite(job)
 
+    def run_hack(self, job: HackRun) -> HackVerdict:
+        # hhvm and its typechecker, for the ``hhvm-run`` and ``hh-typecheck``
+        # routes (E7, E8): Hack is taught inside the PHP language, after P9.
+        # Not in the LanguagePlugin protocol, like ``run_suite``.
+        return hack_sandbox.run(job)
+
     def typecheck(self, payload: RunPayload) -> TypeVerdict | None:
         # Advisory types for PHP (PHPStan) are not in the first slice (spec §7.3).
         return None
@@ -76,4 +85,16 @@ class PhpPlugin:
         if tree.root_node.has_error:
             return None
         spec_matcher = matcher.SpecMatcher(source, tree)
+        return next((habit for habit in habits if spec_matcher.matches(habit.get("matcher"))), None)
+
+    def match_hack_habit(
+        self, source: str, habits: list[dict[str, Any]]
+    ) -> dict[str, Any] | None:
+        # A Hack answer (E16): its own syntax (vec<int>, inout, ==>, <<...>>)
+        # is an ERROR to tree-sitter-php, so the whole-tree rule above would
+        # never name a PHP habit on it. A habit is named only through a node
+        # with no error inside it: the learner wrote every token of it. Not in
+        # the LanguagePlugin protocol, like ``run_hack``.
+        tree = matcher.parse(source)
+        spec_matcher = matcher.SpecMatcher(source, tree, clean_only=True)
         return next((habit for habit in habits if spec_matcher.matches(habit.get("matcher"))), None)

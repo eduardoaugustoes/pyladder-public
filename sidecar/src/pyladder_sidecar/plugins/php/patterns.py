@@ -25,11 +25,14 @@ no patterns at all, as in Python.
 from __future__ import annotations
 
 import json
+import re
+import subprocess
 from functools import cache
 from pathlib import Path
 
 from tree_sitter import Node
 
+from pyladder_sidecar.plugins.php import sandbox as _sandbox
 from pyladder_sidecar.plugins.php.matcher import parse, text
 
 _SUPERGLOBALS = frozenset({
@@ -161,3 +164,160 @@ def line_patterns(source: str) -> list[str]:
         if pattern.strip(_CLOSERS):
             patterns.append(pattern)
     return patterns
+
+
+# ---------------------------------------------------------------- constructs
+#
+# The line patterns above say WHICH LINES an atom needs; the ladder check of
+# ``tools/quality_audit.py`` needs WHICH CONSTRUCTS any piece of shown code uses
+# (a concept's code block, a reference answer, a deck snippet), and which
+# concept teaches each one. A construct is a feature string:
+#
+# * from php-parser, for PHP (``audit_ast.php``): ``node:Expr_Match``,
+#   ``fn:str_contains``, ``class:ArrayObject``, ``const:PHP_INT_MAX``,
+#   ``type:static``, ``mod:readonly``, ``syntax:named-arg``,
+#   ``phpunit:assertCount``;
+# * from :data:`HACK_RULES`, for Hack, which php-parser cannot read: a token
+#   rule per construct (``hack:vec``, ``hack:is``), plus the PHP features a
+#   rule can see (``node:Stmt_TryCatch``, ``fn:strlen``, ``type:void``).
+#
+# ``teaches.json`` is the closed catalog: every feature, the concept that
+# teaches it. A feature it does not list is a finding of its own, so the
+# catalog cannot silently miss a construct.
+
+AUDIT_AST = Path(__file__).with_name("audit_ast.php")
+CATALOG = Path(__file__).with_name("teaches.json")
+
+
+def php_tool(payload: dict, *, timeout: float = 600.0) -> list[dict]:
+    """Run ``audit_ast.php`` over ``payload``; one result per item, in order."""
+    php = _sandbox.find_php()
+    if php is None:
+        raise _sandbox.PhpNotFound("no php: set PYLADDER_PHP or put php on PATH")
+    completed = subprocess.run(
+        [php, "-n", "-d", "memory_limit=1G", str(AUDIT_AST)],
+        input=json.dumps(payload), capture_output=True, text=True, timeout=timeout, check=False,
+    )
+    if completed.returncode != 0:
+        raise RuntimeError(f"audit_ast.php failed: {completed.stderr.strip()[:500]}")
+    return json.loads(completed.stdout)
+
+
+def php_features(sources: list[str]) -> list[set[str] | str]:
+    """Each source's features, or php-parser's error message when it does not parse."""
+    results = php_tool({"mode": "features",
+                        "items": [{"id": i, "source": s} for i, s in enumerate(sources)]})
+    by_id = {row["id"]: row for row in results}
+    return [set(by_id[i]["features"]) if "features" in by_id[i] else str(by_id[i]["error"])
+            for i in range(len(sources))]
+
+
+#: Hack constructs, one token rule each, matched on code with its comments
+#: and strings removed. A static approximation: a rule sees spelling, not a
+#: tree, so ``$x is int`` needs a variable or ``)`` before ``is``.
+HACK_RULES: tuple[tuple[str, str], ...] = (
+    ("hack:vec", r"\bvec\s*[\[<]"),
+    ("hack:dict", r"\bdict\s*[\[<]"),
+    ("hack:keyset", r"\bkeyset\s*[\[<(]"),
+    ("hack:is", r"(?:\$\w+|\))\s+is\s+[?\\\w]"),
+    ("hack:as", r"(?:\$\w+|\))\s+as\s+(?!\$)[?\\\w]"),
+    ("hack:?as", r"\?as\b"),
+    ("hack:invariant", r"\binvariant\s*\("),
+    ("hack:lambda", r"==>"),
+    ("hack:inout", r"\binout\b"),
+    ("hack:function-reference", r"\b\w+<>"),
+    ("hack:tuple", r"\btuple\s*[(<]"),
+    ("hack:shape", r"\bshape\s*\("),
+    ("hack:legacy-collection", r"\b(?:Vector|Map|Set|ImmVector|ImmMap|ImmSet)\s*\{"),
+    ("hack:entrypoint", r"<<\s*__EntryPoint"),
+    ("hack:attribute", r"<<\s*(?!__EntryPoint\b)\w"),
+    ("hack:global-call", r"(?<![\w\\])\\[a-z_]\w*\s*\("),
+    ("hack:use-namespace", r"\buse\s+namespace\b"),
+    ("hack:use-kind", r"\buse\s+(?:function|type|const)\b"),
+    ("hack:special-type", r"\b(?:arraykey|num|nonnull|noreturn)\b"),
+    ("hack:legacy-array-type", r"\b(?:varray|darray|varray_or_darray)\b"),
+    ("hack:named-param", r"\bnamed\s+\w"),
+    ("hack:idx", r"(?<![\w\\>$])idx\s*\("),
+    ("hack:abstract-final", r"\babstract\s+final\b"),
+    # Slice B19 (review finding 8): the H5 constructs, so a later slice that
+    # uses one before its concept is a ladder finding.
+    ("hack:newtype", r"\bnewtype\s+\w"),
+    ("hack:type-alias", r"(?m)^\s*type\s+\w+\s*(?:<[^>]*>\s*)?="),
+    ("hack:type-constant", r"\bconst\s+type\b|\bthis::T"),
+    ("hack:variance", r"\b(?:class|interface)\s+\w+\s*<\s*(?:[^>]*,\s*)?[+-]\s*\w|\bsuper\s+\w"),
+    ("hack:reify", r"\breify\b|__Enforceable"),
+    ("hack:dynamic", r"(?<![$\w\\>:])dynamic\b"),
+    ("hack:soft", r"__Soft\b"),
+    ("hack:regex", r"\bRegex\\\w|\bre''"),
+    ("hack:unsafe-cast", r"\bUNSAFE_CAST\b"),
+    ("node:Stmt_TryCatch", r"\btry\s*\{"),
+    ("node:Expr_Throw", r"\bthrow\b"),
+    ("node:Stmt_Foreach", r"\bforeach\b"),
+    ("node:Expr_Match", r"\bmatch\s*\("),
+    ("node:Stmt_Switch", r"\bswitch\s*\("),
+    ("node:Expr_NullsafeMethodCall", r"\?->"),
+    ("node:Expr_BinaryOp_Coalesce", r"\?\?"),
+    ("node:Expr_Yield", r"\byield\b"),
+    ("node:Stmt_Interface", r"\binterface\s+\w"),
+    ("node:Stmt_Trait", r"\btrait\s+\w"),
+    ("node:Expr_Closure", r"\bfunction\s*\("),
+    ("node:Expr_Instanceof", r"\binstanceof\b"),
+    ("syntax:variadic-param", r"\.\.\.\s*\$"),
+    ("syntax:fully-qualified-name", r"(?<![\w\\])\\[A-Z]\w*"),
+    ("syntax:static::", r"\bstatic::"),
+    ("type:void", r"\)\s*:\s*void\b"),
+    ("type:mixed", r"\bmixed\b"),
+)
+
+#: Raw-text rules: a FIXME lives in a comment, so it is matched before
+#: comments are removed.
+HACK_RAW_RULES: tuple[tuple[str, str], ...] = (
+    ("hack:fixme", r"HH_FIXME|HH_IGNORE_ERROR"),
+)
+
+_HACK_NOISE = re.compile(
+    r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*\"""", re.DOTALL)
+#: A call by a bare or fully qualified name; a namespaced one (`Math\max(`) is
+#: the namespace's function, not the global `max`.
+_HACK_CALL = re.compile(r"(?<![\w$>:\\])\\?([a-z_][a-z0-9_]*)\s*\(")
+_HACK_CLASS = re.compile(r"(?:\bnew\s+|\bcatch\s*\(\s*|(?<![\w$])|\binstanceof\s+)\\?([A-Z]\w*)\b(?=\s*(?:\(|::|\s+\$))")
+_NOT_CALLS = frozenset({
+    "if", "elseif", "while", "for", "foreach", "switch", "match", "function", "array", "list",
+    "isset", "empty", "unset", "echo", "print", "return", "invariant", "tuple", "shape", "vec",
+    "dict", "keyset", "idx", "inout", "catch", "fn", "exit", "die", "eval", "include", "require",
+})
+
+
+def hack_features(source: str) -> set[str]:
+    """The Hack constructs ``source`` uses, by :data:`HACK_RULES`."""
+    found = {feature for feature, rule in HACK_RAW_RULES if re.search(rule, source)}
+    code = _HACK_NOISE.sub(lambda m: " " if m.group(0)[0] in "/" else "''", source)
+    found |= {feature for feature, rule in HACK_RULES if re.search(rule, code)}
+    words = vocabulary()
+    for name in _HACK_CALL.findall(code):
+        if name not in _NOT_CALLS and name in words["functions"] and name not in _CONSTRUCTS:
+            found.add(f"fn:{name}")
+    for name in _HACK_CLASS.findall(code):
+        if name.lower() in words["classes"]:
+            found.add(f"class:{name}")
+    return found
+
+
+@cache
+def teaching_catalog() -> dict[str, str]:
+    """``teaches.json`` as feature -> the concept that teaches it."""
+    data = json.loads(CATALOG.read_text("utf-8"))
+    catalog: dict[str, str] = {}
+    for concept, features in data["concepts"].items():
+        for feature in features:
+            catalog[feature] = concept
+    return catalog
+
+
+@cache
+def teaching_previews() -> dict[str, frozenset[str]]:
+    """``teaches.json`` ``previews``: concept -> the constructs its prose explains
+    ahead of their owner, where the design prescribes it (each with a reason)."""
+    data = json.loads(CATALOG.read_text("utf-8"))
+    return {concept: frozenset(features) for concept, features in (data.get("previews") or {}).items()
+            if isinstance(features, dict)}

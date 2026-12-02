@@ -1,0 +1,779 @@
+{
+  "schema_note": "RECALL deck: reading twins and pre-read cards for the PHP stage P11, part one (error plumbing, exception design, generators, iterators and ArrayAccess, numeric edges, type algebra, coercion rules); concepts 109-115 of the course design, slice B15. Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. A card with `twin_of` is a reading twin of the write atom (by rule) it follows; the six cards without it are the pre-read predict cards their F and N concepts name in `pre_read` (engine item E13), served before the concept's first atom. Every snippet's stated output was run on php 8.6.0.",
+  "deck": "php-b15",
+  "title": "PHP P11: error plumbing, generators, array-like objects and exact type rules, predict the output",
+  "sources": [
+    "https://www.php.net/manual/en/function.set-error-handler.php",
+    "https://www.php.net/manual/en/function.register-shutdown-function.php",
+    "https://www.php.net/manual/en/spl.exceptions.php",
+    "https://www.php.net/manual/en/language.generators.syntax.php",
+    "https://www.php.net/manual/en/class.iteratoraggregate.php",
+    "https://www.php.net/manual/en/class.arrayaccess.php",
+    "https://www.php.net/manual/en/function.intdiv.php",
+    "https://www.php.net/manual/en/function.fdiv.php",
+    "https://www.php.net/manual/en/language.types.declarations.php",
+    "https://www.php.net/manual/en/language.types.type-juggling.php",
+    "php 8.6.0 (cli), outputs checked locally"
+  ],
+  "cards": [
+    {
+      "id": "errplumb-warning-not-caught",
+      "shape": "distinction",
+      "concept": "php-error-plumbing",
+      "front": "What happens?\n\n$prices = ['tea' => 3];\ntry {\n    $p = $prices['cake'];\n    echo \"got \";\n    var_dump($p);\n} catch (Exception $e) {\n    echo \"caught\";\n}",
+      "back": "Warning: Undefined array key \"cake\", then got NULL. A Warning is not thrown, so the catch never runs and the try block carries on with null.",
+      "options": [
+        "Warning, got NULL",
+        "only: caught",
+        "a Fatal error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The Warning prints, $p is null, and the next line runs.",
+        "Nothing was thrown, so there is nothing to catch.",
+        "A missing key is a Warning, not a fatal error."
+      ]
+    },
+    {
+      "id": "errplumb-finally-skipped",
+      "shape": "distinction",
+      "concept": "php-error-plumbing",
+      "twin_of": "shutdown-hook-after-fatal",
+      "front": "Declaring strlen() again is a fatal error. What does this print after the Fatal error message?\n\nregister_shutdown_function(function () {\n    echo \"shutdown\\n\";\n});\ntry {\n    eval('function strlen() {}');\n} finally {\n    echo \"finally\\n\";\n}",
+      "back": "shutdown only. A fatal error stops the script without running finally blocks; shutdown functions still run.",
+      "options": [
+        "finally only",
+        "shutdown only",
+        "both lines"
+      ],
+      "answer": 1,
+      "why": [
+        "finally runs for exceptions, not for a fatal error.",
+        "Correct. Only register_shutdown_function callbacks survive a fatal error.",
+        "The finally block never runs here."
+      ]
+    },
+    {
+      "id": "errplumb-at-and-fatal",
+      "shape": "distinction",
+      "concept": "php-error-plumbing",
+      "twin_of": "shutdown-hook-after-fatal",
+      "front": "What happens?\n\n@eval('function strlen() {}');\necho 'after';",
+      "back": "Fatal error: Cannot redeclare function strlen(). @ hides Warnings and Notices, but since PHP 8 it does not hide a fatal error, and nothing after it runs.",
+      "options": [
+        "no output",
+        "the word after",
+        "a Fatal error"
+      ],
+      "answer": 2,
+      "why": [
+        "@ does not hide fatal errors in PHP 8.",
+        "The script stops at the fatal error.",
+        "Correct. @ cannot silence a fatal error, and the script stops."
+      ]
+    },
+    {
+      "id": "errplumb-handler-sees-at",
+      "shape": "distinction",
+      "concept": "php-error-plumbing",
+      "twin_of": "warning-to-error-exception",
+      "front": "What does this print?\n\nset_error_handler(function (int $severity, string $message): bool {\n    echo \"handler: $message\";\n    return true;\n});\n$empty = [];\n$v = @$empty['k'];",
+      "back": "handler: Undefined array key \"k\". @ does not stop your handler from being called; inside it, error_reporting() & $severity is 0, which is how a handler knows the message was silenced.",
+      "options": [
+        "handler runs",
+        "nothing",
+        "a Warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The handler is called even under @.",
+        "@ lowers error_reporting(); it does not skip the handler.",
+        "The handler returned true, so PHP prints nothing itself."
+      ]
+    },
+    {
+      "id": "errplumb-errors-skip-handler",
+      "shape": "distinction",
+      "concept": "php-error-plumbing",
+      "twin_of": "warning-to-error-exception",
+      "front": "What does this print?\n\nset_error_handler(function (int $severity, string $message, string $file, int $line): bool {\n    throw new ErrorException($message, 0, $severity, $file, $line);\n});\ntry {\n    $n = intdiv(1, 0);\n} catch (ErrorException $e) {\n    echo \"warning\";\n} catch (DivisionByZeroError $e) {\n    echo \"error\";\n}",
+      "back": "error. intdiv(1, 0) throws DivisionByZeroError itself; thrown Errors never pass through the error handler, which only sees Warnings, Notices and Deprecations.",
+      "options": [
+        "warning",
+        "error",
+        "both"
+      ],
+      "answer": 1,
+      "why": [
+        "The handler is not called for a thrown Error.",
+        "Correct. The Error is thrown directly, so the second catch takes it.",
+        "Only one catch block runs."
+      ]
+    },
+    {
+      "id": "errplumb-restore",
+      "shape": "cloze",
+      "concept": "php-error-plumbing",
+      "twin_of": "warning-to-error-exception",
+      "front": "A function that installs a handler with set_error_handler() should call ____ before it returns, so its caller's handler is back.",
+      "back": "restore_error_handler(). Handlers form a stack; restore_error_handler() pops yours.",
+      "blank": "restore_error_handler()"
+    },
+    {
+      "id": "excdesign-logic-or-runtime",
+      "shape": "distinction",
+      "concept": "php-exception-design",
+      "front": "What does this print?\n\n$e = new InvalidArgumentException('bad qty');\nvar_dump($e instanceof LogicException, $e instanceof RuntimeException);",
+      "back": "bool(true), then bool(false). InvalidArgumentException extends LogicException, the family that means a bug in the calling code; the RuntimeException family means a failure only known while the program runs.",
+      "options": [
+        "true, then false",
+        "false, then true",
+        "true, then true"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A bad argument is the caller's bug: the LogicException family.",
+        "RuntimeException is for failures of the environment, such as a missing row.",
+        "The two families are separate branches under Exception."
+      ]
+    },
+    {
+      "id": "excdesign-private-ctor",
+      "shape": "distinction",
+      "concept": "php-exception-design",
+      "twin_of": "throw-named-constructor",
+      "front": "What does this print?\n\nclass NotFound extends RuntimeException {\n    private function __construct(string $m) {\n        parent::__construct($m, 404);\n    }\n    public static function forId(int $id): self {\n        return new self(\"User $id not found\");\n    }\n}\ntry {\n    throw new NotFound(\"User 7 not found\");\n} catch (NotFound $e) {\n    echo \"not found\";\n} catch (Error $e) {\n    echo get_class($e);\n}",
+      "back": "Error. new NotFound(...) outside the class calls a private constructor, which throws Error: Call to private NotFound::__construct() from global scope. Use NotFound::forId(7).",
+      "options": [
+        "not found",
+        "NotFound",
+        "Error"
+      ],
+      "answer": 2,
+      "why": [
+        "The NotFound is never built.",
+        "get_class() names the Error, not NotFound.",
+        "Correct. The private constructor refuses the call, and the Error catch takes it."
+      ]
+    },
+    {
+      "id": "excdesign-line-of-new",
+      "shape": "distinction",
+      "concept": "php-exception-design",
+      "twin_of": "throw-named-constructor",
+      "front": "The first line below is line 1. What does this print?\n\nclass NotFound extends RuntimeException {\n    public static function forId(int $id): self {\n        return new self(\"User $id not found\");\n    }\n}\nfunction find(int $id) {\n    throw NotFound::forId($id);\n}\ntry {\n    find(7);\n} catch (NotFound $e) {\n    echo $e->getLine();\n}",
+      "back": "3. An exception records where it was created (new self, inside forId), not where it was thrown. Its trace still shows the call from find().",
+      "options": [
+        "7",
+        "3",
+        "10"
+      ],
+      "answer": 1,
+      "why": [
+        "Line 7 throws it, but the object was made on line 3.",
+        "Correct. getLine() is the line of new.",
+        "Line 10 only calls find()."
+      ]
+    },
+    {
+      "id": "excdesign-previous-arg",
+      "shape": "distinction",
+      "concept": "php-exception-design",
+      "twin_of": "domain-exception-named-constructor",
+      "front": "What does this print?\n\nclass UserNotFound extends RuntimeException {\n    public static function forId(int $id, ?Throwable $previous = null): self {\n        return new self(\"User $id not found\", 404, $previous);\n    }\n}\n$e = UserNotFound::forId(7, new LogicException('db down'));\necho $e->getPrevious()->getMessage(), ' / ', $e->getCode();",
+      "back": "db down / 404. The third constructor argument is the previous exception, and getPrevious() returns it.",
+      "options": [
+        "db down / 404",
+        "db down / 0",
+        "User 7 / 404"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. forId passed the cause and the code 404 to new self.",
+        "forId set the code to 404.",
+        "getPrevious() is the cause, not the exception itself."
+      ]
+    },
+    {
+      "id": "excdesign-catch-base",
+      "shape": "distinction",
+      "concept": "php-exception-design",
+      "twin_of": "domain-exception-named-constructor",
+      "front": "What does this print?\n\nclass AppException extends RuntimeException {}\nclass UserNotFound extends AppException {}\ntry {\n    throw new UserNotFound(\"User 7 not found\");\n} catch (AppException $e) {\n    echo \"app: \", get_class($e);\n}",
+      "back": "app: UserNotFound. A catch for a base class takes every child, which is why a library gives its exceptions one base.",
+      "options": [
+        "app: AppException",
+        "uncaught Fatal",
+        "app: UserNotFound"
+      ],
+      "answer": 2,
+      "why": [
+        "get_class() gives the real class, not the catch's type.",
+        "UserNotFound is an AppException, so the catch matches.",
+        "Correct. The object is still a UserNotFound; it is caught as an AppException."
+      ]
+    },
+    {
+      "id": "gen-lazy-start",
+      "shape": "distinction",
+      "concept": "php-generators",
+      "twin_of": "generator-of-squares",
+      "front": "What does this print?\n\nfunction squares($n) {\n    echo \"start \";\n    for ($i = 1; $i <= $n; $i++) {\n        yield $i * $i;\n    }\n}\n$g = squares(3);\necho \"made \";\nforeach ($g as $sq) {\n    echo $sq, \" \";\n}",
+      "back": "made start 1 4 9. Calling squares(3) runs nothing; the body starts when foreach asks for the first value.",
+      "options": [
+        "made start 1 4 9",
+        "start made 1 4 9",
+        "made 1 4 9 start"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The generator body begins at the first foreach step.",
+        "The call returns a Generator before any of the body runs.",
+        "The body runs up to the first yield before 1 is printed."
+      ]
+    },
+    {
+      "id": "gen-closed",
+      "shape": "distinction",
+      "concept": "php-generators",
+      "twin_of": "generator-of-squares",
+      "front": "What happens?\n\nfunction two() {\n    yield 1;\n    yield 2;\n}\n$g = two();\nforeach ($g as $v) {\n    echo $v;\n}\nforeach ($g as $v) {\n    echo $v;\n}",
+      "back": "12, then Fatal error: Uncaught Exception: Cannot traverse an already closed generator. A generator runs once; call the function again for a fresh one.",
+      "options": [
+        "1212 and no error",
+        "12 and an Exception",
+        "12 and no error"
+      ],
+      "answer": 1,
+      "why": [
+        "A finished generator cannot start again.",
+        "Correct. The second foreach throws.",
+        "PHP does not quietly yield nothing; it throws."
+      ]
+    },
+    {
+      "id": "gen-pause-steer",
+      "shape": "steer",
+      "concept": "php-generators",
+      "twin_of": "generator-of-squares",
+      "front": "What is a generator, in one sentence?",
+      "back": "A function you can pause at each yield and resume later, keeping its local variables. Hack's async functions, later in the course, work on a similar pause-and-resume idea."
+    },
+    {
+      "id": "gen-yield-pair",
+      "shape": "distinction",
+      "concept": "php-generators",
+      "twin_of": "generator-keys-and-values",
+      "front": "What does this print?\n\nfunction pairs() {\n    yield ['tea', 3];\n    yield ['cake', 5];\n}\nforeach (pairs() as $k => $v) {\n    echo \"$k:\", count($v), \" \";\n}",
+      "back": "0:2 1:2. yield ['tea', 3] yields one value, a two-item array, under the automatic keys 0 and 1.",
+      "options": [
+        "tea:3 cake:5",
+        "0:1 1:1",
+        "0:2 1:2"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs yield 'tea' => 3.",
+        "Each yielded array has two items.",
+        "Correct. Each value is an array of 2 items."
+      ]
+    },
+    {
+      "id": "gen-repeat-keys",
+      "shape": "distinction",
+      "concept": "php-generators",
+      "twin_of": "generator-keys-and-values",
+      "front": "What does this print?\n\nfunction g() {\n    yield 'a' => 1;\n    yield 'a' => 2;\n}\n$n = 0;\nforeach (g() as $k => $v) {\n    $n++;\n}\necho $n, ' ', count(iterator_to_array(g()));",
+      "back": "2 1. foreach sees both yields, but iterator_to_array stores them under one key, so the second replaces the first.",
+      "options": [
+        "2 1",
+        "2 2",
+        "1 1"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A generator may repeat a key; an array may not.",
+        "The array keeps only one entry under 'a'.",
+        "foreach does see both values."
+      ]
+    },
+    {
+      "id": "gen-yield-from-collide",
+      "shape": "distinction",
+      "concept": "php-generators",
+      "twin_of": "generator-merge-keys-collide",
+      "front": "What does this print?\n\nfunction a() {\n    yield 1;\n    yield 2;\n}\nfunction b() {\n    yield 3;\n}\nfunction both() {\n    yield from a();\n    yield from b();\n}\necho implode(',', iterator_to_array(both()));",
+      "back": "3,2. a() yields under keys 0 and 1, b() under key 0 again, so 3 replaces 1. iterator_to_array(both(), false) gives 1,2,3.",
+      "options": [
+        "1,2,3",
+        "3,2",
+        "3"
+      ],
+      "answer": 1,
+      "why": [
+        "That is the result with false as the second argument.",
+        "Correct. Key 0 is overwritten by b()'s first value.",
+        "Key 1 still holds 2."
+      ]
+    },
+    {
+      "id": "gen-false-flag",
+      "shape": "cloze",
+      "concept": "php-generators",
+      "twin_of": "generator-merge-keys-collide",
+      "front": "iterator_to_array($gen, ____) ignores the generator's keys and returns a list, as Python's list(gen) does.",
+      "back": "false. The second parameter is $preserve_keys, true by default.",
+      "blank": "false"
+    },
+    {
+      "id": "gen-getreturn",
+      "shape": "distinction",
+      "concept": "php-generators",
+      "twin_of": "generator-merge-keys-collide",
+      "front": "What does this print?\n\nfunction total($xs) {\n    $sum = 0;\n    foreach ($xs as $x) {\n        $sum += $x;\n        yield $x;\n    }\n    return $sum;\n}\n$g = total([4, 5]);\nforeach ($g as $x) {\n}\necho $g->getReturn();",
+      "back": "9. return in a generator ends it, and getReturn() gives that value once the generator has finished.",
+      "options": [
+        "5",
+        "NULL",
+        "9"
+      ],
+      "answer": 2,
+      "why": [
+        "5 is the last yielded value, not the return value.",
+        "getReturn() gives the returned value once the generator is done.",
+        "Correct. $sum is 4 + 5 when the loop ends."
+      ]
+    },
+    {
+      "id": "iter-count-needs-countable",
+      "shape": "distinction",
+      "concept": "php-iterators-and-arrayaccess",
+      "front": "What happens?\n\nclass Songs {\n    public array $list = ['a', 'b'];\n    public function __len__(): int {\n        return 2;\n    }\n}\necho count(new Songs());",
+      "back": "TypeError: count(): Argument #1 ($value) must be of type Countable|array, Songs given. PHP never calls __len__; count($obj) needs the Countable interface.",
+      "options": [
+        "prints 2",
+        "prints 1",
+        "TypeError"
+      ],
+      "answer": 2,
+      "why": [
+        "__len__ is a plain method to PHP; nothing calls it.",
+        "PHP 8 no longer counts a non-countable value as 1.",
+        "Correct. Without Countable, count() refuses the object."
+      ]
+    },
+    {
+      "id": "iter-foreach-public-props",
+      "shape": "distinction",
+      "concept": "php-iterators-and-arrayaccess",
+      "twin_of": "iterator-aggregate-generator",
+      "front": "What does this print?\n\nclass Playlist {\n    public string $name = 'Road';\n    private array $songs = ['intro', 'outro'];\n    public function __iter__() {\n        yield from $this->songs;\n    }\n}\nforeach (new Playlist() as $k => $v) {\n    echo \"$k=$v \";\n}",
+      "back": "name=Road. The class implements no interface, so foreach walks its public properties; __iter__ is never called and the private $songs is skipped.",
+      "options": [
+        "name=Road",
+        "intro outro",
+        "no output"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Only the public property is visible from outside.",
+        "PHP never calls __iter__.",
+        "foreach accepts any object and walks its public properties."
+      ]
+    },
+    {
+      "id": "iter-aggregate-twice",
+      "shape": "distinction",
+      "concept": "php-iterators-and-arrayaccess",
+      "twin_of": "iterator-aggregate-generator",
+      "front": "What does this print?\n\nclass Pair implements IteratorAggregate {\n    public function getIterator(): Generator {\n        yield 'a';\n        yield 'b';\n    }\n}\n$p = new Pair();\nforeach ($p as $x) {\n    echo $x;\n}\nforeach ($p as $x) {\n    echo $x;\n}",
+      "back": "abab. Each foreach calls getIterator() again and gets a fresh generator, so the object can be walked many times.",
+      "options": [
+        "ab",
+        "abab",
+        "ba"
+      ],
+      "answer": 1,
+      "why": [
+        "The closed-generator Exception happens only when one generator is reused.",
+        "Correct. A new generator per foreach.",
+        "The order is the order of the yields."
+      ]
+    },
+    {
+      "id": "iter-isset-calls-exists",
+      "shape": "distinction",
+      "concept": "php-iterators-and-arrayaccess",
+      "twin_of": "arrayaccess-config",
+      "front": "What does this print?\n\nclass Box implements ArrayAccess {\n    public function offsetExists(mixed $o): bool {\n        echo \"exists \";\n        return true;\n    }\n    public function offsetGet(mixed $o): mixed {\n        echo \"get \";\n        return null;\n    }\n    public function offsetSet(mixed $o, mixed $v): void {}\n    public function offsetUnset(mixed $o): void {}\n}\n$b = new Box();\nvar_dump(isset($b['k']));",
+      "back": "exists bool(true). isset() asks offsetExists alone and believes it, even though offsetGet would return null. So offsetExists should answer as isset does on an array.",
+      "options": [
+        "exists get bool(false)",
+        "exists bool(false)",
+        "exists bool(true)"
+      ],
+      "answer": 2,
+      "why": [
+        "That is the empty() sequence, and empty() would say true.",
+        "offsetExists returned true, so isset is true.",
+        "Correct. offsetGet is never called."
+      ]
+    },
+    {
+      "id": "iter-empty-calls-both",
+      "shape": "distinction",
+      "concept": "php-iterators-and-arrayaccess",
+      "twin_of": "arrayaccess-config",
+      "front": "What does this print?\n\nclass Box implements ArrayAccess {\n    public function offsetExists(mixed $o): bool {\n        echo \"exists \";\n        return true;\n    }\n    public function offsetGet(mixed $o): mixed {\n        echo \"get \";\n        return null;\n    }\n    public function offsetSet(mixed $o, mixed $v): void {}\n    public function offsetUnset(mixed $o): void {}\n}\n$b = new Box();\nvar_dump(empty($b['k']));",
+      "back": "exists get bool(true). empty() asks offsetExists, then reads the value with offsetGet, and null is empty.",
+      "options": [
+        "exists get bool(true)",
+        "exists bool(false)",
+        "get only bool(true)"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Both methods, in that order.",
+        "empty() also reads the value.",
+        "offsetExists is asked first."
+      ]
+    },
+    {
+      "id": "iter-in-array-refuses",
+      "shape": "distinction",
+      "concept": "php-iterators-and-arrayaccess",
+      "twin_of": "arrayaccess-config",
+      "front": "What happens?\n\nfunction letters() {\n    yield 'a';\n}\nvar_dump(in_array('a', letters()));",
+      "back": "TypeError: in_array(): Argument #2 ($haystack) must be of type array, Generator given. An object you can foreach over, or index through ArrayAccess, is still not an array: array functions take arrays only.",
+      "options": [
+        "bool(true)",
+        "TypeError",
+        "bool(false)"
+      ],
+      "answer": 1,
+      "why": [
+        "The object is never searched.",
+        "Correct. in_array takes an array, nothing else.",
+        "It does not get as far as searching."
+      ]
+    },
+    {
+      "id": "numeric-intdiv-rounds-to-zero",
+      "shape": "distinction",
+      "concept": "php-numeric-edges",
+      "front": "What does this print?\n\necho intdiv(-7, 2), ' ', -7 % 2;",
+      "back": "-3 -1. intdiv and % round toward zero in PHP. Python's -7 // 2 is -4 and -7 % 2 is 1, because they round down.",
+      "options": [
+        "-3 -1",
+        "-4 1",
+        "-3 1"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Toward zero, and % follows intdiv.",
+        "That is Python's // and %.",
+        "PHP's % keeps the sign of the left operand."
+      ]
+    },
+    {
+      "id": "num-zerodivision-name",
+      "shape": "distinction",
+      "concept": "php-numeric-edges",
+      "twin_of": "catch-division-by-zero",
+      "front": "What happens?\n\ntry {\n    echo intdiv(1, 0);\n} catch (ZeroDivisionError $e) {\n    echo \"caught\";\n}\necho \" end\";",
+      "back": "Fatal error: Uncaught DivisionByZeroError: Division by zero. PHP has no ZeroDivisionError class, so that catch matches nothing.",
+      "options": [
+        "caught end",
+        "Fatal error",
+        "0 end"
+      ],
+      "answer": 1,
+      "why": [
+        "ZeroDivisionError is Python's name; PHP's error does not match it.",
+        "Correct. The DivisionByZeroError is never caught.",
+        "intdiv does not return 0; it throws."
+      ]
+    },
+    {
+      "id": "num-exception-misses",
+      "shape": "distinction",
+      "concept": "php-numeric-edges",
+      "twin_of": "catch-division-by-zero",
+      "front": "What happens?\n\ntry {\n    echo 7 % 0;\n} catch (Exception $e) {\n    echo \"caught\";\n}",
+      "back": "Fatal error: Uncaught DivisionByZeroError: Modulo by zero. DivisionByZeroError is an Error, not an Exception, so catch (Exception $e) misses it.",
+      "options": [
+        "caught",
+        "prints 0",
+        "Fatal error"
+      ],
+      "answer": 2,
+      "why": [
+        "Exception does not cover Error.",
+        "% by zero throws.",
+        "Correct. Error and Exception are separate branches under Throwable."
+      ]
+    },
+    {
+      "id": "num-intdiv-negative",
+      "shape": "cloze",
+      "concept": "php-numeric-edges",
+      "twin_of": "catch-division-by-zero",
+      "front": "intdiv(-7, 2) is ____ in PHP, while Python's -7 // 2 is -4.",
+      "back": "-3. intdiv drops the fraction, toward zero.",
+      "blank": "-3"
+    },
+    {
+      "id": "num-fdiv-inf",
+      "shape": "distinction",
+      "concept": "php-numeric-edges",
+      "twin_of": "fdiv-ratio",
+      "front": "What does this print?\n\nvar_dump(fdiv(1, 0), fdiv(-1, 0));",
+      "back": "float(INF) float(-INF). fdiv divides as IEEE 754 floats and never throws.",
+      "options": [
+        "INF, -INF",
+        "an Error",
+        "NAN, NAN"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The sign of the dividend decides the infinity.",
+        "Only /, % and intdiv throw on zero.",
+        "NAN is 0 divided by 0."
+      ]
+    },
+    {
+      "id": "num-nan-not-equal",
+      "shape": "distinction",
+      "concept": "php-numeric-edges",
+      "twin_of": "fdiv-ratio",
+      "front": "What does this print?\n\n$x = fdiv(0, 0);\nvar_dump($x == $x, is_nan($x));",
+      "back": "bool(false) bool(true). NAN is not equal to anything, itself included; test it with is_nan().",
+      "options": [
+        "true, true",
+        "false, true",
+        "true, false"
+      ],
+      "answer": 1,
+      "why": [
+        "NAN == NAN is false.",
+        "Correct. $x == $x is false for NAN.",
+        "is_nan() is how you detect it."
+      ]
+    },
+    {
+      "id": "num-slash-exact",
+      "shape": "distinction",
+      "concept": "php-numeric-edges",
+      "twin_of": "fdiv-ratio",
+      "front": "What does this print?\n\nvar_dump(6 / 2, 7 / 2);",
+      "back": "int(3) float(3.5). / returns an int when the division is exact, and a float otherwise.",
+      "options": [
+        "float(3), float(3.5)",
+        "int(3), int(3)",
+        "int(3), float(3.5)"
+      ],
+      "answer": 2,
+      "why": [
+        "Unlike Python 3, PHP's / can return an int.",
+        "That would be intdiv.",
+        "Correct. Exact division keeps the int type."
+      ]
+    },
+    {
+      "id": "types-never-vs-void",
+      "shape": "distinction",
+      "concept": "php-type-algebra",
+      "front": "What happens?\n\nfunction stop(): never {\n    echo \"stopping \";\n}\nstop();\necho \"after\";",
+      "back": "stopping, then Fatal error: Uncaught TypeError: stop(): never-returning function must not implicitly return. void may return; never may not, not even by reaching its end.",
+      "options": [
+        "stopping, TypeError",
+        "stopping after",
+        "compile error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Falling off the end of a never function throws.",
+        "That is what void would do.",
+        "Only an explicit return in a never function is a compile error."
+      ]
+    },
+    {
+      "id": "types-noreturn-is-a-class",
+      "shape": "distinction",
+      "concept": "php-type-algebra",
+      "twin_of": "never-return-type",
+      "front": "What happens?\n\nfunction fail(string $m): NoReturn {\n    return null;\n}\nfail('x');",
+      "back": "TypeError: fail(): Return value must be of type NoReturn, null returned. NoReturn is just a class name to PHP; the type that means 'never returns' is never.",
+      "options": [
+        "returns null",
+        "TypeError",
+        "parse error"
+      ],
+      "answer": 1,
+      "why": [
+        "null is not a NoReturn object.",
+        "Correct. PHP checks the return value against a class called NoReturn.",
+        "Any class name is a valid type, so it parses."
+      ]
+    },
+    {
+      "id": "types-never-falls-off-end",
+      "shape": "cloze",
+      "concept": "php-type-algebra",
+      "twin_of": "never-return-type",
+      "front": "A function declared : never that reaches its closing brace throws a ____ when it runs.",
+      "back": "TypeError: never-returning function must not implicitly return. A never function must throw, exit or loop forever; a return statement inside one does not even compile.",
+      "blank": "TypeError"
+    },
+    {
+      "id": "types-dnf-parens",
+      "shape": "cloze",
+      "concept": "php-type-algebra",
+      "twin_of": "dnf-type-countable-traversable",
+      "front": "Countable&Traversable|null is a parse error. The DNF form puts the intersection in parentheses: ____|null.",
+      "back": "(Countable&Traversable). Then |null adds null beside it.",
+      "blank": "(Countable&Traversable)"
+    },
+    {
+      "id": "types-redundant",
+      "shape": "distinction",
+      "concept": "php-type-algebra",
+      "twin_of": "dnf-type-countable-traversable",
+      "front": "Which of these parameter declarations does php -l accept?",
+      "back": "(A&B)|null $x. ?mixed is refused because mixed already includes null, and bool|false because false is already in bool.",
+      "options": [
+        "?mixed $x",
+        "bool|false $x",
+        "(A&B)|null $x"
+      ],
+      "answer": 2,
+      "why": [
+        "Fatal error: Type mixed cannot be marked as nullable.",
+        "Fatal error: Duplicate type false is redundant.",
+        "Correct. A valid DNF type."
+      ]
+    },
+    {
+      "id": "types-intersection-typeerror",
+      "shape": "distinction",
+      "concept": "php-type-algebra",
+      "twin_of": "dnf-type-countable-traversable",
+      "front": "What happens?\n\nfunction size(Countable&Traversable $items): int {\n    return count($items);\n}\necho size(new ArrayObject([1, 2])), ' ';\necho size(new class implements Countable {\n    public function count(): int {\n        return 5;\n    }\n});",
+      "back": "2, then TypeError: the anonymous class is Countable but not Traversable, and an intersection needs both.",
+      "options": [
+        "2 then TypeError",
+        "prints 2 5",
+        "TypeError only"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. ArrayObject is both; the second object is only Countable.",
+        "Countable alone does not satisfy Countable&Traversable.",
+        "The first call succeeds and prints 2."
+      ]
+    },
+    {
+      "id": "coercion-union-keeps-string",
+      "shape": "distinction",
+      "concept": "php-coercion-rules",
+      "front": "What does this print?\n\nfunction pick(int|string $id) {\n    var_dump($id);\n}\npick(\"7\");",
+      "back": "string(1) \"7\". The value's own type, string, is in the union, so PHP keeps it as it is; int is tried only for a type that is not in the union.",
+      "options": [
+        "int(7)",
+        "string \"7\"",
+        "float(7)"
+      ],
+      "answer": 1,
+      "why": [
+        "int would be first only if string were not in the union.",
+        "Correct. An exact type match wins.",
+        "float is not in the union."
+      ]
+    },
+    {
+      "id": "coerce-float-to-int-string",
+      "shape": "distinction",
+      "concept": "php-coercion-rules",
+      "twin_of": "union-int-string-keeps-string",
+      "front": "What does this print?\n\nfunction key_of(int|string $k) {\n    var_dump($k);\n}\nkey_of(12.0);",
+      "back": "int(12). float is not in int|string, so PHP tries int first, and 12.0 converts to 12 without loss.",
+      "options": [
+        "int(12)",
+        "float(12)",
+        "string \"12\""
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. int comes before string in PHP's order.",
+        "float is not in the union, so the value must change.",
+        "string comes after int."
+      ]
+    },
+    {
+      "id": "coerce-fraction-deprecated",
+      "shape": "distinction",
+      "concept": "php-coercion-rules",
+      "twin_of": "union-int-string-keeps-string",
+      "front": "What does this print?\n\nfunction key_of(int|string $k) {\n    var_dump($k);\n}\nkey_of(7.5);",
+      "back": "Deprecated: Implicit conversion from float 7.5 to int loses precision, then int(7). int is still tried first; since PHP 8.1 losing the fraction is deprecated, not refused.",
+      "options": [
+        "string \"7.5\"",
+        "a TypeError",
+        "int 7, Deprecated"
+      ],
+      "answer": 2,
+      "why": [
+        "string would be chosen only if int were not possible at all.",
+        "In coercive mode the conversion is allowed.",
+        "Correct. PHP takes int and warns that .5 was lost."
+      ]
+    },
+    {
+      "id": "coerce-null-user-vs-builtin",
+      "shape": "cloze",
+      "concept": "php-coercion-rules",
+      "twin_of": "union-int-string-keeps-string",
+      "front": "strlen(null) prints Deprecated and returns 0, but your own my_len(string $s) given null throws ____.",
+      "back": "TypeError. Functions you write never convert null for a non-nullable parameter.",
+      "blank": "TypeError"
+    },
+    {
+      "id": "coerce-numeric-string-split",
+      "shape": "distinction",
+      "concept": "php-coercion-rules",
+      "twin_of": "union-int-float-from-strings",
+      "front": "What does this print?\n\nfunction num(int|float $n) {\n    var_dump($n);\n}\nnum(\"7\");\nnum(\"1e3\");",
+      "back": "int(7) float(1000). A numeric string passed to int|float becomes an int when written as an integer, and a float otherwise.",
+      "options": [
+        "float(7) float(1000)",
+        "int(7) float(1000)",
+        "int(7) int(1000)"
+      ],
+      "answer": 1,
+      "why": [
+        "\"7\" is an integer string, so int is chosen.",
+        "Correct. \"1e3\" is a float string.",
+        "\"1e3\" is written as a float."
+      ]
+    },
+    {
+      "id": "coerce-float-cast",
+      "shape": "distinction",
+      "concept": "php-coercion-rules",
+      "twin_of": "union-int-float-from-strings",
+      "front": "What does this print?\n\n$cells = ['3', '1.5'];\n$out = [];\nforeach ($cells as $c) {\n    $out[] = (float) $c;\n}\nvar_dump($out[0] === 3);",
+      "back": "bool(false). (float) \"3\" is 3.0, a float, and 3.0 === 3 is false. A parameter typed int|float would have given the int 3.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The cast always gives a float.",
+        "=== compares types too: 3.0 is not 3.",
+        "A cast never throws."
+      ]
+    }
+  ]
+}

@@ -5,11 +5,29 @@ import Foundation
 public protocol RecallService: Sendable {
     func recallDecks() async throws -> [RecallDeckSummary]
     func recallNext(deck: String?, tag: String?) async throws -> RecallNext
-    func recallReveal(cardKey: String) async throws -> RecallReveal
+    /// `typed` is a three-way card's answers by field (E11); nil otherwise.
+    func recallReveal(cardKey: String, typed: [String: String]?) async throws -> RecallReveal
     func recallReview(
-        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?,
+        typed: [String: String]?
     ) async throws -> RecallReviewResult
     func recallHistory() async throws -> RecallHistory
+}
+
+extension RecallService {
+    /// The reveal of a card answered by a pick or not at all.
+    public func recallReveal(cardKey: String) async throws -> RecallReveal {
+        try await recallReveal(cardKey: cardKey, typed: nil)
+    }
+
+    /// The review of a card answered by a pick or not at all.
+    public func recallReview(
+        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+    ) async throws -> RecallReviewResult {
+        try await recallReview(
+            cardKey: cardKey, rating: rating, seconds: seconds, chosen: chosen, typed: nil
+        )
+    }
 }
 
 public enum RecallRouterError: Error, Equatable, CustomStringConvertible {
@@ -160,15 +178,16 @@ public final class RecallRouter: RecallService {
 
     // MARK: by card key
 
-    public func recallReveal(cardKey: String) async throws -> RecallReveal {
-        try await service(homeOf(cardKey: cardKey)).recallReveal(cardKey: cardKey)
+    public func recallReveal(cardKey: String, typed: [String: String]?) async throws -> RecallReveal {
+        try await service(homeOf(cardKey: cardKey)).recallReveal(cardKey: cardKey, typed: typed)
     }
 
     public func recallReview(
-        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?,
+        typed: [String: String]?
     ) async throws -> RecallReviewResult {
         try await service(homeOf(cardKey: cardKey)).recallReview(
-            cardKey: cardKey, rating: rating, seconds: seconds, chosen: chosen
+            cardKey: cardKey, rating: rating, seconds: seconds, chosen: chosen, typed: typed
         )
     }
 

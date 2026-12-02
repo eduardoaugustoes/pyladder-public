@@ -52,13 +52,25 @@ PLUGIN = "python"
 CURRICULUM_ROOT = REPO / "curriculum"
 SUBJECTS: tuple[str, ...] = ("code", "typing", "apply", "exercises")
 REGISTRY: Path | None = None
+#: Whether the language grades atoms on rungs (E13): difficulty is 1, 3, 5 or 7.
+RUNGS = False
 
 # The checks and the harvester live in the runtime package, behind each
 # language's plug-in, so the tool and the sidecar can never disagree about what
 # the vocabulary is, and a PHP atom is never read with Python's regexes.
 sys.path.insert(0, str(SIDECAR_SRC))
-from pyladder_sidecar import answer_gate, diagnostics, plugins, predict, suites
+from pyladder_sidecar import (
+    answer_gate,
+    diagnostics,
+    hack,
+    hh_query,
+    plugins,
+    predict,
+    suites,
+    timing,
+)
 from pyladder_sidecar.plugins.base import AuthoringHooks
+from pyladder_sidecar.rungs import rung_problem
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _language
@@ -278,7 +290,8 @@ def gate(atom: dict, correct: str, wrong: str) -> tuple[bool, list[str]]:
     A predict atom's spec is checked first: grading cannot see a prompt that
     hides the snippet it asks about, since the snippet still runs and passes.
     So are a run atom's E2 keys (expect_diagnostics, expect_stdout) and a
-    phpunit or mutants atom's spec (E4, E5). The pair and its two grades follow
+    phpunit or mutants atom's spec (E4, E5), and an hhvm-run, hh-typecheck
+    or hh-query atom's spec (E7, E8), and a timed atom's ``timing`` (E17). The pair and its two grades follow
     the wrong-answer gate (E24, ``pyladder_sidecar.answer_gate``): a wrong
     answer that fails only because the engine could not grade it does not count.
     """
@@ -289,7 +302,10 @@ def gate(atom: dict, correct: str, wrong: str) -> tuple[bool, list[str]]:
     # Python's gate is the one it always was; E24's stricter pair rules belong
     # to the languages the course design covers.
     strict = PLUGIN != "python"
-    problems = diagnostics.spec_problems(atom) + suites.spec_problems(atom)
+    # hack.spec_problems already holds an hhvm-run atom's timing problems.
+    problems = list(dict.fromkeys(diagnostics.spec_problems(atom) + suites.spec_problems(atom)
+                                  + hack.spec_problems(atom) + hh_query.spec_problems(atom)
+                                  + timing.spec_problems(atom)))
     if strict:
         problems += answer_gate.pair_problems(correct, wrong)
     if problems:
@@ -298,6 +314,39 @@ def gate(atom: dict, correct: str, wrong: str) -> tuple[bool, list[str]]:
     ok_wrong, r2 = _run_grader(atom, wrong)
     notes = answer_gate.verdict_problems(ok_correct, r1, ok_wrong, r2 if strict else "")
     return not notes, notes
+
+
+def alternatives_gate(atom: dict, correct: str, wrong: str, alternatives: list | None) -> list[str]:
+    """Each other correct answer (``example.alternatives``) must pass too.
+
+    Run on the authoring draw, like the pair; the full sweep
+    (``answer_gate.replay``) and ``quality_audit`` judge every draw.
+    """
+    problems = answer_gate.alternative_problems(correct, wrong, alternatives)
+    if problems:
+        return problems
+    rejected = []
+    for index, alternative in enumerate(alternatives or [], start=1):
+        passed, reason = _run_grader(atom, alternative)
+        if not passed:
+            rejected.append(f"alternative {index} was REJECTED ({reason}) — a correct answer the checks refuse")
+    return rejected
+
+
+def stored_example(correct: str, wrong: str, alternatives: list | None) -> dict:
+    example = {"correct": correct, "wrong": wrong}
+    if alternatives:
+        example["alternatives"] = list(alternatives)
+    return example
+
+
+def rung_refusal(atom: dict) -> str | None:
+    """Why ``atom``'s difficulty is not a rung, in a language on rungs (E13).
+
+    Checked on the spec, not defaulted: ``add`` would otherwise store its
+    Python default of 5, an r5 the author never chose.
+    """
+    return rung_problem(atom.get("difficulty")) if RUNGS else None
 
 
 # ------------------------------------------------------------------ verbs
@@ -449,6 +498,9 @@ def cmd_add(args) -> int:
     vocabulary_error = check_vocabulary(spec, load_atoms(), allow_new=args.allow_new)
     if vocabulary_error:
         return err(*vocabulary_error, 2)
+    refusal = rung_refusal(spec)
+    if refusal:
+        return err(refusal, "the course design names each atom's rung (atom r1/r3/r5/r7)", 2)
     # Before the gate, like the vocabulary check: a bound that names a size it
     # never defines is a filing error the grader cannot see.
     problems = complexity_problems(spec["complexity"])
@@ -491,7 +543,10 @@ def cmd_add(args) -> int:
         emit("help[1]: Either tell the learner to DEFINE the name, or supply it as a "
              "run_spec preamble line (an `asserts` entry not starting with `assert`)")
         return 1
+    alternatives = [Path(a).read_text() if Path(a).is_file() else a for a in args.alternative or []]
     passed, notes = gate(atom, correct, wrong)
+    notes = notes + alternatives_gate(atom, correct, wrong, alternatives)
+    passed = passed and not notes
     if not passed:
         print("error: gradeability gate FAILED — atom NOT written")
         emit(toon([{"issue": n} for n in notes], ["issue"], "gate_failures"))
@@ -518,7 +573,7 @@ def cmd_add(args) -> int:
     # require?", "is this still gradeable?") had nothing to re-run, and the
     # vocabulary is too coarse to reconstruct it -- `decorator` cannot tell
     # @property from @runtime_checkable. The pair makes every atom replayable.
-    atom["example"] = {"correct": correct, "wrong": wrong}
+    atom["example"] = stored_example(correct, wrong, alternatives)
     atoms.append(atom)
     save_atoms(atoms)
     emit(f"added: {{id: {new_id}, rule: {atom['rule']}, track: {atom['track']}, ladder_order: {new_order}}}")
@@ -694,19 +749,23 @@ def cmd_complexity_set(args) -> int:
     return 0
 
 
-#: What `replace` may change on an existing atom: how it is graded and asked.
-#: Identity (id, rule), placement (ladder_order, prerequisites) and filing
-#: (track, category, tier) stay with the atom, so progress keyed on it stays true.
-REPLACEABLE_FIELDS = ("grader_type", "run_spec", "ast_matcher_spec", "prompt_template")
+#: What `replace` may change on an existing atom: how it is graded and asked,
+#: and, in a language on rungs (E13), its rung. Identity (id, rule), placement
+#: (ladder_order, prerequisites) and filing (track, category, tier) stay with
+#: the atom, so progress keyed on it stays true.
+REPLACEABLE_FIELDS = ("grader_type", "run_spec", "ast_matcher_spec", "prompt_template",
+                      "difficulty")
 
 
 def cmd_replace(args) -> int:
     """Re-grade existing atoms under new checks, all or nothing.
 
     Each batch entry is ``{"id": N, <replaceable fields>..., "example"?:
-    {"correct", "wrong"}}``. The patched atom must keep its promises and pass
-    the same gradeability gate as ``add``, against the stored example pair
-    unless the entry brings a new one. Nothing is written unless every entry
+    {"correct"?, "wrong"?, "alternatives"?}}``; the example keys given replace
+    the stored ones, the others (alternatives included) are kept. The patched
+    atom must keep its promises and pass the same gradeability gate as ``add``,
+    against the stored example pair unless the entry brings a new one, and
+    every alternative must pass too. Nothing is written unless every entry
     passes: a half-applied batch is a state no single command produced.
     """
     batch = json.loads(Path(args.batch).read_text())
@@ -719,13 +778,20 @@ def cmd_replace(args) -> int:
         if atom_id not in by_id:
             failures.append({"id": atom_id, "problem": "unknown id"})
             continue
-        unknown = sorted(set(entry) - {"id", "example", *REPLACEABLE_FIELDS})
+        replaceable = {"id", "example", *REPLACEABLE_FIELDS} - (set() if RUNGS else {"difficulty"})
+        unknown = sorted(set(entry) - replaceable)
         if unknown:
             failures.append({"id": atom_id, "problem": f"not replaceable: {', '.join(unknown)}"})
             continue
         atom = {**by_id[atom_id], **{f: entry[f] for f in REPLACEABLE_FIELDS if f in entry}}
-        example = entry.get("example") or atom.get("example") or {}
+        refusal = rung_refusal(atom)
+        if refusal:
+            failures.append({"id": atom_id, "problem": refusal})
+            continue
+        stored = atom.get("example") or {}
+        example = {**stored, **(entry.get("example") or {})}
         correct, wrong = example.get("correct"), example.get("wrong")
+        alternatives = example.get("alternatives")
         if not correct or not wrong:
             failures.append({"id": atom_id, "problem": "no example pair to gate against"})
             continue
@@ -733,8 +799,10 @@ def cmd_replace(args) -> int:
         failures.extend({"id": atom_id, "problem": gap} for gap in gaps)
         passed, notes = gate(atom, correct, wrong)
         failures.extend({"id": atom_id, "problem": note} for note in notes)
-        if keeps_promises and passed:
-            atom["example"] = {"correct": correct, "wrong": wrong}
+        others = alternatives_gate(atom, correct, wrong, alternatives) if passed else []
+        failures.extend({"id": atom_id, "problem": note} for note in others)
+        if keeps_promises and passed and not others:
+            atom["example"] = stored_example(correct, wrong, alternatives)
             patched[atom_id] = atom
     if failures:
         print(f"error: {len(failures)} problem(s) — nothing written")
@@ -1095,6 +1163,8 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--spec", required=True, help="path to the atom JSON spec")
     pa.add_argument("--correct", required=True, help="path/inline: a KNOWN-CORRECT answer (must pass)")
     pa.add_argument("--wrong", required=True, help="path/inline: a KNOWN-WRONG answer (must fail)")
+    pa.add_argument("--alternative", action="append",
+                    help="path/inline: another correct answer (must pass); repeatable")
     pa.add_argument("--allow-new", action="store_true",
                     help="permit a category/track/tier no atom uses yet (deliberate, not a typo)")
     pa.set_defaults(func=cmd_add)
@@ -1115,7 +1185,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pe = sub.add_parser("replace", help="re-grade existing atoms under new checks (gated, all or nothing)")
     pe.add_argument("--batch", required=True,
-                    help='JSON list of {"id", grader_type/run_spec/ast_matcher_spec/prompt_template, "example"?}')
+                    help='JSON list of {"id", grader_type/run_spec/ast_matcher_spec/prompt_template, "example"?: {correct?, wrong?, alternatives?}}')
     pe.set_defaults(func=cmd_replace)
 
     pp = sub.add_parser("respace", help=f"re-space ladder_order to multiples of {ORDER_GAP}")
@@ -1165,8 +1235,9 @@ def main(argv: list[str] | None = None) -> int:
 
 def _use(language: _language.Language, registry: Path | None) -> None:
     """Point every module path at ``language`` (tests patch the same names)."""
-    global LANGUAGE, PLUGIN, CURRICULUM_ROOT, SUBJECTS, REGISTRY, ATOMS_JSON, DB
+    global LANGUAGE, PLUGIN, CURRICULUM_ROOT, SUBJECTS, REGISTRY, ATOMS_JSON, DB, RUNGS
     LANGUAGE, PLUGIN, REGISTRY = language.id, language.plugin, registry
+    RUNGS = language.curriculum.rungs
     CURRICULUM_ROOT = language.curriculum.root
     SUBJECTS = tuple(sorted(language.curriculum.subjects))
     ATOMS_JSON = language.curriculum.atoms_path()

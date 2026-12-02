@@ -25,11 +25,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_atom_examples import SEED, _load_atoms, _to_atom
+from test_atom_examples import SEED, _load_atoms, _to_atom, stored_example_grades
 
 from pyladder_sidecar.curriculum_root import default_root
 from pyladder_sidecar.exercise_db import SCHEMA_VERSION
-from pyladder_sidecar.grader import Grader, GradeRequest, GradeResult
+from pyladder_sidecar.grader import GradeResult
 from pyladder_sidecar.prompt_assembler import PromptAssembler
 from pyladder_sidecar.server import _parse_db_path
 
@@ -75,8 +75,12 @@ def _serialize(result: GradeResult, *, hash_ordered_reason: bool) -> dict[str, A
 
 
 def build_verdicts(atoms: list[dict[str, Any]]) -> dict[str, Any]:
-    """Grade each stored example exactly as ``test_atom_examples._grade`` does."""
-    grader = Grader()
+    """Each stored example's verdict, graded by ``test_atom_examples._grade``.
+
+    The grades are the ones ``test_atom_examples`` asserts on, made once
+    (``stored_example_grades``); the source recorded beside each is rebuilt here.
+    """
+    grades = stored_example_grades()
     assembler = PromptAssembler()
     golden: dict[str, Any] = {}
     for record in atoms:
@@ -90,10 +94,7 @@ def build_verdicts(atoms: list[dict[str, Any]]) -> dict[str, Any]:
             source = example[half].replace("{name}", str(assembled.name)).replace(
                 "{value}", str(assembled.value)
             )
-            result = grader.grade(GradeRequest(
-                atom=atom, source=source,
-                bindings={"name": assembled.name, "value": assembled.value},
-            ))
+            result = grades[(record["id"], half)]
             hash_ordered = half == "wrong" and record["id"] in HASH_ORDERED_WRONG_REASONS
             halves[half] = {
                 "source": source,

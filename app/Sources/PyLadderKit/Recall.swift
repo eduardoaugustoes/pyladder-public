@@ -21,12 +21,65 @@ public struct RecallCard: Codable, Sendable, Equatable, Identifiable {
     /// A cloze card's missing term, when the shape has one.
     public let blank: String?
     public let tags: [String]
+    /// A three-way card's programs (engine item E11): the same idea in Python,
+    /// PHP and Hack, each with a field the learner types its output into.
+    /// Empty for every other shape. Code only: what each prints is found by
+    /// the sidecar running it, and arrives in `RecallReveal.results`.
+    public let runs: [RecallRun]
 
     public var id: String { cardKey }
 
+    /// Whether the card asks for three typed results instead of a pick.
+    public var isThreeWay: Bool { !runs.isEmpty }
+
+    public init(
+        cardKey: String, deck: String, shape: String, front: String, options: [String],
+        blank: String?, tags: [String], runs: [RecallRun] = []
+    ) {
+        self.cardKey = cardKey
+        self.deck = deck
+        self.shape = shape
+        self.front = front
+        self.options = options
+        self.blank = blank
+        self.tags = tags
+        self.runs = runs
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            cardKey: try container.decode(String.self, forKey: .cardKey),
+            deck: try container.decode(String.self, forKey: .deck),
+            shape: try container.decode(String.self, forKey: .shape),
+            front: try container.decode(String.self, forKey: .front),
+            options: try container.decode([String].self, forKey: .options),
+            blank: try container.decodeIfPresent(String.self, forKey: .blank),
+            tags: try container.decode([String].self, forKey: .tags),
+            // Absent from a sidecar that predates three-way cards.
+            runs: try container.decodeIfPresent([RecallRun].self, forKey: .runs) ?? []
+        )
+    }
+
     private enum CodingKeys: String, CodingKey {
         case cardKey = "card_key"
-        case deck, shape, front, options, blank, tags
+        case deck, shape, front, options, blank, tags, runs
+    }
+}
+
+/// One program on a three-way card: which language, and its code.
+public struct RecallRun: Codable, Sendable, Equatable, Identifiable {
+    /// `python`, `php` or `hack`: the key a typed answer is sent under.
+    public let field: String
+    public let label: String
+    public let code: String
+
+    public var id: String { field }
+
+    public init(field: String, label: String, code: String) {
+        self.field = field
+        self.label = label
+        self.code = code
     }
 }
 
@@ -38,10 +91,28 @@ public struct RecallReveal: Codable, Sendable, Equatable {
     /// Which option was correct, for the shapes that offer options.
     public let answer: Int?
     public let note: String?
+    /// A three-way card's truth (E11): what each program printed, by field.
+    public let results: [String: String]?
+    /// Each typed field's verdict, decided by the sidecar, never by the app.
+    public let fieldCorrect: [String: Bool]?
+
+    public init(
+        cardKey: String, back: String, why: [String], answer: Int?, note: String?,
+        results: [String: String]? = nil, fieldCorrect: [String: Bool]? = nil
+    ) {
+        self.cardKey = cardKey
+        self.back = back
+        self.why = why
+        self.answer = answer
+        self.note = note
+        self.results = results
+        self.fieldCorrect = fieldCorrect
+    }
 
     private enum CodingKeys: String, CodingKey {
         case cardKey = "card_key"
-        case back, why, answer, note
+        case fieldCorrect = "field_correct"
+        case back, why, answer, note, results
     }
 }
 

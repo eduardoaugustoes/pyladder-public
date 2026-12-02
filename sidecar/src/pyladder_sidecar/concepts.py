@@ -13,6 +13,15 @@ A **concept** is a named cluster of atoms teaching one idea (``graphs``,
 * **mastery** — fired when every atom in the concept is past the mastery
   threshold. The durable record that the idea is owned.
 
+A **briefing-only** concept (``"briefing_only": true``, engine item E21) has
+no atoms: a "why this exists" opener such as the history that starts the Hack
+track. Nothing serves it, so its entry fires with the first atom served from
+any concept that lists it, directly or transitively, in
+``prerequisite_concepts`` (before that concept's own entry). It completes,
+recording its mastery event without announcing it, once that briefing has
+been shown and each RECALL card that declares it as its ``concept`` has been
+reviewed at least once.
+
 Both are **once-ever**. A briefing shown twice is not a milestone and an award
 that re-fires is not an achievement, so the store enforces it in the schema
 rather than trusting callers to check first.
@@ -58,9 +67,24 @@ class Concept:
     rides on the entry briefing; a habit is named only after a failed attempt
     that shows it. Python concepts omit both.
 
+    A habit may name ``atoms``, some of its concept's own atoms: it is then
+    matched only on those atoms' answers (:func:`habits_for`). That scopes a note
+    whose shape is the right answer to another atom of the concept (a by-value
+    foreach that appends is correct in one atom and the Python habit in the
+    next).
+
     ``php_contrast`` (``{php, false_friend}``) is the same for a Hack concept,
     taught to someone who knows PHP too (engine item E16); a habit with
     ``"from": "php"`` is a PHP habit, and the grade reply says so.
+
+    ``prerequisite_concepts`` are the concepts this one leans on. Only
+    briefing-only ones (``briefing_only``, E21: no atoms) change what is
+    served: their briefing fires before this concept's first atom.
+
+    ``transfer_class`` (``T``, ``F``, ``N`` or ``X``, engine item E13) says how
+    far the Python habit carries; an ``F``, ``N`` or ``X`` concept names
+    ``pre_read``, the id of one predict card of its own, served before its
+    first atom (:meth:`ConceptTracker.pre_read_due`). Python concepts omit both.
     """
 
     key: str
@@ -72,6 +96,17 @@ class Concept:
     python_contrast: dict | None = None
     php_contrast: dict | None = None
     habits: list[dict] = field(default_factory=list)
+    prerequisite_concepts: list[str] = field(default_factory=list)
+    briefing_only: bool = False
+    transfer_class: str | None = None
+    pre_read: str | None = None
+
+
+def habits_for(habits: list[dict], atom_id: int) -> list[dict]:
+    """The habits that may name a failed answer to ``atom_id``: every habit
+    with no ``atoms`` list, and those whose list holds the atom."""
+    return [habit for habit in habits
+            if not isinstance(habit.get("atoms"), list) or atom_id in habit["atoms"]]
 
 
 def _find_concepts_path() -> Path:
@@ -95,6 +130,10 @@ def load_concepts(path: Path | None = None) -> list[Concept]:
             python_contrast=c.get("python_contrast"),
             php_contrast=c.get("php_contrast"),
             habits=list(c.get("habits", [])),
+            prerequisite_concepts=list(c.get("prerequisite_concepts", [])),
+            briefing_only=bool(c.get("briefing_only", False)),
+            transfer_class=c.get("transfer_class"),
+            pre_read=c.get("pre_read"),
         )
         for c in data["concepts"]
     ]
@@ -206,10 +245,16 @@ class ConceptTracker:
         exercise_db: ExerciseDB,
         store: ConceptStore,
         concepts: list[Concept],
+        cards_by_concept: dict[str, list[str]] | None = None,
     ) -> None:
+        """``cards_by_concept`` maps a concept key to the keys of the RECALL
+        cards that declare it; a briefing-only concept completes once each has
+        been reviewed."""
         self.exercise_db = exercise_db
         self.store = store
         self.concepts = concepts
+        self.cards_by_concept = cards_by_concept or {}
+        self._by_key = {concept.key: concept for concept in concepts}
         # An atom belongs to at most one concept (see concept-network-spec), so a
         # flat index is enough and ambiguity is impossible by construction.
         self._by_atom: dict[int, Concept] = {
@@ -233,6 +278,65 @@ class ConceptTracker:
         if not self.store.record(concept.key, ENTRY, ts):
             return None
         return ConceptEvent(concept_key=concept.key, kind=ENTRY, ts=ts)
+
+    def briefings_due(self, atom_id: int, now: datetime) -> list[ConceptEvent]:
+        """Fire every unread briefing-only concept ``atom_id``'s concept leans on.
+
+        In ladder (file) order, and before the concept's own entry: a briefing
+        that is a prerequisite is read before anything that depends on it.
+        """
+        concept = self._by_atom.get(atom_id)
+        if concept is None:
+            return []
+        needed = self._briefing_prerequisites(concept)
+        ts = now.isoformat()
+        return [
+            ConceptEvent(concept_key=c.key, kind=ENTRY, ts=ts)
+            for c in self.concepts
+            if c.key in needed and self.store.record(c.key, ENTRY, ts)
+        ]
+
+    def pre_read_due(self, atom_id: int) -> Concept | None:
+        """The concept whose pre-read card is owed before ``atom_id`` (E13), if any.
+
+        Owed while no atom of the concept has been reviewed: a predict card
+        comes before writing, and once the learner has written one, predicting
+        first is no longer possible. Not once-ever like a briefing, so an app
+        closed before the card was answered shows it again; the caller drops it
+        once the card itself has a review.
+        """
+        concept = self._by_atom.get(atom_id)
+        if concept is None or concept.pre_read is None:
+            return None
+        if any(self._is_reviewed(member) for member in concept.atoms):
+            return None
+        return concept
+
+    def _is_reviewed(self, atom_id: int) -> bool:
+        state = self.exercise_db.get_memory_state(atom_id)
+        return state is not None and state.last_review is not None
+
+    def _briefing_prerequisites(self, concept: Concept) -> set[str]:
+        found: set[str] = set()
+        seen = {concept.key}
+        pending = list(concept.prerequisite_concepts)
+        while pending:
+            key = pending.pop()
+            if key in seen or key not in self._by_key:
+                continue
+            seen.add(key)
+            prerequisite = self._by_key[key]
+            if prerequisite.briefing_only:
+                found.add(key)
+            pending.extend(prerequisite.prerequisite_concepts)
+        return found
+
+    def briefing_complete(self, concept: Concept) -> bool:
+        """A briefing-only concept is done once read and each of its cards reviewed."""
+        return self.store.has_fired(concept.key, ENTRY) and all(
+            self.exercise_db.list_card_reviews(card_key)
+            for card_key in self.cards_by_concept.get(concept.key, [])
+        )
 
     def check_mastery(
         self, now: datetime, triggered_by: int | None = None
@@ -258,6 +362,11 @@ class ConceptTracker:
         ts = now.isoformat()
         for concept in self.concepts:
             if self.store.has_fired(concept.key, MASTERY):
+                continue
+            if concept.briefing_only:
+                # No atom finishes it, so it is recorded, never announced.
+                if self.briefing_complete(concept):
+                    self.store.record(concept.key, MASTERY, ts)
                 continue
             if not concept.atoms:
                 continue

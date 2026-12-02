@@ -500,29 +500,44 @@ public actor SidecarClient: Sidecar {
             front: value["front"].stringValue ?? "",
             options: (value["options"].arrayValue ?? []).compactMap(\.stringValue),
             blank: value["blank"].stringValue,
-            tags: (value["tags"].arrayValue ?? []).compactMap(\.stringValue)
+            tags: (value["tags"].arrayValue ?? []).compactMap(\.stringValue),
+            runs: (value["runs"].arrayValue ?? []).compactMap { run in
+                guard let field = run["field"].stringValue, let code = run["code"].stringValue
+                else { return nil }
+                return RecallRun(field: field, label: run["label"].stringValue ?? field, code: code)
+            }
         )
     }
 
-    public func recallReveal(cardKey: String) async throws -> RecallReveal {
-        let r = try await call("recall_reveal", params: ["card_key": .string(cardKey)])
+    public func recallReveal(cardKey: String, typed: [String: String]?) async throws -> RecallReveal {
+        var params: [String: JSONValue] = ["card_key": .string(cardKey)]
+        if let typed { params["typed"] = Self.typedValue(typed) }
+        let r = try await call("recall_reveal", params: params)
         return RecallReveal(
             cardKey: r["card_key"].stringValue ?? cardKey,
             back: r["back"].stringValue ?? "",
             why: (r["why"].arrayValue ?? []).compactMap(\.stringValue),
             answer: r["answer"].intValue,
-            note: r["note"].stringValue
+            note: r["note"].stringValue,
+            results: r["results"].objectValue?.compactMapValues(\.stringValue),
+            fieldCorrect: r["field_correct"].objectValue?.compactMapValues(\.boolValue)
         )
     }
 
+    private static func typedValue(_ typed: [String: String]) -> JSONValue {
+        .object(typed.mapValues { .string($0) })
+    }
+
     public func recallReview(
-        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?,
+        typed: [String: String]?
     ) async throws -> RecallReviewResult {
         var params: [String: JSONValue] = [
             "card_key": .string(cardKey),
             "grade": .int(rating.grade),
         ]
         if let chosen { params["chosen"] = .int(chosen) }
+        if let typed { params["typed"] = Self.typedValue(typed) }
         // Omitted when unknown rather than sent as zero: the sidecar rejects a
         // malformed `seconds` before writing anything, and "no timing" is a
         // nullable column, not a review that took no time.
@@ -699,10 +714,17 @@ public actor SidecarClient: Sidecar {
     public func conceptState(now: Date, atomID: Int?) async throws -> ConceptState {
         var params: [String: JSONValue] = ["now": .string(Self.iso8601.string(from: now))]
         if let atomID { params["atom_id"] = .int(atomID) }
-        let r = try await call("concept_state", params: params)
+        return Self.decodeConceptState(try await call("concept_state", params: params))
+    }
+
+    /// Decode a `concept_state` reply. `briefings` and `pre_read` may be absent
+    /// (an older sidecar), which reads as none.
+    static func decodeConceptState(_ r: JSONValue) -> ConceptState {
         let syn = r["synthesis"]
         return ConceptState(
             entry: Self.decodeMilestone(r["entry"]),
+            briefings: (r["briefings"].arrayValue ?? []).compactMap(Self.decodeMilestone),
+            preRead: Self.recallCard(from: r["pre_read"]),
             synthesis: syn["sentence"].stringValue.map { sentence in
                 ConceptSynthesis(
                     pattern: syn["pattern"].stringValue ?? "",

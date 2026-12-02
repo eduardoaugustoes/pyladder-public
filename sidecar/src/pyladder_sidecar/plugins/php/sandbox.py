@@ -119,6 +119,8 @@ def wire_payload(payload: RunPayload) -> dict[str, Any]:
         wire["namespace"] = payload.namespace
     if payload.diagnostics:
         wire["diagnostics"] = True
+    if payload.timing is not None:
+        wire["timing"] = {"new": payload.timing[0], "old": payload.timing[1]}
     return wire
 
 

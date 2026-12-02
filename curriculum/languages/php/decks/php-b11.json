@@ -1,0 +1,500 @@
+{
+  "schema_note": "RECALL deck: reading twins for the Hack stage H0, second half (primitive and special types, nullable types and refinement, as and ?as, invariant, silencing errors, final and abstract final, Hack attributes; concepts 80-86 of the course design, slice B11). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the concept it belongs to. Every Hack snippet's stated output was run on HHVM 6.33.0-dev (hhvm/hhvm:nightly, sha256:54683d5c...8536), and every hh_client report with hh_server --check in the same image.",
+  "deck": "php-b11",
+  "title": "Hack H0: types, refinement, assertions and attributes, predict the output",
+  "sources": [
+    "https://docs.hhvm.com/hack/built-in-types/introduction",
+    "https://docs.hhvm.com/hack/types/type-refinement",
+    "https://docs.hhvm.com/hack/expressions-and-operators/type-assertions",
+    "https://docs.hhvm.com/hack/expressions-and-operators/invariant",
+    "https://docs.hhvm.com/hack/silencing-errors/introduction",
+    "https://docs.hhvm.com/hack/classes/methods-with-predefined-semantics",
+    "https://docs.hhvm.com/hack/attributes/predefined-attributes",
+    "HHVM 6.33.0-dev (hhvm/hhvm:nightly), outputs and hh_client reports checked locally"
+  ],
+  "cards": [
+    {
+      "id": "h0-num-for-int-or-float",
+      "shape": "distinction",
+      "concept": "hack-primitive-and-special-types",
+      "twin_of": "hack-key-param-arraykey",
+      "front": "Hack rejects function avg(): int|float with Parsing[1002]. Which return type fixes it?",
+      "back": "num: an int or a float. arraykey is an int or a string, and mixed is anything, null included. Hack has no union types: int|float in a .hack file is Parsing[1002].",
+      "options": [
+        "num",
+        "mixed",
+        "arraykey"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. num is an int or a float.",
+        "mixed also allows strings and null.",
+        "arraykey is an int or a string."
+      ]
+    },
+    {
+      "id": "h0-arraykey-rejects-float",
+      "shape": "distinction",
+      "concept": "hack-primitive-and-special-types",
+      "twin_of": "hack-key-param-arraykey",
+      "front": "What does hhvm do with label(1.5)?\n\nfunction label(arraykey $k): string {\n  return 'key:'.$k;\n}",
+      "back": "TypeError: Argument 1 passed to label() must be an instance of arraykey, float given. hhvm checks the parameter type at run time; hh_client reports Typing[4110] before that.",
+      "options": [
+        "key:1.5",
+        "TypeError",
+        "key:1"
+      ],
+      "answer": 1,
+      "why": [
+        "A float is not an arraykey.",
+        "Correct. arraykey is an int or a string only.",
+        "hhvm does not convert it."
+      ]
+    },
+    {
+      "id": "h0-never-is-unbound",
+      "shape": "distinction",
+      "concept": "hack-primitive-and-special-types",
+      "twin_of": "hack-noreturn-fail-helper",
+      "front": "A PHP habit in a .hack file. What does hh_client report?\n\nfunction fail(string $m): never {\n  throw new \\Exception($m);\n}",
+      "back": "Unbound name: `never` (Naming[2049]). PHP 8.1 calls it never; Hack's type for a function that never returns is noreturn.",
+      "options": [
+        "No errors!",
+        "Naming[2049]",
+        "Typing[4110]"
+      ],
+      "answer": 1,
+      "why": [
+        "never is not a Hack type.",
+        "Correct. Hack's word is noreturn.",
+        "It is a naming error: the name does not exist."
+      ]
+    },
+    {
+      "id": "h0-void-is-not-noreturn",
+      "shape": "cloze",
+      "concept": "hack-primitive-and-special-types",
+      "twin_of": "hack-noreturn-fail-helper",
+      "front": "fail() always throws but is typed : void, so hh_client reports Typing[4110] at return $s: it still sees ?string.\n\nfunction need(?string $s): string {\n  if ($s === null) {\n    fail('x');\n  }\n  return $s;\n}\n\nTyped : ____ instead, fail() lets the file type check.",
+      "back": "noreturn. Then hh_client knows the call never comes back, so after the if, $s is a string.",
+      "blank": "noreturn"
+    },
+    {
+      "id": "h0-is-string-does-not-refine",
+      "shape": "distinction",
+      "concept": "hack-nullable-and-refinement",
+      "twin_of": "hack-refine-mixed-with-is",
+      "front": "hhvm runs this file. What does hh_client report?\n\nfunction len(mixed $x): int {\n  if (is_string($x)) {\n    return \\strlen($x);\n  }\n  return -1;\n}",
+      "back": "Invalid argument (Typing[4110]): Expected string, But got mixed. On HHVM 6.33 is_string does not refine; write if ($x is string).",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "is_string does not refine for hh_client.",
+        "Correct. $x is still mixed at the strlen call.",
+        "is_string exists; the error is a type error."
+      ]
+    },
+    {
+      "id": "h0-is-refines-inside-block",
+      "shape": "distinction",
+      "concept": "hack-nullable-and-refinement",
+      "twin_of": "hack-refine-mixed-with-is",
+      "front": "Inside the if block, which type does hh_client give $x?\n\nfunction bump(mixed $x): int {\n  if ($x is int) {\n    return $x + 1;\n  }\n  return 0;\n}",
+      "back": "int. is refines: inside the block $x is an int, so $x + 1 type checks (No errors!).",
+      "options": [
+        "int",
+        "mixed",
+        "?int"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The is test refined it.",
+        "Outside the block it is still mixed.",
+        "is int is false for null."
+      ]
+    },
+    {
+      "id": "h0-falsy-zero-nullable",
+      "shape": "distinction",
+      "concept": "hack-nullable-and-refinement",
+      "twin_of": "hack-refine-nullable-early-return",
+      "front": "What does show(0) return?\n\nfunction show(?int $n): string {\n  if (!$n) {\n    return 'none';\n  }\n  return 'qty: '.$n;\n}",
+      "back": "none. !$n is true for null and for 0. hh_client accepts it, but to keep a real 0, test $n === null.",
+      "options": [
+        "qty: 0",
+        "none",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "That needs $n === null.",
+        "Correct. 0 is falsy, so it takes the null branch.",
+        "0 is a valid ?int."
+      ]
+    },
+    {
+      "id": "h0-method-on-nullable",
+      "shape": "distinction",
+      "concept": "hack-nullable-and-refinement",
+      "twin_of": "hack-refine-nullable-early-return",
+      "front": "What does hh_client report?\n\nfunction hi(?User $u): string {\n  return $u->name();\n}",
+      "back": "You are trying to access the method `name` but this object can be null (Typing[4064]). At run time, hi(null) throws BadMethodCallException.",
+      "options": [
+        "Naming[2049]",
+        "No errors!",
+        "Typing[4064]"
+      ],
+      "answer": 2,
+      "why": [
+        "User exists; the problem is the null.",
+        "A ?User must be checked first.",
+        "Correct. Return early on null, then call."
+      ]
+    },
+    {
+      "id": "h0-as-throws-on-string",
+      "shape": "distinction",
+      "concept": "hack-as-assertions",
+      "twin_of": "hack-as-int-asserts",
+      "front": "What does ('42' as int) do in Hack?",
+      "back": "It throws TypeAssertionException: Expected int, got string. as checks the type; it never converts.",
+      "options": [
+        "gives 42",
+        "throws",
+        "gives null"
+      ],
+      "answer": 1,
+      "why": [
+        "That is what (int) does.",
+        "Correct. A string is not an int.",
+        "That is what ?as does."
+      ]
+    },
+    {
+      "id": "h0-cast-converts",
+      "shape": "distinction",
+      "concept": "hack-as-assertions",
+      "twin_of": "hack-as-int-asserts",
+      "front": "What is (int)'abc' in Hack?",
+      "back": "0. A cast converts and never fails: (int)'12' is 12 and (int)'abc' is 0. Use as to check instead.",
+      "options": [
+        "throws",
+        "null",
+        "0"
+      ],
+      "answer": 2,
+      "why": [
+        "Only as throws.",
+        "Only ?as gives null.",
+        "Correct. A cast converts silently."
+      ]
+    },
+    {
+      "id": "h0-nullable-as-default",
+      "shape": "distinction",
+      "concept": "hack-as-assertions",
+      "twin_of": "hack-nullable-as-default",
+      "front": "What is $page?\n\n$v = '12';\n$page = $v ?as int ?? 5;",
+      "back": "5. '12' is a string, so $v ?as int is null, and ?? gives the default. ?as does not convert.",
+      "options": [
+        "12",
+        "5",
+        "null"
+      ],
+      "answer": 1,
+      "why": [
+        "?as checks; it does not convert.",
+        "Correct. null, then the default.",
+        "?? replaces the null."
+      ]
+    },
+    {
+      "id": "h0-no-assert-in-hack",
+      "shape": "distinction",
+      "concept": "hack-invariant",
+      "twin_of": "hack-invariant-precondition",
+      "front": "A .hack file checks a quantity with PHP's assert function, as a PHP script would. What happens when hhvm runs it?",
+      "back": "Fatal error: Call to undefined function assert(). Hack has no assert, and hh_client reports Naming[2049]. Use invariant, which always runs.",
+      "options": [
+        "it passes",
+        "a Warning",
+        "undefined fn"
+      ],
+      "answer": 2,
+      "why": [
+        "There is no assert to pass.",
+        "It is a fatal error.",
+        "Correct. Use invariant."
+      ]
+    },
+    {
+      "id": "h0-invariant-formats-message",
+      "shape": "distinction",
+      "concept": "hack-invariant",
+      "twin_of": "hack-invariant-precondition",
+      "front": "invariant($qty > 0, 'qty must be positive, got %d', $qty); runs with $qty = -4. How does the exception's message end?",
+      "back": "got -4. invariant fills the format like sprintf and throws HH\\InvariantException.",
+      "options": [
+        "got -4",
+        "got %d",
+        "got $qty"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. %d is replaced by $qty.",
+        "The format is filled in.",
+        "The format uses %d, not interpolation."
+      ]
+    },
+    {
+      "id": "h0-invariant-refines",
+      "shape": "distinction",
+      "concept": "hack-invariant",
+      "twin_of": "hack-invariant-refines-nullable",
+      "front": "What does hh_client report?\n\nfunction low(?string $e): string {\n  invariant($e !== null, 'email is required');\n  return \\strtolower($e);\n}",
+      "back": "No errors!. After invariant($e !== null, ...), $e is a string, as after an if that throws.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Typing[4064]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. invariant refined $e to string.",
+        "The invariant removed null.",
+        "There is no method call here."
+      ]
+    },
+    {
+      "id": "h0-fixme-needs-hhconfig",
+      "shape": "cloze",
+      "concept": "hack-silencing-errors",
+      "twin_of": "hack-fixme-right-code",
+      "front": "A FIXME code is accepted only when .hhconfig lists it, as in ____ = 4110.",
+      "back": "allowed_fixme_codes_strict. Otherwise hh_client reports the comment itself: You cannot use `HH_FIXME` or `HH_IGNORE_ERROR` comments to suppress error 4110 (Typing[4110]).",
+      "blank": "allowed_fixme_codes_strict"
+    },
+    {
+      "id": "h0-type-ignore-is-a-comment",
+      "shape": "distinction",
+      "concept": "hack-silencing-errors",
+      "twin_of": "hack-fixme-right-code",
+      "front": "What does hh_client report?\n\nfunction half(int $cents): int {\n  return $cents / 2; // type: ignore\n}",
+      "back": "Invalid return type (Typing[4110]). // type: ignore is an ordinary comment in Hack; only HH_FIXME[4110] or HH_IGNORE_ERROR[4110] on the line before silences it.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "Hack does not read type: ignore.",
+        "Correct. The error stands.",
+        "A // comment parses fine."
+      ]
+    },
+    {
+      "id": "h0-fixme-does-not-fix-runtime",
+      "shape": "distinction",
+      "concept": "hack-silencing-errors",
+      "twin_of": "hack-remove-fixme-fix-error",
+      "front": "hh_client says No errors! for this file. What does hhvm do with half(7)?\n\nfunction half(int $cents): int {\n  /* HH_FIXME[4110] even amounts */\n  return $cents / 2;\n}",
+      "back": "TypeError: Value returned from function half() must be of type int, float given. A FIXME quiets hh_client, not hhvm.",
+      "options": [
+        "returns 3",
+        "TypeError",
+        "returns 3.5"
+      ],
+      "answer": 1,
+      "why": [
+        "/ gives 3.5; nothing rounds it.",
+        "Correct. hhvm checks an int return type.",
+        "hhvm checks an int return type."
+      ]
+    },
+    {
+      "id": "h0-stale-fixme-is-silent",
+      "shape": "distinction",
+      "concept": "hack-silencing-errors",
+      "twin_of": "hack-remove-fixme-fix-error",
+      "front": "A /* HH_FIXME[4110] */ sits above a line that no longer has an error. What does hh_client report?",
+      "back": "No errors!. An unused FIXME is not reported, so remove it yourself when you fix the error.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "a warning"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Stale FIXMEs stay silent.",
+        "There is no error left to report.",
+        "hh_client gives no warning for it."
+      ]
+    },
+    {
+      "id": "h0-new-abstract-final",
+      "shape": "cloze",
+      "concept": "hack-final-and-abstract-final",
+      "twin_of": "hack-abstract-final-utility",
+      "front": "new StrUtil() on an abstract final class StrUtil: hh_client reports `StrUtil` is ____ (Typing[4002]).",
+      "back": "uninstantiable. hhvm stops with Fatal error: Cannot instantiate abstract class StrUtil.",
+      "blank": "uninstantiable"
+    },
+    {
+      "id": "h0-abstract-final-no-instance",
+      "shape": "distinction",
+      "concept": "hack-final-and-abstract-final",
+      "twin_of": "hack-abstract-final-utility",
+      "front": "What does hh_client report?\n\nabstract final class U {\n  public function f(): void {}\n}",
+      "back": "Abstract final classes cannot have nonstatic methods or constructors (NastCheck[3074]).",
+      "options": [
+        "No errors!",
+        "NastCheck[3074]",
+        "Typing[4002]"
+      ],
+      "answer": 1,
+      "why": [
+        "An instance method is not allowed.",
+        "Correct. Only static methods.",
+        "4002 is for new on the class."
+      ]
+    },
+    {
+      "id": "h0-extend-final",
+      "shape": "distinction",
+      "concept": "hack-final-and-abstract-final",
+      "twin_of": "hack-final-then-compose",
+      "front": "What does hh_client report?\n\nfinal class Money {}\n\nclass Sale extends Money {}",
+      "back": "You cannot extend final class `Money` (Typing[4035]). hhvm refuses it too: Class Sale may not inherit from final class (Money).",
+      "options": [
+        "Typing[4035]",
+        "No errors!",
+        "Typing[4002]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Hold a Money instead.",
+        "A final class cannot be extended.",
+        "4002 is for new on an uninstantiable class."
+      ]
+    },
+    {
+      "id": "h0-override-syntax",
+      "shape": "distinction",
+      "concept": "hack-attributes",
+      "twin_of": "hack-override-attribute",
+      "front": "Which line marks an overriding method in Hack?",
+      "back": "<<__Override>>. #[\\Override] is PHP 8.3's form; in Hack the # is Parsing[1002].",
+      "options": [
+        "<<__Override>>",
+        "#[\\Override]",
+        "@Override"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. hh_client checks the parent has it.",
+        "PHP's form; a parse error in Hack.",
+        "Java's annotation."
+      ]
+    },
+    {
+      "id": "h0-override-checked-by-hh-client",
+      "shape": "distinction",
+      "concept": "hack-attributes",
+      "twin_of": "hack-override-attribute",
+      "front": "hhvm accepts this code: (new Sale())->price() returns 8. What does hh_client report?\n\nclass Base {\n  public function cost(): int {\n    return 10;\n  }\n}\n\nfinal class Sale extends Base {\n  <<__Override>>\n  public function price(): int {\n    return 8;\n  }\n}",
+      "back": "`Sale` has no parent class with a method `price` to override (Typing[4087]). hhvm does not check __Override; hh_client does.",
+      "options": [
+        "No errors!",
+        "Naming[2049]",
+        "Typing[4087]"
+      ],
+      "answer": 2,
+      "why": [
+        "The parent has cost, not price.",
+        "Every name resolves.",
+        "Correct. Only the typechecker checks it."
+      ]
+    },
+    {
+      "id": "h0-memoize-runs-once",
+      "shape": "distinction",
+      "concept": "hack-attributes",
+      "twin_of": "hack-override-attribute",
+      "front": "Calls::$count starts at 0. After square(4), square(4), square(5), what is it?\n\n<<__Memoize>>\nfunction square(int $n): int {\n  Calls::$count++;\n  return $n * $n;\n}",
+      "back": "2. <<__Memoize>> caches the result for each argument list, so the second square(4) does not run the body.",
+      "options": [
+        "1",
+        "3",
+        "2"
+      ],
+      "answer": 2,
+      "why": [
+        "square(5) is a new argument.",
+        "The repeat call is cached.",
+        "Correct. Once for 4, once for 5."
+      ]
+    },
+    {
+      "id": "h0-deprecated-at-run-time",
+      "shape": "distinction",
+      "concept": "hack-attributes",
+      "twin_of": "hack-override-attribute",
+      "front": "old_name() is marked <<__Deprecated('use new_name() instead')>>. What does hhvm do when it is called?",
+      "back": "It prints Deprecated: old_name: use new_name() instead, then runs the function. hh_client reports Typing[4128] at each call.",
+      "options": [
+        "a Deprecated",
+        "a Fatal error",
+        "nothing extra"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A notice, then the call runs.",
+        "It still runs.",
+        "hhvm prints the message."
+      ]
+    },
+    {
+      "id": "h0-get-attribute-class-null",
+      "shape": "distinction",
+      "concept": "hack-attributes",
+      "twin_of": "hack-user-class-attribute",
+      "front": "Draft has no attributes. What does this give?\n\n(new \\ReflectionClass('Draft'))->getAttributeClass(Owner::class)",
+      "back": "null. getAttributeClass builds the attribute object when the class has it, and gives null otherwise.",
+      "options": [
+        "null",
+        "throws",
+        "false"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. So ?-> or ?? handles it.",
+        "It does not throw.",
+        "It is null, not false."
+      ]
+    },
+    {
+      "id": "h0-attribute-class-null-when-absent",
+      "shape": "distinction",
+      "concept": "hack-attributes",
+      "twin_of": "hack-user-class-attribute",
+      "front": "Draft has no Owner attribute. What does (new \\ReflectionClass('Draft'))->getAttributeClass(Owner::class) give?",
+      "back": "null. getAttributeClass builds the attribute object when the class has one, and gives null when it does not, so ?-> and ?? handle the missing case.",
+      "options": [
+        "null",
+        "an Owner",
+        "throws"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. No attribute, so null.",
+        "Draft has no Owner to build.",
+        "A missing attribute is not an error; nothing throws."
+      ]
+    }
+  ]
+}

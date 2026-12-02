@@ -43,6 +43,12 @@ Check tags (``{"check": <tag>, ...}``), evaluated against the matched node:
 * ``count_at_least {node, count}`` -- at least ``count`` descendants of type
   ``node`` (the node itself not counted).
 * ``comment_exists`` -- the source has a comment.
+* ``argument {index, constraints?}`` -- the call's argument number ``index``
+  (0 first) exists and satisfies every nested constraint, checked against the
+  ``argument`` node (so ``has_child`` reaches its expression):
+  ``implode($parts, "-")`` has a ``variable_name`` in argument 0.
+* ``text_contains {text}`` -- the node's own source text contains ``text``
+  (for a string literal: the format ``"Total: {:.2f}"`` contains ``{``).
 
 Binding concretisation mirrors Python's two layers (:func:`concretize`):
 ``{name}``/``{value}`` placeholders anywhere in the spec are filled, a bare
@@ -54,6 +60,7 @@ placeholder keeping the binding's native type; then a ``node`` spec of type
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Iterator
 from functools import cache
 from typing import Any, ClassVar
@@ -65,11 +72,23 @@ from pyladder_sidecar.plugins.base import ParseError, substitute_placeholders
 
 
 @cache
-def _parser() -> Parser:
+def _language() -> Language:
     # ``language_php_only`` parses PHP with or without a leading ``<?php``:
     # learners type statements, and the full grammar would read a tagless
     # source as inline HTML text.
-    return Parser(Language(tree_sitter_php.language_php_only()))
+    return Language(tree_sitter_php.language_php_only())
+
+
+#: One parser per thread: a tree-sitter parser keeps state while it parses, and
+#: the sweeps grade on several threads at once.
+_parsers = threading.local()
+
+
+def _parser() -> Parser:
+    parser: Parser | None = getattr(_parsers, "parser", None)
+    if parser is None:
+        parser = _parsers.parser = Parser(_language())
+    return parser
 
 
 def parse(source: str) -> Tree:
@@ -200,11 +219,19 @@ def _php_literal(value: Any) -> str:
 
 
 class SpecMatcher:
-    """Interprets one matcher spec against a parsed PHP source."""
+    """Interprets one matcher spec against a parsed PHP source.
 
-    def __init__(self, source: str, tree: Tree) -> None:
+    ``clean_only`` reads a tree that has errors (a Hack answer, whose own
+    syntax tree-sitter-php cannot parse; engine item E16): a ``node`` spec
+    matches only a node whose subtree holds no error, so every token of it is
+    what the learner wrote, and a ``not`` spec fails closed, because what it
+    says is absent may sit inside an ERROR node.
+    """
+
+    def __init__(self, source: str, tree: Tree, *, clean_only: bool = False) -> None:
         self.source = source
         self.tree = tree
+        self.clean_only = clean_only
 
     def matches(self, spec: dict[str, Any] | None) -> bool:
         if not isinstance(spec, dict):
@@ -215,7 +242,9 @@ class SpecMatcher:
     def _match_node(self, spec: dict[str, Any]) -> bool:
         constraints = spec.get("constraints", [])
         return any(
-            node.type == spec.get("node") and self._satisfies_all(node, constraints)
+            node.type == spec.get("node")
+            and not (self.clean_only and node.has_error)
+            and self._satisfies_all(node, constraints)
             for node in walk(self.tree.root_node)
         )
 
@@ -246,6 +275,8 @@ class SpecMatcher:
 
     def _match_not(self, spec: dict[str, Any]) -> bool:
         child = spec.get("child")
+        if self.clean_only and self.tree.root_node.has_error:
+            return False
         return isinstance(child, dict) and not self.matches(child)
 
     def _satisfies_all(self, node: Node, constraints: list[dict[str, Any]]) -> bool:
@@ -308,6 +339,20 @@ class SpecMatcher:
     def _check_comment_exists(self, node: Node, constraint: dict[str, Any]) -> bool:
         return bool(self._comments())
 
+    def _check_argument(self, node: Node, constraint: dict[str, Any]) -> bool:
+        arguments = node.child_by_field_name("arguments")
+        if arguments is None:
+            return False
+        found = [child for child in arguments.named_children if child.type == "argument"]
+        index = constraint.get("index")
+        if not isinstance(index, int) or not 0 <= index < len(found):
+            return False
+        return self._satisfies_all(found[index], constraint.get("constraints", []))
+
+    def _check_text_contains(self, node: Node, constraint: dict[str, Any]) -> bool:
+        wanted = constraint.get("text")
+        return isinstance(wanted, str) and bool(wanted) and wanted in text(node)
+
     _KIND_HANDLERS: ClassVar[dict[str, Callable[[SpecMatcher, dict[str, Any]], bool]]] = {
         "node": _match_node,
         "comment": _match_comment,
@@ -326,4 +371,6 @@ class SpecMatcher:
         "uses_function": _check_uses_function,
         "count_at_least": _check_count_at_least,
         "comment_exists": _check_comment_exists,
+        "argument": _check_argument,
+        "text_contains": _check_text_contains,
     }

@@ -44,6 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _language
 
 from pyladder_sidecar import plugins
+from pyladder_sidecar.rungs import transfer_class_problems
 
 
 def _use(language: _language.Language) -> None:
@@ -134,7 +135,21 @@ def _learning_loop_problems(concept: dict, where: str) -> list[str]:
         origin = habit.get("from", "python")
         if origin not in HABIT_ORIGINS:
             problems.append(f"{label} from must be 'python' or 'php', not {origin!r}")
+        if "atoms" in habit:
+            scope = habit["atoms"]
+            own = set(concept.get("atoms", []))
+            if (not isinstance(scope, list) or not scope
+                    or not all(isinstance(a, int) and not isinstance(a, bool) for a in scope)):
+                problems.append(f"{label} atoms must be a non-empty list of atom ids")
+            elif not set(scope) <= own:
+                problems.append(f"{label} atoms {sorted(set(scope) - own)} are not atoms of this concept")
     return problems
+
+
+def _rung_problems(concept: dict, where: str) -> list[str]:
+    """``transfer_class`` and ``pre_read`` shape (E13); the card itself is
+    ``concept_graph``'s to check, since it reads the decks."""
+    return transfer_class_problems(concept, where)
 
 
 def check(
@@ -165,8 +180,12 @@ def check(
             problems.append(f"{where}: key already used by a merged concept")
         seen_keys.add(key)
 
-        if not concept["atoms"]:
+        # A briefing-only concept (E21) is read, never drilled: it has no atoms.
+        briefing_only = concept.get("briefing_only") is True
+        if not concept["atoms"] and not briefing_only:
             problems.append(f"{where}: claims no atoms")
+        if briefing_only and concept["atoms"]:
+            problems.append(f"{where}: is briefing_only but claims atoms {concept['atoms']}")
         for atom_id in concept["atoms"]:
             if atom_id not in atoms:
                 problems.append(f"{where}: atom A{atom_id} does not exist")
@@ -182,7 +201,12 @@ def check(
 
         for section in entry.get("sections", []):
             code = section.get("code", "")
-            problem = parse_problem(code) if code else None
+            runtime = section.get("runtime")
+            if runtime not in (None, "hhvm"):
+                problems.append(f"{where}: section '{section.get('heading','?')}' runtime "
+                                f"{runtime!r} is not 'hhvm'")
+            # Hack code is not PHP: hhvm decides, when verify_briefings runs it.
+            problem = parse_problem(code) if code and runtime is None else None
             if problem is not None:
                 problems.append(
                     f"{where}: section '{section.get('heading','?')}' code "
@@ -219,6 +243,7 @@ def check(
             problems.append(f"{where}: source url is not a trusted docs host: {url!r}")
 
         problems.extend(_learning_loop_problems(concept, where))
+        problems.extend(_rung_problems(concept, where))
 
         mastery = concept.get("mastery", {})
         for field in ("headline", "earned"):

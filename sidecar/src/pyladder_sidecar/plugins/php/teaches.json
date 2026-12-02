@@ -1,0 +1,575 @@
+{
+  "schema_note": "Which concept teaches each construct, for the ladder check of sidecar/tools/quality_audit.py (closed world: a construct missing here is reported as uncatalogued). Feature strings are documented in plugins/php/audit_ast.php (PHP, php-parser) and plugins/php/patterns.py HACK_RULES (Hack). Bootstrapped 2026-12-01 from the curriculum: a named builtin (fn/class/const/phpunit) is taught by the earliest concept whose prose names it and whose code uses it (else the earliest whose prose names it; a builtin no prose names is left out); a syntax feature by its first user in concept order, with the overrides listed in the PR (=== to php-loose-vs-strict-equality, ternary to php-ternary, arithmetic to php-arithmetic-and-concat, unions to php-type-algebra, \\fn() calls to hack-use-kinds-and-global-calls, invariant to hack-invariant, ...). Edit by hand: to teach a construct, list it under the concept whose prose explains it. Since slice Q2 a construct is credited to the concept whose purpose is to teach it (the design's section 3 `teaches:` line and the concept's title), not to the first concept that happens to use it: preg_match to php-regex, array_map/array_filter/array_reduce to php-array-transform, sort/asort/usort to php-array-sorting, ?: to php-null-coalescing.",
+  "concepts": {
+    "php-tags-and-statements": [
+      "node:Expr_FuncCall",
+      "node:Stmt_Echo"
+    ],
+    "php-dollar-variables": [
+      "node:Expr_Assign"
+    ],
+    "php-constants": [
+      "fn:define",
+      "node:Stmt_Const"
+    ],
+    "php-scalar-types": [
+      "const:PHP_INT_MAX",
+      "fn:get_debug_type",
+      "fn:var_dump",
+      "node:Scalar_Float"
+    ],
+    "php-arithmetic-and-concat": [
+      "fn:intdiv",
+      "fn:round",
+      "node:Expr_AssignOp_Concat",
+      "node:Expr_AssignOp_Minus",
+      "node:Expr_AssignOp_Mul",
+      "node:Expr_AssignOp_Plus",
+      "node:Expr_BinaryOp_Concat",
+      "node:Expr_BinaryOp_Div",
+      "node:Expr_BinaryOp_Minus",
+      "node:Expr_BinaryOp_Mod",
+      "node:Expr_BinaryOp_Mul",
+      "node:Expr_BinaryOp_Plus",
+      "node:Expr_UnaryMinus"
+    ],
+    "php-type-juggling": [
+      "node:Expr_Cast_Int",
+      "node:Expr_Cast_String"
+    ],
+    "php-truthiness-isset-empty": [
+      "node:Expr_BooleanNot",
+      "node:Expr_Cast_Bool",
+      "node:Expr_Empty",
+      "node:Expr_Isset"
+    ],
+    "php-loose-vs-strict-equality": [
+      "fn:in_array",
+      "fn:strpos",
+      "node:Expr_BinaryOp_Equal",
+      "node:Expr_BinaryOp_Identical",
+      "node:Expr_BinaryOp_NotIdentical",
+      "node:Expr_BinaryOp_Spaceship"
+    ],
+    "php-null-coalescing": [
+      "node:Expr_AssignOp_Coalesce",
+      "node:Expr_BinaryOp_Coalesce",
+      "node:Expr_BinaryOp_LogicalOr",
+      "syntax:short-ternary"
+    ],
+    "php-string-quotes-and-interpolation": [
+      "node:Scalar_InterpolatedString"
+    ],
+    "php-heredoc-nowdoc": [
+      "syntax:heredoc",
+      "syntax:nowdoc"
+    ],
+    "php-strings-are-bytes": [
+      "fn:mb_strlen",
+      "fn:mb_strtoupper",
+      "fn:strlen",
+      "fn:strtolower",
+      "fn:strtoupper",
+      "fn:substr",
+      "node:Expr_ArrayDimFetch"
+    ],
+    "php-string-functions": [
+      "fn:explode",
+      "fn:implode",
+      "fn:str_contains",
+      "fn:str_pad",
+      "fn:str_replace",
+      "fn:str_starts_with",
+      "fn:trim"
+    ],
+    "php-sprintf-formats": [
+      "fn:number_format",
+      "fn:printf",
+      "fn:sprintf"
+    ],
+    "php-increment-decrement": [
+      "fn:str_increment",
+      "node:Expr_PostDec",
+      "node:Expr_PostInc",
+      "node:Expr_PreInc"
+    ],
+    "php-if-elseif": [
+      "node:Expr_BinaryOp_BooleanAnd",
+      "node:Expr_BinaryOp_BooleanOr",
+      "node:Expr_BinaryOp_Greater",
+      "node:Expr_BinaryOp_GreaterOrEqual",
+      "node:Expr_BinaryOp_Smaller",
+      "node:Expr_BinaryOp_SmallerOrEqual",
+      "node:Stmt_Else",
+      "node:Stmt_ElseIf",
+      "node:Stmt_If"
+    ],
+    "php-ternary": [
+      "node:Expr_Ternary"
+    ],
+    "php-loops": [
+      "node:Stmt_Break",
+      "node:Stmt_Continue",
+      "node:Stmt_Do",
+      "node:Stmt_For",
+      "node:Stmt_While"
+    ],
+    "php-switch": [
+      "node:Stmt_Switch"
+    ],
+    "php-match": [
+      "node:Expr_Match"
+    ],
+    "php-array-list-basics": [
+      "fn:count",
+      "node:Expr_Array",
+      "syntax:append"
+    ],
+    "php-array-as-ordered-map": [
+      "fn:array_key_exists"
+    ],
+    "php-foreach": [
+      "node:Stmt_Foreach",
+      "syntax:foreach-key"
+    ],
+    "php-array-destructuring": [
+      "node:Expr_List",
+      "syntax:foreach-destructure",
+      "syntax:list()"
+    ],
+    "php-array-keys-and-holes": [
+      "fn:array_values",
+      "node:Stmt_Unset"
+    ],
+    "php-functions-basics": [
+      "node:Stmt_Function",
+      "node:Stmt_Return"
+    ],
+    "php-variable-scope": [
+      "node:Stmt_Global",
+      "node:Stmt_Static"
+    ],
+    "php-type-predicates": [
+      "fn:gettype",
+      "fn:is_int",
+      "fn:is_integer",
+      "fn:is_numeric",
+      "fn:is_string"
+    ],
+    "php-type-declarations": [
+      "node:NullableType",
+      "type:array",
+      "type:bool",
+      "type:float",
+      "type:int",
+      "type:string"
+    ],
+    "php-void-and-mixed": [
+      "type:mixed",
+      "type:void"
+    ],
+    "php-strict-types": [
+      "node:Stmt_Declare",
+      "syntax:declare-strict_types"
+    ],
+    "php-default-and-named-args": [
+      "const:STR_PAD_LEFT",
+      "syntax:default-param",
+      "syntax:named-arg"
+    ],
+    "php-variadics-and-spread": [
+      "syntax:spread-arg",
+      "syntax:spread-array",
+      "syntax:variadic-param"
+    ],
+    "php-references": [
+      "node:Expr_AssignRef",
+      "syntax:by-ref-param",
+      "syntax:foreach-by-ref"
+    ],
+    "php-closures-use": [
+      "node:Expr_Closure",
+      "syntax:use-by-ref"
+    ],
+    "php-arrow-fn": [
+      "node:Expr_ArrowFunction"
+    ],
+    "php-callables": [
+      "fn:call_user_func",
+      "fn:is_callable",
+      "syntax:first-class-callable",
+      "type:callable"
+    ],
+    "php-array-inspection": [
+      "fn:array_is_list",
+      "fn:array_key_first",
+      "fn:array_key_last",
+      "fn:array_keys",
+      "fn:array_search"
+    ],
+    "php-array-transform": [
+      "fn:array_filter",
+      "fn:array_map",
+      "fn:array_reduce"
+    ],
+    "php-array-sorting": [
+      "fn:asort",
+      "fn:krsort",
+      "fn:ksort",
+      "fn:rsort",
+      "fn:sort",
+      "fn:uasort",
+      "fn:usort"
+    ],
+    "php-array-combining": [
+      "fn:array_column",
+      "fn:array_merge",
+      "fn:array_slice",
+      "fn:array_splice"
+    ],
+    "php-regex": [
+      "fn:preg_match",
+      "fn:preg_quote",
+      "fn:preg_replace",
+      "fn:preg_split"
+    ],
+    "php-classes-and-objects": [
+      "node:Expr_Instanceof",
+      "node:Expr_MethodCall",
+      "node:Expr_New",
+      "node:Expr_PropertyFetch",
+      "node:Stmt_Class",
+      "node:Stmt_ClassMethod",
+      "node:Stmt_Property",
+      "syntax:promoted-param"
+    ],
+    "php-value-and-handle-model": [
+      "node:Expr_Clone"
+    ],
+    "php-visibility": [
+      "mod:private",
+      "mod:protected"
+    ],
+    "php-static-and-class-constants": [
+      "mod:static",
+      "node:Expr_ClassConstFetch",
+      "node:Expr_StaticCall",
+      "node:Expr_StaticPropertyFetch",
+      "node:Stmt_ClassConst",
+      "syntax:self::"
+    ],
+    "php-namespaces": [
+      "node:Stmt_Namespace",
+      "node:Stmt_Use",
+      "syntax:fully-qualified-name"
+    ],
+    "php-include-and-autoload": [
+      "fn:spl_autoload_register",
+      "node:Expr_Include"
+    ],
+    "php-nullsafe": [
+      "node:Expr_NullsafeMethodCall",
+      "node:Expr_NullsafePropertyFetch"
+    ],
+    "php-json": [
+      "class:stdClass",
+      "fn:json_decode",
+      "fn:json_encode"
+    ],
+    "php-files-and-streams": [
+      "const:FILE_APPEND",
+      "const:FILE_IGNORE_NEW_LINES",
+      "fn:fclose",
+      "fn:fgets",
+      "fn:file",
+      "fn:file_get_contents",
+      "fn:file_put_contents",
+      "fn:fopen",
+      "fn:sys_get_temp_dir"
+    ],
+    "php-error-output-reading": [
+      "fn:debug_backtrace"
+    ],
+    "php-output-escaping": [
+      "fn:htmlspecialchars",
+      "fn:strip_tags"
+    ],
+    "php-psr4-autoloader": [
+      "fn:file_exists"
+    ],
+    "capstone-php-classloader-psr4": [
+      "fn:basename",
+      "fn:dirname",
+      "fn:scandir",
+      "fn:strrpos",
+      "fn:strtr"
+    ],
+    "php-inheritance-and-abstract": [
+      "mod:abstract",
+      "mod:final",
+      "syntax:parent::"
+    ],
+    "php-interfaces": [
+      "node:Stmt_Interface"
+    ],
+    "php-traits": [
+      "node:Stmt_Trait",
+      "node:Stmt_TraitUse",
+      "node:Stmt_TraitUseAdaptation_Alias",
+      "node:Stmt_TraitUseAdaptation_Precedence"
+    ],
+    "php-late-static-binding": [
+      "syntax:new static",
+      "syntax:static::",
+      "type:self",
+      "type:static"
+    ],
+    "php-magic-methods": [
+      "fn:serialize",
+      "fn:unserialize"
+    ],
+    "php-anonymous-classes": [
+      "fn:get_class"
+    ],
+    "php-object-callables": [
+      "syntax:Name::class"
+    ],
+    "php-closure-binding": [
+      "class:Closure",
+      "syntax:static-closure"
+    ],
+    "php-exceptions": [
+      "class:DivisionByZeroError",
+      "class:Error",
+      "class:Exception",
+      "class:InvalidArgumentException",
+      "class:RuntimeException",
+      "class:Throwable",
+      "class:TypeError",
+      "node:Expr_Throw",
+      "node:Stmt_Finally",
+      "node:Stmt_TryCatch",
+      "syntax:catch-without-variable",
+      "syntax:multi-catch"
+    ],
+    "php-attributes": [
+      "class:Attribute",
+      "class:NoDiscard",
+      "class:Override",
+      "class:ReflectionMethod",
+      "node:Attribute"
+    ],
+    "php-phpunit-first-test": [
+      "fn:assert",
+      "phpunit:assertSame"
+    ],
+    "php-phpunit-assertions": [
+      "phpunit:assertCount",
+      "phpunit:assertEqualsWithDelta",
+      "phpunit:assertFalse",
+      "phpunit:assertTrue"
+    ],
+    "capstone-php-laravel-pipeline": [
+      "fn:array_reverse"
+    ],
+    "meta-php-hack-history-briefing": [
+      "syntax:array()"
+    ],
+    "hack-files-and-entrypoint": [
+      "hack:entrypoint"
+    ],
+    "hack-use-kinds-and-global-calls": [
+      "hack:global-call",
+      "hack:use-kind",
+      "hack:use-namespace"
+    ],
+    "hack-primitive-and-special-types": [
+      "hack:special-type"
+    ],
+    "hack-nullable-and-refinement": [
+      "hack:is"
+    ],
+    "hack-as-assertions": [
+      "hack:?as",
+      "hack:as"
+    ],
+    "hack-invariant": [
+      "hack:invariant"
+    ],
+    "hack-silencing-errors": [
+      "hack:fixme"
+    ],
+    "hack-final-and-abstract-final": [
+      "hack:abstract-final"
+    ],
+    "hack-attributes": [
+      "hack:attribute"
+    ],
+    "hack-vec": [
+      "class:OutOfBoundsException",
+      "hack:idx",
+      "hack:vec"
+    ],
+    "hack-dict": [
+      "hack:dict"
+    ],
+    "hack-keyset": [
+      "fn:array_flip",
+      "fn:array_unique",
+      "hack:keyset"
+    ],
+    "hack-legacy-collections": [
+      "hack:legacy-collection"
+    ],
+    "hack-tuples": [
+      "hack:tuple"
+    ],
+    "hack-legacy-array-types": [
+      "hack:legacy-array-type"
+    ],
+    "hack-lambdas": [
+      "hack:lambda"
+    ],
+    "hack-function-references": [
+      "hack:function-reference"
+    ],
+    "hack-inout": [
+      "hack:inout"
+    ],
+    "hack-named-parameters": [
+      "hack:named-param"
+    ],
+    "php-asymmetric-visibility": [
+      "mod:private(set)",
+      "mod:protected(set)"
+    ],
+    "php-readonly": [
+      "mod:readonly"
+    ],
+    "php-immutable-withers": [
+      "fn:clone"
+    ],
+    "php-enums": [
+      "node:Stmt_Enum",
+      "node:Stmt_EnumCase",
+      "syntax:backed-enum"
+    ],
+    "php-enums-as-objects": [
+      "class:JsonException",
+      "const:JSON_THROW_ON_ERROR"
+    ],
+    "php-phpunit-exceptions-and-fixtures": [
+      "phpunit:expectException"
+    ],
+    "php-datetime": [
+      "class:DateTime",
+      "class:DateTimeImmutable",
+      "class:DateTimeZone",
+      "fn:date_default_timezone_get"
+    ],
+    "php-error-plumbing": [
+      "class:ErrorException",
+      "fn:error_reporting",
+      "fn:register_shutdown_function",
+      "fn:restore_error_handler",
+      "fn:set_error_handler",
+      "node:Expr_BinaryOp_BitwiseAnd",
+      "node:Expr_ErrorSuppress",
+      "node:Expr_Eval"
+    ],
+    "php-exception-design": [
+      "class:LogicException",
+      "class:UnexpectedValueException"
+    ],
+    "php-generators": [
+      "class:Generator",
+      "fn:iterator_to_array",
+      "node:Expr_Yield",
+      "node:Expr_YieldFrom"
+    ],
+    "php-iterators-and-arrayaccess": [
+      "class:ArrayAccess",
+      "class:Countable",
+      "class:IteratorAggregate",
+      "type:iterable"
+    ],
+    "php-numeric-edges": [
+      "class:ArithmeticError",
+      "const:PHP_INT_MIN",
+      "fn:fdiv",
+      "fn:is_nan"
+    ],
+    "php-type-algebra": [
+      "class:ArrayObject",
+      "class:Traversable",
+      "node:IntersectionType",
+      "node:UnionType",
+      "type:never",
+      "type:null"
+    ],
+    "php-coercion-rules": [
+      "node:Expr_Cast_Double"
+    ],
+    "capstone-php-symfony-event-dispatcher": [
+      "syntax:$expr::class",
+      "type:object"
+    ],
+    "php-string-number-comparison": [
+      "fn:strcmp"
+    ],
+    "php-copy-on-write-cost": [
+      "fn:memory_get_usage",
+      "fn:range"
+    ],
+    "php-lazy-pipelines": [
+      "fn:memory_get_peak_usage",
+      "fn:memory_reset_peak_usage"
+    ],
+    "php-request-lifecycle-shared-nothing": [
+      "const:PHP_BINARY",
+      "fn:escapeshellarg",
+      "fn:shell_exec"
+    ],
+    "hack-shapes": [
+      "hack:shape"
+    ],
+    "hack-hsl-regex": [
+      "hack:regex"
+    ],
+    "hack-type-aliases-and-newtype": [
+      "hack:newtype",
+      "hack:type-alias"
+    ],
+    "hack-type-constants": [
+      "hack:type-constant"
+    ],
+    "hack-variance": [
+      "hack:variance"
+    ],
+    "hack-reified-generics": [
+      "hack:reify"
+    ],
+    "hack-dynamic": [
+      "hack:dynamic"
+    ],
+    "hack-like-and-soft-types": [
+      "hack:soft"
+    ],
+    "hack-nullthrows-invariant-unsafe-cast": [
+      "hack:unsafe-cast"
+    ]
+  },
+  "previews": {
+    "note": "A preview: a concept whose prose explains a construct before the concept that owns it, because the design prescribes it there. The ladder accepts the construct in the preview concept and in every concept whose prerequisite closure holds it. Each entry cites the design. Do not add one to silence a finding: a construct the concept's prose does not explain is a real ordering defect.",
+    "php-loose-vs-strict-equality": {
+      "node:Expr_Array": "design 3.0.2 note on #9: the shipped atoms of #9 and #11 use array literals before P4, a documented exception; #9's briefing gives a one-line array-literal preview (section 3: 'A list is written [\"10\", \"20\"]; arrays get their own stage later')."
+    },
+    "hack-runtime-type-enforcement": {
+      "hack:soft": "slice B17, section 'is checks the outer type only' explains <<__Soft>> (HHVM warns instead of throwing TypeError) and card h3-soft-warns asks it; hack-like-and-soft-types (B19) then teaches soft types in full. The ladder saw hack:soft only from the B19 review (finding 8)."
+    },
+    "php-string-quotes-and-interpolation": {
+      "node:Expr_Array": "design 3.0.2 note on #9 and #11 (shipped atom 27 reads an array key inside a string); section 3 explains ['city' => 'Lisbon'] before the array stage.",
+      "node:Expr_ArrayDimFetch": "design 3.0.2 (shipped atom 27, card array-key-without-quotes); section 3 explains that $row['city'] reads a key, and how to write it inside double quotes."
+    }
+  }
+}

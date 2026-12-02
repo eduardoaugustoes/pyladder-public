@@ -69,6 +69,11 @@ class Card:
     # The rule of the write atom this card is the reading twin of (spec §6
     # step 4). ``recall_next`` holds a twin back until that atom has passed.
     twin_of: str | None = None
+    # The concept the card belongs to. A briefing-only concept (E21) completes
+    # once each card that names it has been reviewed.
+    concept: str | None = None
+    # A three-way card's programs (E11), as (field, code) pairs in field order.
+    runs: tuple[tuple[str, str], ...] = ()
 
     @property
     def card_key(self) -> str:
@@ -96,6 +101,8 @@ class Card:
             tags=tuple(raw.get("tags", ())),
             note=raw.get("note"),
             twin_of=raw.get("twin_of"),
+            concept=raw.get("concept"),
+            runs=tuple((field, code) for field, code in (raw.get("runs") or {}).items()),
         )
 
 

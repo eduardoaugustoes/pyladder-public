@@ -1,0 +1,111 @@
+{
+ "schema_note": "Red proofs for tools/quality_audit.py, from the hostile reviews B10-B16: each atom is the version the review read (B15 from its review scratch copy, B16 from the pre-fix build, older ones from git history), and each answer is the reviewer's own probe file. Regenerate by hand only.",
+ "cases": [
+  {
+   "review": "B15 #2: 266 bans if, ternary and match but not switch",
+   "atom": {
+    "id": 266,
+    "rule": "catch-division-by-zero",
+    "grader_type": "run",
+    "name_pool": [
+     "share",
+     "per_part",
+     "split_evenly",
+     "each_gets"
+    ],
+    "value_pool": [
+     7,
+     9,
+     12,
+     40
+    ],
+    "difficulty": 3,
+    "ladder_order": 26600,
+    "prerequisites": [
+     164
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "Write `{name}(int $total, int $parts): int` that returns `intdiv($total, $parts)`, or 0 when `$parts` is 0. Let PHP fail and catch the error it throws; do not test `$parts` yourself (no `if`, ternary or `match`).",
+    "run_spec": {
+     "namespace": false,
+     "setup": [],
+     "checks": [
+      "assert({name}({value}, 2) === intdiv({value}, 2) && {name}({value}, 0) === 0);",
+      "assert({name}(-7, 2) === -3 && {name}(0, 0) === 0 && {name}(10, 5) === 2);",
+      "assert(Pyladder::uses('Stmt\\\\TryCatch', fn($t) => Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'intdiv', $t->stmts) && Pyladder::uses('Stmt\\\\Catch_', fn($c) => array_intersect(['divisionbyzeroerror', 'arithmeticerror'], array_map(fn($n) => $n->toLowerString(), $c->types)) !== [], $t->catches)));",
+      "assert(!Pyladder::uses('Stmt\\\\If_') && !Pyladder::uses('Expr\\\\Ternary') && !Pyladder::uses('Expr\\\\Match_') && !Pyladder::uses('Expr\\\\BinaryOp\\\\BooleanAnd') && !Pyladder::uses('Expr\\\\BinaryOp\\\\BooleanOr') && !Pyladder::uses('Expr\\\\BinaryOp\\\\LogicalAnd') && !Pyladder::uses('Expr\\\\BinaryOp\\\\LogicalOr'));"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Correctness & Testing",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(int $total, int $parts): int {\n    try {\n        return intdiv($total, $parts);\n    } catch (DivisionByZeroError $e) {\n        return 0;\n    }\n}\n",
+     "wrong": "function {name}(int $total, int $parts): int {\n    try {\n        return intdiv($total, $parts);\n    } catch (ZeroDivisionError $e) {\n        return 0;\n    }\n}\n"
+    }
+   },
+   "expect": "ban-gap",
+   "cheat": "function {name}(int $total, int $parts): int {\n    switch ($parts) {\n        case 0:\n            return 0;\n    }\n    try {\n        return intdiv($total, $parts);\n    } catch (DivisionByZeroError $e) {\n        return 0;\n    }\n}\n"
+  },
+  {
+   "review": "B15 #2 fixed: 266 after the review bans switch too",
+   "atom": {
+    "id": 266,
+    "run_spec": {
+     "namespace": false,
+     "setup": [],
+     "checks": [
+      "assert({name}({value}, 2) === intdiv({value}, 2) && {name}({value}, 0) === 0);",
+      "assert({name}(-7, 2) === -3 && {name}(0, 0) === 0 && {name}(10, 5) === 2);",
+      "assert(Pyladder::uses('Stmt\\\\TryCatch', fn($t) => Pyladder::uses('Expr\\\\FuncCall', fn($c) => $c->name instanceof PhpParser\\Node\\Name && $c->name->toLowerString() === 'intdiv', $t->stmts) && Pyladder::uses('Stmt\\\\Catch_', fn($c) => array_intersect(['divisionbyzeroerror', 'arithmeticerror', 'error', 'throwable'], array_map(fn($n) => $n->toLowerString(), $c->types)) !== [], $t->catches)));",
+      "assert(!Pyladder::uses('Stmt\\\\If_') && !Pyladder::uses('Expr\\\\Ternary') && !Pyladder::uses('Expr\\\\Match_') && !Pyladder::uses('Expr\\\\BinaryOp\\\\BooleanAnd') && !Pyladder::uses('Expr\\\\BinaryOp\\\\BooleanOr') && !Pyladder::uses('Expr\\\\BinaryOp\\\\LogicalAnd') && !Pyladder::uses('Expr\\\\BinaryOp\\\\LogicalOr') && !Pyladder::uses('Stmt\\\\Switch_') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Coalesce') && !Pyladder::uses('Expr\\\\AssignOp\\\\Coalesce') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Equal') && !Pyladder::uses('Expr\\\\BinaryOp\\\\NotEqual') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Identical') && !Pyladder::uses('Expr\\\\BinaryOp\\\\NotIdentical') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Smaller') && !Pyladder::uses('Expr\\\\BinaryOp\\\\SmallerOrEqual') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Greater') && !Pyladder::uses('Expr\\\\BinaryOp\\\\GreaterOrEqual') && !Pyladder::uses('Expr\\\\BinaryOp\\\\Spaceship'));"
+     ]
+    },
+    "prompt_template": "Write `{name}(int $total, int $parts): int` that returns `intdiv($total, $parts)`, or 0 when `$parts` is 0. Let PHP fail and catch the error it throws; do not test `$parts` yourself (no `if`, ternary, `match`, `switch`, `??` or comparison)."
+   },
+   "expect": null
+  },
+  {
+   "review": "found by this tool on B16 (pre-fix): 297 checks one fixed set of calls",
+   "atom": {
+    "id": 297,
+    "rule": "fix-string-zero-counts-as-filled",
+    "grader_type": "run",
+    "name_pool": [
+     "is_filled",
+     "was_entered",
+     "has_input",
+     "filled_in"
+    ],
+    "value_pool": [
+     "0",
+     "00",
+     "no",
+     "0.0"
+    ],
+    "difficulty": 5,
+    "ladder_order": 29700,
+    "prerequisites": [
+     287
+    ],
+    "ast_matcher_spec": {},
+    "prompt_template": "A form field holds what the user typed. A Python developer wrote this to say whether anything was typed, as `bool(field)` does in Python, where `\"0\"` counts as typed:\n\nfunction {name}(string $field): bool {\n    return (bool) $field;\n}\n\nFix `{name}` so it returns true for any text the user typed, `\"0\"` included, and false only for the empty string.",
+    "run_spec": {
+     "setup": [],
+     "checks": [
+      "assert({name}('0') === true && {name}('') === false);",
+      "assert({name}('{value}') === true && {name}(' ') === true && {name}('abc') === true);"
+     ]
+    },
+    "track": "general-purpose",
+    "category": "Syntax & Literals",
+    "tier": "beginner",
+    "example": {
+     "correct": "function {name}(string $field): bool {\n    return $field !== '';\n}\n",
+     "wrong": "function {name}(string $field): bool {\n    return (bool) $field;\n}\n"
+    }
+   },
+   "expect": "return-table"
+  }
+ ]
+}

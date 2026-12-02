@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from pyladder_sidecar.recall import three_way
 from pyladder_sidecar.recall.deck import Card
 
 
@@ -38,6 +39,9 @@ def card_question(card: Card) -> dict[str, Any]:
         "options": list(card.options),
         "blank": card.blank,
         "tags": list(card.tags),
+        # A three-way card's programs (E11): code the learner reads, never
+        # what it prints, which the server finds by running it at reveal.
+        "runs": three_way.question_runs(card.runs),
     }
 
 

@@ -1,5 +1,5 @@
 {
-  "schema_note": "The languages PyLadder teaches (spec 2026-11-30-multi-language §5.1). Each entry is a curriculum root, a DB and a plug-in that travel together. `curriculum_root` and `database` resolve against THIS file's folder, never the working directory. `subjects` are the sidebar sections the language offers; RECALL is shared and not listed. `plugin` is an id in pyladder_sidecar.plugins.REGISTRY. `trusted_hosts` are the documentation hosts a concept briefing may cite: a bare host matches that host exactly, and `host/path` matches only URLs under that path (`github.com/hhvm` trusts the hhvm organisation, not all of GitHub).",
+  "schema_note": "The languages PyLadder teaches (spec 2026-11-30-multi-language §5.1). Each entry is a curriculum root, a DB and a plug-in that travel together. `curriculum_root` and `database` resolve against THIS file's folder, never the working directory. `subjects` are the sidebar sections the language offers; RECALL is shared and not listed. `plugin` is an id in pyladder_sidecar.plugins.REGISTRY. `rungs: true` means every atom's `difficulty` is its rung, 1, 3, 5 or 7 (engine item E13): atomctl refuses any other, and a new r5 atom waits until its concept's r3 atoms are stable. `trusted_hosts` are the documentation hosts a concept briefing may cite: a bare host matches that host exactly, and `host/path` matches only URLs under that path (`github.com/hhvm` trusts the hhvm organisation, not all of GitHub).",
   "languages": [
     {
       "id": "python",
@@ -25,11 +25,13 @@
       "database": "../sidecar/languages/php.sqlite3",
       "plugin": "php",
       "subjects": ["code", "typing"],
+      "rungs": true,
       "trusted_hosts": [
         "php.net",
         "www.php.net",
         "docs.hhvm.com",
         "github.com/hhvm",
+        "hhvm.com",
         "docs.phpunit.de"
       ]
     }

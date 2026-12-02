@@ -1,0 +1,105 @@
+{
+  "note": "Ladder findings (class B of sidecar/tools/quality_audit.py) excused by name, one entry per concept and construct. `quality_audit --strict` ignores only these; tests/test_quality_audit.py fails when the list grows or holds an entry no finding uses. Added in slice Q2 (2026-12-02): every Hack code block proves its claim with invariant() (verify_briefings --strict requires it), but hack-invariant teaches invariant after these concepts. The owner has not yet chosen between treating invariant as a scaffold, like PHP's assert, and teaching invariant earlier; until then these entries stand, and no new one may be added.",
+  "waivers": [
+    {
+      "concept": "hack-files-and-entrypoint",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-typechecker-workflow",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-typechecker-error-anatomy",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-use-kinds-and-global-calls",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-mandatory-annotations",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-runtime-strictness",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-primitive-and-special-types",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-nullable-and-refinement",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-as-assertions",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-silencing-errors",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-final-and-abstract-final",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-attributes",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-vec",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-dict",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-keyset",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-array-equality-and-order",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-legacy-collections",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-tuples",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-legacy-array-types",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    },
+    {
+      "concept": "hack-value-semantics-of-arrays",
+      "feature": "hack:invariant",
+      "reason": "owner decision pending: scaffold exemption vs teaching invariant earlier"
+    }
+  ]
+}

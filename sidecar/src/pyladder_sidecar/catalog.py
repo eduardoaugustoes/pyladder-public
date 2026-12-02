@@ -23,6 +23,10 @@ advances, so the Catalog stays consistent with scheduling by construction. It
 owns no schedule math of its own — it composes the :class:`ExerciseDB` graph with
 the :class:`Scheduler`'s retrievability read and returns the ready atoms in ladder
 order, each paired with its current retrievability.
+
+A language on rungs (engine item E13) adds a third filter, the
+:class:`~pyladder_sidecar.rungs.RungGate`: a new r5 atom waits until its
+concept's r3 atoms are stable. Python has no gate, so nothing changes for it.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from pyladder_sidecar.exercise_db import Atom, ExerciseDB, MemoryState
+from pyladder_sidecar.rungs import RungGate
 from pyladder_sidecar.scheduler import Scheduler
 
 
@@ -50,9 +55,15 @@ class UnlockedAtom:
 class Catalog:
     """Selects the unlocked-and-due atoms from the exercise graph."""
 
-    def __init__(self, exercise_db: ExerciseDB, scheduler: Scheduler) -> None:
+    def __init__(
+        self,
+        exercise_db: ExerciseDB,
+        scheduler: Scheduler,
+        rung_gate: RungGate | None = None,
+    ) -> None:
         self.exercise_db = exercise_db
         self.scheduler = scheduler
+        self.rung_gate = rung_gate
 
     def due_atoms(self, now: datetime) -> list[UnlockedAtom]:
         """The atoms unlocked and due at ``now``, CLIMB-FIRST.
@@ -79,9 +90,14 @@ class Catalog:
             for atom_id, state in memory_by_id.items()
         }
 
+        atoms_by_id = {atom.id: atom for atom in atoms}
         unlocked_and_due = []
         for atom in atoms:
             if not self._prerequisites_learned(atom, learned):
+                continue
+            if self.rung_gate is not None and self.rung_gate.holds_back(
+                atom, atoms_by_id, memory_by_id
+            ):
                 continue
             state = memory_by_id[atom.id]
             if not self._is_due(state, now):

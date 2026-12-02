@@ -167,6 +167,11 @@ class RunPayload:
     from the output, and for the learner's code to run as a script would (PHP:
     engine item E2, ``run_spec.expect_diagnostics``/``expect_stdout``); Python
     ignores it.
+
+    ``timing`` is ``(new, old)``: two statements the runner times in turn once
+    every check has passed, reporting each round's seconds as the verdict's
+    ``timing`` (engine item E17, :mod:`pyladder_sidecar.timing`); Python
+    ignores it.
     """
 
     setup: tuple[str, ...]
@@ -177,6 +182,7 @@ class RunPayload:
     namespace: str | None = None
     files: tuple[tuple[str, str], ...] = ()
     diagnostics: bool = False
+    timing: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -252,6 +258,82 @@ class SuiteVerdict:
         """The run exited cleanly and every case it reported passed."""
         return (not self.timed_out and self.refused is None and self.exit_code == 0
                 and bool(self.cases) and all(c.status == "passed" for c in self.cases or ()))
+
+
+class RuntimeUnavailable(RuntimeError):
+    """A grading runtime the engine needs cannot be reached (Hack: Docker, E7).
+
+    The grader turns it into an engine failure, never a verdict on the answer.
+    """
+
+
+@dataclass(frozen=True)
+class HackRun:
+    """One answer for the Hack runtime (engine items E7, E8).
+
+    ``payload`` is a run like any other: setup statements, the answer, then
+    each check. ``flags`` are allow-listed HHVM ``-v`` settings. ``hhconfig``
+    is the text of the exercise's own ``.hhconfig``: when it is not ``None``
+    the typechecker runs over the answer's folder before the answer runs, and
+    ``stop_on_type_errors`` skips the run when it reports any error.
+
+    ``query`` (E8 ``hh-query``) is the learner's ``hh_client`` arguments, run
+    in the root before anything else, and ``reference_query`` the grader's
+    own, run beside it; ``query_only`` stops there, with no typecheck and no
+    run.
+    """
+
+    payload: RunPayload
+    flags: tuple[tuple[str, str], ...] = ()
+    hhconfig: str | None = None
+    stop_on_type_errors: bool = False
+    query: tuple[str, ...] = ()
+    reference_query: tuple[str, ...] = ()
+    query_only: bool = False
+
+
+@dataclass(frozen=True)
+class QueryOutput:
+    """What one ``hh_client`` query printed, with paths relative to the root."""
+
+    code: int
+    output: str
+
+
+@dataclass(frozen=True)
+class TypecheckError:
+    """One typechecker error, as its text form gives it.
+
+    ``phase`` and ``code`` are the ``Typing[4110]`` prefix; ``reasons`` are
+    the indented ``(file, line, column, message)`` lines under the error,
+    each saying where a type came from. Paths are relative to the root.
+    """
+
+    phase: str
+    code: int
+    message: str
+    file: str
+    line: int
+    column: int
+    reasons: tuple[tuple[str, int, int, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class HackVerdict:
+    """What a :class:`HackRun` produced.
+
+    ``run`` is ``None`` when the answer never ran (the typechecker stopped
+    it). ``type_errors`` is ``None`` when no typecheck was asked for, or when
+    the typechecker produced no report (``typecheck_output`` says why).
+    ``query`` and ``reference`` are what the two ``hh_client`` queries
+    printed, ``None`` when the run asked for none or they never ran.
+    """
+
+    run: RunVerdict | None
+    type_errors: tuple[TypecheckError, ...] | None = None
+    typecheck_output: str = ""
+    query: QueryOutput | None = None
+    reference: QueryOutput | None = None
 
 
 #: Phrasings that hand a name to the learner as ALREADY EXISTING -- the defect
@@ -438,6 +520,17 @@ def run_spec_namespace(run_spec: dict[str, Any]) -> str | None:
     return LEARNER_NAMESPACE if wrap else None
 
 
+def run_spec_timing(
+    run_spec: dict[str, Any], bindings: dict[str, Any]
+) -> tuple[str, str] | None:
+    """``run_spec.timing``'s ``(new, old)`` statements, filled, or ``None`` (E17)."""
+    spec = run_spec.get("timing")
+    if not isinstance(spec, dict):
+        return None
+    new, old = (substitute_bindings(str(spec.get(side) or ""), bindings) for side in ("new", "old"))
+    return new, old
+
+
 #: The ``run_spec`` keys that grade what the language itself reports (E2).
 DIAGNOSTIC_KEYS = ("expect_diagnostics", "expect_stdout")
 
@@ -483,4 +576,5 @@ def run_payload(
         namespace=run_spec_namespace(run_spec),
         files=run_spec_files(run_spec, bindings),
         diagnostics=any(key in run_spec for key in DIAGNOSTIC_KEYS),
+        timing=None if scratch is not None else run_spec_timing(run_spec, bindings),
     )

@@ -81,6 +81,7 @@ def _language(entry: dict[str, Any], base: Path) -> Language:
         curriculum=CurriculumRoot(
             root=(base / entry["curriculum_root"]).resolve(),
             subjects=frozenset(entry["subjects"]),
+            rungs=entry.get("rungs") is True,
         ),
         database=(base / entry["database"]).resolve(),
         trusted_hosts=tuple(entry.get("trusted_hosts", ())),

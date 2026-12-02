@@ -24,6 +24,8 @@ PYTHON_SUBJECTS = frozenset({"code", "typing", "apply", "exercises"})
 class CurriculumRoot:
     root: Path
     subjects: frozenset[str] = field(default=PYTHON_SUBJECTS)
+    #: Atoms carry a rung (r1/r3/r5/r7) as their difficulty (E13, ``rungs.py``).
+    rungs: bool = False
 
     def atoms_path(self) -> Path:
         return self.root / "atoms-live.json"

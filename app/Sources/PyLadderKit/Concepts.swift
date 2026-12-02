@@ -182,6 +182,12 @@ public struct ConceptSynthesis: Sendable, Equatable {
 public struct ConceptState: Sendable, Equatable {
     /// Non-nil only when the atom just served is first contact with its concept.
     public let entry: ConceptMilestone?
+    /// Briefing-only concepts (no atoms) this atom's concept leans on, fired
+    /// now and shown before `entry`. Usually empty.
+    public let briefings: [ConceptMilestone]
+    /// The predict card an F, N or X concept serves before its first atom
+    /// (engine item E13), shown after `entry`. Nil for most atoms.
+    public let preRead: RecallCard?
     /// Non-nil only when this atom composes concepts the learner has mastered.
     public let synthesis: ConceptSynthesis?
     /// Awards that became due on this call — usually empty.
@@ -189,11 +195,15 @@ public struct ConceptState: Sendable, Equatable {
     public let concepts: [ConceptProgress]
     public init(
         entry: ConceptMilestone? = nil,
+        briefings: [ConceptMilestone] = [],
+        preRead: RecallCard? = nil,
         synthesis: ConceptSynthesis? = nil,
         awards: [ConceptMilestone] = [],
         concepts: [ConceptProgress] = []
     ) {
         self.entry = entry
+        self.briefings = briefings
+        self.preRead = preRead
         self.synthesis = synthesis
         self.awards = awards
         self.concepts = concepts

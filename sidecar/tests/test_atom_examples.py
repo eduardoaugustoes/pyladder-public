@@ -20,14 +20,16 @@ floor becomes 367 and examples are mandatory outright.
 
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from pyladder_sidecar import parallel
 from pyladder_sidecar.exercise_db import Atom
-from pyladder_sidecar.grader import GradeRequest, Grader
+from pyladder_sidecar.grader import Grader, GradeRequest, GradeResult
 from pyladder_sidecar.prompt_assembler import PromptAssembler
 
 CURRICULUM = Path(__file__).resolve().parents[2] / "curriculum" / "atoms-live.json"
@@ -74,6 +76,23 @@ def _grade(grader: Grader, record: dict[str, Any], source: str):
     ))
 
 
+@functools.cache
+def stored_example_grades() -> dict[tuple[int, str], GradeResult]:
+    """Every stored example half, graded once with :func:`_grade`, by (atom id, half).
+
+    This module and ``test_goldens`` judge the same stored halves at the same
+    seed, so they share one grading of each, run on parallel threads.
+    """
+    halves = [(record, half) for record in _load_atoms() for half in ("correct", "wrong")
+              if (record.get("example") or {}).get(half)]
+    grader = Grader()
+    results = parallel.ordered_map(
+        lambda job: _grade(grader, job[0], job[0]["example"][job[1]]), halves)
+    grades = {(record["id"], half): result for (record, half), result in zip(halves, results)}
+    assert len(grades) == len(halves), "two atoms share an id"
+    return grades
+
+
 @pytest.fixture(scope="module")
 def atoms() -> list[dict[str, Any]]:
     return _load_atoms()
@@ -103,10 +122,10 @@ def test_every_atom_carries_an_example(atoms, with_examples):
 
 def test_stored_correct_examples_still_pass(with_examples):
     """The correct half of every stored example must still grade as a PASS."""
-    grader = Grader()
+    grades = stored_example_grades()
     broken: dict[str, str] = {}
     for atom in with_examples:
-        result = _grade(grader, atom, atom["example"]["correct"])
+        result = grades[(atom["id"], "correct")]
         if not result.passed:
             broken[f"A{atom['id']} {atom['rule']}"] = result.reason[:120]
     detail = "\n".join(f"  {k}: {v}" for k, v in sorted(broken.items()))
@@ -147,13 +166,13 @@ def test_run_specs_do_not_hardcode_a_name_the_assembler_may_not_draw(atoms):
 
 def test_stored_wrong_examples_still_fail(with_examples):
     """The wrong half must still FAIL, or the atom stopped discriminating."""
-    grader = Grader()
+    grades = stored_example_grades()
     undiscriminating: dict[str, str] = {}
     for atom in with_examples:
         wrong = atom["example"].get("wrong")
         if not wrong:
             continue
-        result = _grade(grader, atom, wrong)
+        result = grades[(atom["id"], "wrong")]
         if result.passed:
             undiscriminating[f"A{atom['id']} {atom['rule']}"] = (
                 "known-wrong answer PASSED"

@@ -58,8 +58,32 @@ public enum LanguageProfiles {
         folds: .php
     )
 
+    /// Hack: PHP's profile with the Hack lexer. Not a registry language of
+    /// its own: Hack is taught inside PHP, and its atoms reach it through
+    /// `LanguageProfile.editing(graderType:)`.
+    public static let hack = LanguageProfile(
+        id: "hack",
+        editor: .hack,
+        tokens: { HackTokenProvider() },
+        indentation: .fourSpaces,
+        folds: .php
+    )
+
     /// Every compiled profile by id: the languages this build can show.
     public static let compiled: [String: LanguageProfile] = [python.id: python, php.id: php]
+
+    /// The grader types whose answers are Hack (hhvm runs them; engine items
+    /// E7 and E8 in the sidecar).
+    public static let hackGraderTypes: Set<String> = ["hhvm-run", "hh-typecheck"]
+}
+
+public extension LanguageProfile {
+    /// The profile to type one atom's answer in: Hack's for a PHP atom that
+    /// hhvm grades, else this one.
+    func editing(graderType: String) -> LanguageProfile {
+        id == LanguageProfiles.php.id && LanguageProfiles.hackGraderTypes.contains(graderType)
+            ? LanguageProfiles.hack : self
+    }
 }
 
 public extension CodeTextView {

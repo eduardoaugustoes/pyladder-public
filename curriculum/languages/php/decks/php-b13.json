@@ -1,0 +1,711 @@
+{
+  "schema_note": "RECALL deck: reading twins for the Hack stage H2, Hack functions (lambdas, function references, calls by name, inout, named parameters in newer Hack, and a Python/PHP/Hack review; concepts 95-100 of the course design, slice B13). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the concept it belongs to. Every Hack snippet's stated output was run on HHVM 6.33.0-dev (hhvm/hhvm:nightly, sha256:54683d5c...8536), and every hh_client report with hh_server --check in the same image; the named-parameter syntax does not run on 6.33, so those cards state what the Hack docs say. Three-way cards hold programs only; the sidecar runs them on python, php 8.6 and hhvm.",
+  "deck": "php-b13",
+  "title": "Hack H2: lambdas, function references, inout, and Python/PHP/Hack side by side",
+  "sources": [
+    "https://docs.hhvm.com/hack/functions/anonymous-functions",
+    "https://docs.hhvm.com/hack/functions/introduction",
+    "https://docs.hhvm.com/hack/attributes/predefined-attributes",
+    "https://docs.hhvm.com/hack/functions/inout-parameters",
+    "https://docs.hhvm.com/hack/functions/named-parameters",
+    "https://docs.hhvm.com/hack/expressions-and-operators/comparisons",
+    "HHVM 6.33.0-dev (hhvm/hhvm:nightly), outputs and hh_client reports checked locally"
+  ],
+  "cards": [
+    {
+      "id": "h2-fn-arrow-parse-error",
+      "shape": "distinction",
+      "concept": "hack-lambdas",
+      "twin_of": "hack-lambda-arrow-port",
+      "front": "A PHP habit in a .hack file. What does hh_client report?\n\n$double = fn($x) => $x * 2;",
+      "back": "A semicolon is expected here (Parsing[1002]). Hack has no fn: write $x ==> $x * 2.",
+      "options": [
+        "No errors!",
+        "Parsing[1002]",
+        "Typing[4110]"
+      ],
+      "answer": 1,
+      "why": [
+        "fn is PHP 7.4 syntax.",
+        "Correct. Write $x ==> $x * 2.",
+        "It fails before typing: the line does not parse."
+      ]
+    },
+    {
+      "id": "h2-lambda-captures-at-creation",
+      "shape": "distinction",
+      "concept": "hack-lambdas",
+      "twin_of": "hack-lambda-capture-is-a-copy",
+      "front": "What does this print?\n\n$k = 3;\n$f = $x ==> $x * $k;\n$k = 10;\necho $f(2);",
+      "back": "6. The lambda copied $k (3) when it was created; the later $k = 10 does not reach it. Python would print 20.",
+      "options": [
+        "6",
+        "20",
+        "30"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The copy of $k is 3.",
+        "That is Python, which reads k at call time.",
+        "30 would need k = 15; the lambda only saw 3."
+      ]
+    },
+    {
+      "id": "h2-use-by-ref-parse-error",
+      "shape": "distinction",
+      "concept": "hack-lambdas",
+      "twin_of": "hack-lambda-capture-is-a-copy",
+      "front": "What does hh_client report?\n\n$n = 1;\n$set = function(): void use (&$n) {\n  $n = 5;\n};",
+      "back": "Encountered unexpected token & (Parsing[1002]). Hack has no reference capture; return the value instead.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 2,
+      "why": [
+        "use (&$n) is PHP only.",
+        "It fails before typing.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h2-lambda-assignment-stays-inside",
+      "shape": "distinction",
+      "concept": "hack-lambdas",
+      "twin_of": "hack-lambda-capture-is-a-copy",
+      "front": "What does this print?\n\n$n = 1;\n$set = () ==> {\n  $n = 5;\n  return $n;\n};\necho $set(), ' ', $n;",
+      "back": "5 1. hh_client accepts the assignment, but it changes the lambda's own copy of $n; the outer $n stays 1.",
+      "options": [
+        "5 5",
+        "5 1",
+        "1 1"
+      ],
+      "answer": 1,
+      "why": [
+        "That would need a shared variable, which Hack lambdas never have.",
+        "Correct.",
+        "The lambda returns its own $n, which is 5."
+      ]
+    },
+    {
+      "id": "h2-use-after-return-type",
+      "shape": "distinction",
+      "concept": "hack-lambdas",
+      "twin_of": "hack-lambda-arrow-port",
+      "front": "After the word function, which signature does HHVM accept for a closure that captures $k?",
+      "back": "(int $x): int use ($k). The use list comes after the return type; before it, HHVM stops with Fatal error: Bad signature: use(...) should occur after the type.",
+      "options": [
+        "(int $x): int use ($k)",
+        "(int $x) use ($k): int",
+        "(int $x): int use (&$k)"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "PHP's order; a fatal error in Hack.",
+        "No & in Hack: Parsing[1002]."
+      ]
+    },
+    {
+      "id": "h2-array-map-on-vec",
+      "shape": "distinction",
+      "concept": "hack-lambdas",
+      "twin_of": "hack-lambda-arrow-port",
+      "front": "At run time, what kind of value is \\array_map($x ==> $x * 2, vec[1, 2])?",
+      "back": "A dict: dict(2) { [0]=> int(2) [1]=> int(4) }. PHP's array functions return a dict, and hh_client refuses it as a vec<int> (But got KeyedContainer). The port loops with foreach instead.",
+      "options": [
+        "a vec",
+        "a dict",
+        "a keyset"
+      ],
+      "answer": 1,
+      "why": [
+        "It is not: a vec<int> return type throws TypeError.",
+        "Correct.",
+        "array_map keeps keys and values."
+      ]
+    },
+    {
+      "id": "h2-string-callable-typecheck",
+      "shape": "distinction",
+      "concept": "hack-function-references",
+      "twin_of": "hack-pass-builtin-function-reference",
+      "front": "apply_each takes (function(string): string). HHVM prints the upper-cased words for this call. What does hh_client report?\n\napply_each(vec['a', 'b'], 'strtoupper');",
+      "back": "Invalid argument (Typing[4110]): expected (function(string): string), but got string. HHVM still calls the string; hh_client does not. Pass strtoupper<>.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "HHVM runs it; the typechecker refuses it.",
+        "Correct. Write strtoupper<>.",
+        "The line parses."
+      ]
+    },
+    {
+      "id": "h2-first-class-callable-syntax",
+      "shape": "distinction",
+      "concept": "hack-function-references",
+      "twin_of": "hack-pass-builtin-function-reference",
+      "front": "What does hh_client report?\n\napply_each($words, strtoupper(...));",
+      "back": "An expression is expected here (Parsing[1002]). PHP 8.1's strtoupper(...) does not exist in Hack; write strtoupper<>.",
+      "options": [
+        "Parsing[1002]",
+        "No errors!",
+        "Typing[4110]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Hack has no (...) callable syntax.",
+        "It fails before typing."
+      ]
+    },
+    {
+      "id": "h2-instance-method-reference",
+      "shape": "distinction",
+      "concept": "hack-function-references",
+      "twin_of": "hack-pass-static-method-reference",
+      "front": "$p = new Price(); then apply_all($xs, $p->plus<>). What does hh_client report?",
+      "back": "Parsing[1002]: Function pointers <> can only be created with toplevel functions and explicitly named static methods. For an instance method, use a lambda: $x ==> $p->plus($x).",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 2,
+      "why": [
+        "<> does not take an object.",
+        "It fails before typing.",
+        "Correct. Use a lambda."
+      ]
+    },
+    {
+      "id": "h2-callable-array-typecheck",
+      "shape": "distinction",
+      "concept": "hack-function-references",
+      "twin_of": "hack-pass-static-method-reference",
+      "front": "HHVM runs apply_all($xs, vec[Price::class, 'double']). hh_client says it expected (function(int): int). What does it say it got?",
+      "back": "vec<string>: a vec of two strings is not a function to hh_client (Typing[4110]). Pass Price::double<>.",
+      "options": [
+        "string",
+        "vec<string>",
+        "Price"
+      ],
+      "answer": 1,
+      "why": [
+        "The whole argument is a vec.",
+        "Correct.",
+        "Price::class is a string inside a vec."
+      ]
+    },
+    {
+      "id": "h2-function-type-syntax",
+      "shape": "cloze",
+      "concept": "hack-function-references",
+      "twin_of": "hack-pass-static-method-reference",
+      "front": "Fill in the parameter type so $f can be Price::double<> (int in, int out):\n\nfunction apply_all(vec<int> $xs, (____) $f): vec<int>",
+      "back": "function(int): int. Written in full: (function(int): int) $f.",
+      "blank": "function(int): int"
+    },
+    {
+      "id": "h2-string-call-typing-4009",
+      "shape": "distinction",
+      "concept": "hack-dynamic-calls",
+      "twin_of": "hack-dispatch-table-of-function-references",
+      "front": "greet is marked <<__DynamicallyCallable>>. What does hh_client report?\n\n$name = 'greet';\necho $name('ann');",
+      "back": "This call is invalid, this is not a function, it is a string (Typing[4009]). The attribute is for HHVM's run-time lookup; hh_client never accepts a string call. Store greet<> instead.",
+      "options": [
+        "Typing[4009]",
+        "No errors!",
+        "Typing[4110]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "The attribute does not make a string callable to hh_client.",
+        "The error is about calling a string, 4009."
+      ]
+    },
+    {
+      "id": "h2-dynamic-fun-warns",
+      "shape": "distinction",
+      "concept": "hack-dynamic-calls",
+      "twin_of": "hack-mark-dynamically-callable",
+      "front": "greet is not marked. On HHVM 6.33 with default settings, what does this print?\n\n$f = HH\\dynamic_fun('greet');\necho $f('bob');",
+      "back": "Warning: Function greet not marked dynamic, then hi bob. The call still happens; with Eval.DynamicFunLevel=2 it throws InvalidArgumentException instead.",
+      "options": [
+        "hi bob alone",
+        "Warning + hi bob",
+        "Fatal error"
+      ],
+      "answer": 1,
+      "why": [
+        "HH\\dynamic_fun checks the mark.",
+        "Correct.",
+        "Only with Eval.DynamicFunLevel=2."
+      ]
+    },
+    {
+      "id": "h2-plain-string-call-default",
+      "shape": "distinction",
+      "concept": "hack-dynamic-calls",
+      "twin_of": "hack-mark-dynamically-callable",
+      "front": "greet is not marked. On HHVM 6.33 with default settings, what does this print?\n\n$name = 'greet';\necho $name('ann');",
+      "back": "hi ann, with no warning. With -v Eval.ForbidDynamicCallsToFunc=1 HHVM adds a Notice ('greet' called dynamically but is not __DynamicallyCallable); with 2 it throws InvalidOperationException.",
+      "options": [
+        "a Notice",
+        "a fatal",
+        "hi ann"
+      ],
+      "answer": 2,
+      "why": [
+        "Only with Eval.ForbidDynamicCallsToFunc=1.",
+        "Only with the setting at 2.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h2-dynamic-class-meth",
+      "shape": "distinction",
+      "concept": "hack-dynamic-calls",
+      "twin_of": "hack-mark-dynamically-callable",
+      "front": "Cmd::stop is not marked. HHVM prints Warning: Method Cmd::stop not marked dynamic. What comes after it?\n\n$g = HH\\dynamic_class_meth('Cmd', 'stop');\necho $g('b');",
+      "back": "stop b: the method still runs. Mark it <<__DynamicallyCallable>> and the warning goes away.",
+      "options": [
+        "stop b",
+        "nothing",
+        "a fatal"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "It is a warning, not a stop.",
+        "Not with default settings."
+      ]
+    },
+    {
+      "id": "h2-dispatch-table-reference",
+      "shape": "cloze",
+      "concept": "hack-dynamic-calls",
+      "twin_of": "hack-dispatch-table-of-function-references",
+      "front": "Make the table hold a function, not a string, so hh_client accepts the call:\n\n$table = dict['inc' => ____, 'neg' => negate<>];\nreturn $table[$op]($x);",
+      "back": "add_one<>. A reference has a function type, (function(int): int), so $table[$op]($x) type checks.",
+      "blank": "add_one<>"
+    },
+    {
+      "id": "h2-inout-missing-at-call",
+      "shape": "distinction",
+      "concept": "hack-inout",
+      "twin_of": "hack-inout-accumulate",
+      "front": "function inc(inout int $n): void. What does hh_client report?\n\n$x = 1;\ninc($x);",
+      "back": "This argument should be annotated with inout (Typing[4182]). HHVM refuses it too: InvalidArgumentException, inc() expects parameter 1 to be inout.",
+      "options": [
+        "No errors!",
+        "Typing[4182]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "Both ends must say inout.",
+        "Correct. Write inc(inout $x).",
+        "The line parses."
+      ]
+    },
+    {
+      "id": "h2-ampersand-parameter",
+      "shape": "distinction",
+      "concept": "hack-inout",
+      "twin_of": "hack-inout-swap",
+      "front": "What does hh_client report?\n\nfunction inc(int &$n): void {\n  $n++;\n}",
+      "back": "Encountered unexpected token & (Parsing[1002]). Hack has no references; declare inout int $n.",
+      "options": [
+        "No errors!",
+        "Parsing[1002]",
+        "Typing[4182]"
+      ],
+      "answer": 1,
+      "why": [
+        "& is PHP only.",
+        "Correct.",
+        "It fails before typing."
+      ]
+    },
+    {
+      "id": "h2-inout-no-write-back-on-throw",
+      "shape": "distinction",
+      "concept": "hack-inout",
+      "twin_of": "hack-inout-swap",
+      "front": "reset_then_fail(inout int $n) sets $n = 0, then throws. What does this print?\n\n$x = 4;\ntry {\n  reset_then_fail(inout $x);\n} catch (\\Exception $e) {\n}\necho $x;",
+      "back": "4. inout copies the value back only when the function returns normally; a throw skips the copy-back. With PHP's &, the write lands at once and $x would be 0.",
+      "options": [
+        "0",
+        "nothing",
+        "4"
+      ],
+      "answer": 2,
+      "why": [
+        "That is PHP's &.",
+        "$x still holds an int.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h2-inout-vec-element",
+      "shape": "distinction",
+      "concept": "hack-inout",
+      "twin_of": "hack-inout-accumulate",
+      "front": "inc(inout int $n) adds 1. What does this print?\n\n$v = vec[5, 6];\ninc(inout $v[1]);\necho $v[1];",
+      "back": "7. An element of a vec or dict can be passed inout; the new value is written back into $v.",
+      "options": [
+        "6",
+        "7",
+        "5"
+      ],
+      "answer": 1,
+      "why": [
+        "The write-back reaches the element.",
+        "Correct.",
+        "inc adds 1 to the element."
+      ]
+    },
+    {
+      "id": "h2-sort-takes-inout",
+      "shape": "distinction",
+      "concept": "hack-inout",
+      "twin_of": "hack-inout-accumulate",
+      "front": "What does hh_client report?\n\n$xs = vec[3, 1, 2];\n\\sort($xs);",
+      "back": "Typing[4182]: sort's parameter is inout in Hack, so the call must be \\sort(inout $xs). HHVM throws InvalidArgumentException without it.",
+      "options": [
+        "Typing[4182]",
+        "No errors!",
+        "Typing[4110]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "PHP's by-reference built-ins take inout in Hack.",
+        "The type is fine; the call convention is not."
+      ]
+    },
+    {
+      "id": "h2-named-not-on-633",
+      "shape": "distinction",
+      "concept": "hack-named-parameters",
+      "twin_of": "hack-named-call-to-positional",
+      "front": "On HHVM 6.33, what does hh_client report?\n\nfunction retry(string $job, named int $delay_ms = 1000): void {}",
+      "back": "Encountered unexpected token int (Parsing[1002]). Named parameters are in current Hack docs but not in 6.33.",
+      "options": [
+        "No errors!",
+        "Naming[2049]",
+        "Parsing[1002]"
+      ],
+      "answer": 2,
+      "why": [
+        "6.33 predates named.",
+        "named is not read as a type name.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h2-named-call-positional",
+      "shape": "distinction",
+      "concept": "hack-named-parameters",
+      "twin_of": "hack-named-call-to-positional",
+      "front": "On 6.33: schedule_retry(string $job, int $delay_ms = 1000, int $max_attempts = 3). With named parameters, a call such as schedule_retry('refresh-cache', max_attempts=5) sets only max_attempts. After 'refresh-cache', which arguments make the same call?",
+      "back": "1000, 5. Positionally, a skipped default that comes before a given argument must be written out; schedule_retry('refresh-cache', 5) would set delay_ms to 5.",
+      "options": [
+        "1000, 5",
+        "5",
+        "null, 5"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That sets delay_ms to 5 and leaves max_attempts at 3.",
+        "null is not an int: Typing[4110]."
+      ]
+    },
+    {
+      "id": "h2-named-skips-a-default",
+      "shape": "distinction",
+      "concept": "hack-named-parameters",
+      "twin_of": "hack-named-call-to-positional",
+      "front": "From the Hack docs: send_message(string $body, named string $host, named ?int $thread_id = null, named bool $urgent = false). Which parameter keeps its default in this call?\n\nsend_message(\"hello\", host=\"b.fb.com\", urgent=true);",
+      "back": "$thread_id stays null. A named call may skip an optional named parameter even when a later one is given (Hack docs: named parameters). This syntax does not run on 6.33.",
+      "options": [
+        "$host",
+        "$thread_id",
+        "$urgent"
+      ],
+      "answer": 1,
+      "why": [
+        "$host is given (and required).",
+        "Correct.",
+        "$urgent is given: true."
+      ]
+    },
+    {
+      "id": "h2-three-named-spellings",
+      "shape": "distinction",
+      "concept": "hack-named-parameters",
+      "twin_of": "hack-named-call-to-positional",
+      "front": "Which call uses newer Hack's named-argument syntax?",
+      "back": "f('x', host=\"a\"). PHP 8 writes host: \"a\"; Python's keyword argument looks like Hack's. On HHVM 6.33 all named forms are parse errors.",
+      "options": [
+        "f('x', host: \"a\")",
+        "f('x', host=\"a\")",
+        "f('x', $host=\"a\")"
+      ],
+      "answer": 1,
+      "why": [
+        "That is PHP 8.",
+        "Correct. Current Hack docs.",
+        "That would be an assignment in an argument."
+      ]
+    },
+    {
+      "id": "tw-int-equals-numeric-string",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-int-equals-string",
+      "front": "1 == '1' in each language. What does each print?",
+      "back": "Python never converts between int and str. PHP 8 compares a numeric string as a number. Hack's == never converts: different types are never equal.",
+      "runs": {
+        "python": "print(1 == '1')",
+        "php": "var_dump(1 == '1');",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  \\var_dump(1 == '1');\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-null-equals-false",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-int-equals-string",
+      "front": "null == false (None == False in Python). What does each print?",
+      "back": "Python: None is not False. PHP converts both to bool, so null == false. Hack: null and false are different types, so not equal.",
+      "runs": {
+        "python": "print(None == False)",
+        "php": "var_dump(null == false);",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  \\var_dump(null == false);\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-leading-zero-strings",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-int-equals-string",
+      "front": "'1' == '01' in each language. What does each print?",
+      "back": "Python compares the two strings: different. PHP 8 sees two numeric strings and compares them as numbers: equal. Hack compares strings as strings: different.",
+      "runs": {
+        "python": "print('1' == '01')",
+        "php": "var_dump('1' == '01');",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  \\var_dump('1' == '01');\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-int-max-plus-one",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-int-overflow-wraps",
+      "front": "The largest 64-bit int, plus 1. What does each print?",
+      "back": "Python's int grows without limit. PHP turns the overflow into a float. Hack's int wraps around to the most negative value.",
+      "runs": {
+        "python": "print(2**63 - 1 + 1)",
+        "php": "var_dump(PHP_INT_MAX + 1);",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  \\var_dump(PHP_INT_MAX + 1);\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-numeric-string-key",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-dict-numeric-string-key",
+      "front": "A map with the key '7'. What type is the key when you read it back?",
+      "back": "Python keeps the str key. A PHP array turns the numeric string '7' into the int 7. A Hack dict keeps the string.",
+      "runs": {
+        "python": "d = {'7': 'a'}\nfor k in d:\n    print(type(k).__name__)",
+        "php": "$d = ['7' => 'a'];\nforeach ($d as $k => $v) {\n    echo gettype($k), \"\\n\";\n}",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  $d = dict['7' => 'a'];\n  foreach ($d as $k => $v) {\n    echo \\gettype($k), \"\\n\";\n  }\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-closure-sees-later-value",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-lambda-captures-at-creation",
+      "front": "A closure over k, then k changes before the call. What does each print?",
+      "back": "Python reads k when the lambda runs: 200. PHP's fn and Hack's ==> copy k when the closure is made: 6.",
+      "runs": {
+        "python": "k = 3\nf = lambda x: x * k\nk = 100\nprint(f(2))",
+        "php": "$k = 3;\n$f = fn($x) => $x * $k;\n$k = 100;\necho $f(2), \"\\n\";",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  $k = 3;\n  $f = $x ==> $x * $k;\n  $k = 100;\n  echo $f(2), \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-assign-inside-closure",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-lambda-assignment-stays-inside",
+      "front": "A closure assigns n = 0, then the caller prints n. What does each print?",
+      "back": "Python's assignment makes a new local inside the function. PHP's use (&$n) shares the variable, so the caller sees 0. Hack has no &: the lambda changes its own copy.",
+      "runs": {
+        "python": "n = 5\ndef reset():\n    n = 0\n    return n\nreset()\nprint(n)",
+        "php": "$n = 5;\n$reset = function () use (&$n) { $n = 0; return $n; };\n$reset();\necho $n, \"\\n\";",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  $n = 5;\n  $reset = () ==> {\n    $n = 0;\n    return $n;\n  };\n  $reset();\n  echo $n, \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-change-caller-variable",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-inout-writes-back",
+      "front": "A function adds 10 to its argument. What does the caller's x print?",
+      "back": "Python cannot rebind the caller's variable. PHP's &$n and Hack's inout both change it.",
+      "runs": {
+        "python": "def add_ten(n):\n    n += 10\n\nx = 1\nadd_ten(x)\nprint(x)",
+        "php": "function add_ten(int &$n): void { $n += 10; }\n$x = 1;\nadd_ten($x);\necho $x, \"\\n\";",
+        "hack": "function add_ten(inout int $n): void {\n  $n += 10;\n}\n\n<<__EntryPoint>>\nfunction main(): void {\n  $x = 1;\n  add_ten(inout $x);\n  echo $x, \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-write-then-throw",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-inout-no-write-back-on-throw",
+      "front": "The function sets its argument to 0, then throws. After the catch, what is x?",
+      "back": "Python changes the list it was given, so the change stays. PHP's & writes at once: 0. Hack's inout copies back only on a normal return: still 4.",
+      "runs": {
+        "python": "def reset_then_fail(box):\n    box[0] = 0\n    raise ValueError('stop')\n\nx = [4]\ntry:\n    reset_then_fail(x)\nexcept ValueError:\n    pass\nprint(x[0])",
+        "php": "function reset_then_fail(int &$n): void { $n = 0; throw new Exception('stop'); }\n$x = 4;\ntry {\n    reset_then_fail($x);\n} catch (Exception $e) {\n}\necho $x, \"\\n\";",
+        "hack": "function reset_then_fail(inout int $n): void {\n  $n = 0;\n  throw new \\Exception('stop');\n}\n\n<<__EntryPoint>>\nfunction main(): void {\n  $x = 4;\n  try {\n    reset_then_fail(inout $x);\n  } catch (\\Exception $e) {\n  }\n  echo $x, \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-copy-on-assign",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-vec-copy-on-write",
+      "front": "b = a, then b's first item becomes 9. What is a's first item?",
+      "back": "A Python list is shared: 9. A PHP array and a Hack vec are values: b gets its own copy, so a still starts with 1.",
+      "runs": {
+        "python": "a = [1, 2]\nb = a\nb[0] = 9\nprint(a[0])",
+        "php": "$a = [1, 2];\n$b = $a;\n$b[0] = 9;\necho $a[0], \"\\n\";",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  $a = vec[1, 2];\n  $b = $a;\n  $b[0] = 9;\n  echo $a[0], \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-set-of-one-and-string-one",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-keyset-int-and-string",
+      "front": "A set (or keys) built from 1 and '1'. How many members?",
+      "back": "Python's set keeps the int 1 and the str '1'. PHP array keys turn '1' into 1: one key. A Hack keyset keeps int and string apart: two.",
+      "runs": {
+        "python": "print(len({1, '1'}))",
+        "php": "echo count(array_flip([1, '1'])), \"\\n\";",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  echo \\count(keyset[1, '1']), \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-exact-division",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-division-result-type",
+      "front": "10 / 2 in each language. What does each print?",
+      "back": "Python 3's / always gives a float. PHP and Hack give an int when the division is exact.",
+      "runs": {
+        "python": "print(10 / 2)",
+        "php": "var_dump(10 / 2);",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  \\var_dump(10 / 2);\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-negative-modulo",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-division-result-type",
+      "front": "-7 % 3 in each language. What does each print?",
+      "back": "Python's % takes the sign of the divisor: 2. PHP and Hack take the sign of the dividend: -1.",
+      "runs": {
+        "python": "print(-7 % 3)",
+        "php": "echo -7 % 3, \"\\n\";",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  echo -7 % 3, \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-round-half",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-division-result-type",
+      "front": "round(2.5) in each language. What does each print?",
+      "back": "Python rounds a half to the even neighbour: 2. PHP and Hack round a half away from zero: 3.",
+      "runs": {
+        "python": "print(round(2.5))",
+        "php": "echo round(2.5), \"\\n\";",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  echo \\round(2.5), \"\\n\";\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    },
+    {
+      "id": "tw-dict-order-equality",
+      "shape": "three-way",
+      "concept": "hack-php-contrast-review",
+      "twin_of": "predict-hack-int-equals-string",
+      "front": "Two maps with the same pairs in a different order, compared with ==. What does each print?",
+      "back": "All three ignore order for maps with ==. The trap is elsewhere: PHP's == would also call 1 and '1' equal values, and Hack's never does.",
+      "runs": {
+        "python": "print({'a': 1, 'b': 2} == {'b': 2, 'a': 1})",
+        "php": "var_dump(['a' => 1, 'b' => 2] == ['b' => 2, 'a' => 1]);",
+        "hack": "<<__EntryPoint>>\nfunction main(): void {\n  \\var_dump(dict['a' => 1, 'b' => 2] == dict['b' => 2, 'a' => 1]);\n}"
+      },
+      "tags": [
+        "three-way"
+      ]
+    }
+  ]
+}

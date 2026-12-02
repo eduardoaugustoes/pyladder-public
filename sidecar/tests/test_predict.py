@@ -7,11 +7,14 @@ spec checks keep the prompt and the graded snippet from drifting apart.
 
 from __future__ import annotations
 
+import subprocess
+
 import pytest
 
 from pyladder_sidecar import plugins, predict
 from pyladder_sidecar.exercise_db import Atom
 from pyladder_sidecar.grader import Grader, GradeRequest
+from pyladder_sidecar.plugins.hack import sandbox as hack_sandbox
 from pyladder_sidecar.plugins.php import sandbox
 
 SNIPPET = 'function f(int $x) { return $x; }\nvar_dump(f("{value}"));'
@@ -157,3 +160,74 @@ class DescribeTheAtomctlGate:
         assert module.gate(atom, "int({value})", 'string(1) "{value}"') == (True, [])
         passed, notes = module.gate(atom, 'string(1) "{value}"', "int({value})")
         assert not passed and len(notes) == 2
+
+
+# E11 three-way, the Hack field: a predict atom may run its snippet on hhvm
+# (``run_spec.runtime: "hhvm"``), so the learner types the Hack result whose
+# PHP result they know (concept #100). The snippet is a whole ``.hack`` file;
+# its ``<<__EntryPoint>>`` prints the output.
+def docker_ready() -> bool:
+    docker = hack_sandbox.find_docker()
+    if docker is None:
+        return False
+    try:
+        found = subprocess.run([docker, "image", "inspect", hack_sandbox.IMAGE], capture_output=True,
+                               timeout=30, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return found.returncode == 0
+
+
+needs_hhvm = pytest.mark.skipif(not docker_ready(), reason="no docker with the pinned hhvm image")
+
+HACK_SNIPPET = "<<__EntryPoint>>\nfunction main(): void {\n  \\var_dump('1' == '01');\n}"
+HACK_PROMPT = f"What does this Hack program print?\n\n{HACK_SNIPPET}"
+
+
+def hack_atom(run_spec: dict) -> Atom:
+    return Atom(
+        id=1, rule="predict-hack-equals", grader_type="predict", name_pool=["x"],
+        value_pool=["5"], difficulty=5, ladder_order=1, prerequisites=[],
+        ast_matcher_spec={}, prompt_template=HACK_PROMPT, run_spec=run_spec,
+    )
+
+
+class DescribeAHackSnippet:
+    def it_accepts_hhvm_as_the_only_other_runtime(self):
+        assert problems({"snippet": SNIPPET, "runtime": "hhvm"}) == []
+        assert any("runtime" in p for p in problems({"snippet": SNIPPET, "runtime": "python"}))
+
+    def it_is_a_hack_atom_only_with_the_hhvm_runtime(self):
+        assert predict.runs_on_hhvm({"grader_type": "predict", "run_spec": {"snippet": "x", "runtime": "hhvm"}})
+        assert not predict.runs_on_hhvm({"grader_type": "predict", "run_spec": {"snippet": "x"}})
+        assert not predict.runs_on_hhvm({"grader_type": "run", "run_spec": {"runtime": "hhvm"}})
+
+    def it_reports_a_missing_hack_runtime_as_unavailable_not_as_a_wrong_answer(self, monkeypatch):
+        from pyladder_sidecar import answer_gate
+
+        monkeypatch.setattr(hack_sandbox, "find_docker", lambda: None)
+        result = Grader(plugins.get("php")).grade(GradeRequest(
+            atom=hack_atom({"snippet": HACK_SNIPPET, "runtime": "hhvm"}), source="bool(false)",
+            bindings={"name": "x", "value": "5"}))
+        assert not result.passed
+        assert answer_gate.engine_failure(result.reason)
+
+    def it_has_no_hack_route_in_a_language_without_one(self):
+        result = Grader(plugins.get("python")).grade(GradeRequest(
+            atom=hack_atom({"snippet": HACK_SNIPPET, "runtime": "hhvm"}), source="bool(false)",
+            bindings={"name": "x", "value": "5"}))
+        assert not result.passed and result.reason == "no Hack route for python"
+
+    @needs_hhvm
+    def it_grades_the_hack_result_not_the_php_one(self):
+        grader = Grader(plugins.get("php"))
+
+        def graded(answer: str) -> bool:
+            return grader.grade(GradeRequest(
+                atom=hack_atom({"snippet": HACK_SNIPPET, "runtime": "hhvm"}), source=answer,
+                bindings={"name": "x", "value": "5"})).passed
+
+        # PHP 8 says bool(true): both are numeric strings. HHVM 6.33 compares
+        # them as strings.
+        assert graded("bool(false)")
+        assert not graded("bool(true)")

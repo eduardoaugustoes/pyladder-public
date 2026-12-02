@@ -133,12 +133,15 @@ public protocol Sidecar: RecallService {
     func recallNext(deck: String?, tag: String?) async throws -> RecallNext
 
     /// The withheld half, once the learner has committed to an answer.
-    func recallReveal(cardKey: String) async throws -> RecallReveal
+    /// `typed` is a three-way card's answers by field (E11), graded there.
+    func recallReveal(cardKey: String, typed: [String: String]?) async throws -> RecallReveal
 
     /// Grade a card and reschedule it. `seconds` is how long it took, when known.
-    /// `chosen` is the clicked option's index in the card's AUTHORED order.
+    /// `chosen` is the clicked option's index in the card's AUTHORED order;
+    /// `typed` is a three-way card's answers by field (E11).
     func recallReview(
-        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?,
+        typed: [String: String]?
     ) async throws -> RecallReviewResult
 
     /// Every clicked answer, newest first, with accuracy per deck.
@@ -850,12 +853,13 @@ extension Sidecar {
         fatalError("recallNext is not implemented by this Sidecar")
     }
 
-    public func recallReveal(cardKey: String) async throws -> RecallReveal {
+    public func recallReveal(cardKey: String, typed: [String: String]?) async throws -> RecallReveal {
         fatalError("recallReveal is not implemented by this Sidecar")
     }
 
     public func recallReview(
-        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?
+        cardKey: String, rating: RecallRating, seconds: Double?, chosen: Int?,
+        typed: [String: String]?
     ) async throws -> RecallReviewResult {
         fatalError("recallReview is not implemented by this Sidecar")
     }

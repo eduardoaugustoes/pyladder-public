@@ -106,6 +106,26 @@ class DescribeTheStructureChecks:
         assert not passes("$x = 1;", {"kind": "nope"})
 
 
+class DescribeThePositionalChecks:
+    def it_reads_a_call_argument_by_position(self):
+        glue_last = node("function_call_expression", {"check": "name_is", "name": "implode"},
+                         {"check": "argument", "index": 0,
+                          "constraints": [{"check": "has_child", "node": "variable_name"}]})
+        assert passes('$d = implode($parts, "-");', glue_last)
+        assert not passes('$d = implode("-", $parts);', glue_last)
+
+    def it_fails_closed_on_a_missing_argument_or_a_bad_index(self):
+        third = node("function_call_expression", {"check": "argument", "index": 2})
+        assert not passes('$d = implode("-", $parts);', third)
+        assert not passes('$d = implode("-", $parts);',
+                          node("function_call_expression", {"check": "argument", "index": "0"}))
+
+    def it_finds_text_inside_a_node(self):
+        braces = node("encapsed_string", {"check": "text_contains", "text": "{"})
+        assert passes('$s = sprintf("Total: {:.2f}", $p);', braces)
+        assert not passes('$s = sprintf("Total: %.2f", $p);', braces)
+
+
 class DescribeTheSyntaxError:
     def it_reports_a_broken_source_with_its_line_and_column(self):
         result = php.parse_check("$x = 1;\n$y = (2 + ;\n", STRICT, {})
@@ -407,6 +427,71 @@ HABITS = {
     ("reading-unified-diffs", "function cart_total(array $prices, int $percent_off): int {\n    $sum = array_sum($prices);\n    return $sum - intdiv($sum * $percent_off, 100);\n}", None),
     ("capstone-php-laravel-pipeline", "function pipeline(array $pipes, Closure $destination): Closure {\n    return array_reduce($pipes, $carry, $destination);\n}", "reduce-without-reverse"),
     ("capstone-php-laravel-pipeline", "function pipeline(array $pipes, Closure $destination): Closure {\n    return array_reduce(array_reverse($pipes), $carry, $destination);\n}", None),
+    ("php-error-plumbing", "function f(array $row, string $key, $d) {\n    try {\n        return $row[$key];\n    } catch (Exception $e) {\n        return $d;\n    }\n}", "catch-without-handler"),
+    ("php-error-plumbing", "set_error_handler(function (int $s, string $m): bool {\n    throw new ErrorException($m);\n});\ntry {\n    $v = $row[$key];\n} catch (ErrorException $e) {\n    $v = 0;\n}\nrestore_error_handler();", None),
+    ("php-error-plumbing", "load_plugins();\necho \"bye\";", "code-after-the-fatal"),
+    ("php-error-plumbing", "register_shutdown_function(function () {\n    echo \"bye\";\n});\nload_plugins();", None),
+    ("php-exception-design", "function f(array $users, int $id): string {\n    throw new NotFound(\"User $id not found\");\n}", "message-at-throw-site"),
+    ("php-exception-design", "function f(array $users, int $id): string {\n    throw NotFound::forId($id);\n}", None),
+    ("php-exception-design", "class UserNotFound extends RuntimeException {\n    public function __construct(int $id) {\n        parent::__construct(\"User $id not found\");\n    }\n}", "constructor-takes-the-id"),
+    ("php-exception-design", "class UserNotFound extends RuntimeException {\n    public static function forId(int $id): self {\n        return new self(\"User $id not found\");\n    }\n}", None),
+    ("php-generators", "function f($n) {\n    $out = [];\n    for ($i = 1; $i <= $n; $i++) {\n        $out[] = $i * $i;\n    }\n    return $out;\n}", "returns-a-built-list"),
+    ("php-generators", "function f($n) {\n    for ($i = 1; $i <= $n; $i++) {\n        yield $i * $i;\n    }\n}", None),
+    ("php-generators", "function f($a, $b) {\n    $out = [];\n    foreach (iterator_to_array(chain_all($a, $b), false) as $x) {\n        $out[] = $x;\n    }\n    return $out;\n}", None),
+    ("php-generators", "function f($xs) {\n    foreach ($xs as $k => $v) {\n        yield [$k, $v];\n    }\n}", "yields-a-pair"),
+    ("php-generators", "$all = iterator_to_array(chain_all($a, $b));", "keys-overwrite"),
+    ("php-generators", "$all = iterator_to_array(chain_all($a, $b), false);", None),
+    ("php-iterators-and-arrayaccess", "class Songs {\n    public function __len__() {\n        return 2;\n    }\n}", "python-protocol-method"),
+    ("php-iterators-and-arrayaccess", "class Songs implements Countable {\n    public function count(): int {\n        return 2;\n    }\n}", None),
+    ("php-iterators-and-arrayaccess", "class C {\n    public function offsetExists(mixed $o): bool {\n        return array_key_exists($o, $this->data);\n    }\n}", "exists-ignores-null"),
+    ("php-numeric-edges", "try {\n    $n = intdiv($a, $b);\n} catch (ZeroDivisionError $e) {\n    $n = 0;\n}", "python-zerodivisionerror"),
+    ("php-numeric-edges", "try {\n    $n = intdiv($a, $b);\n} catch (DivisionByZeroError $e) {\n    $n = 0;\n}", None),
+    ("php-numeric-edges", "$r = fdiv($a, $b);", None),
+    ("php-type-algebra", "function f(string $m): NoReturn {\n    throw new RuntimeException($m);\n}", "typing-module-name"),
+    ("php-type-algebra", "function f(string $m): never {\n    throw new RuntimeException($m);\n}", None),
+    ("php-type-algebra", "function f(?Countable $items): int {\n    return 0;\n}", "optional-of-one-interface"),
+    ("php-type-algebra", "function f((Countable&Traversable)|null $items): int {\n    return 0;\n}", None),
+    ("php-type-algebra", "function f(?string $name): int {\n    return 0;\n}", None),
+    ("php-type-algebra", "function f(?Traversable $items): int {\n    return 0;\n}", "optional-of-one-interface"),
+    ("php-coercion-rules", "function f($id) {\n    return $id;\n}", "untyped-passes-through"),
+    ("php-coercion-rules", "function f(int|string $id) {\n    return $id;\n}", None),
+    ("php-coercion-rules", "function f($cells) {\n    $out = [];\n    foreach ($cells as $c) {\n        $out[] = to_number($c);\n    }\n    return $out;\n}", None),
+    ("php-coercion-rules", "$n = (float) $cell;", "float-cast-loses-the-int"),
+    ("php-string-number-comparison", "function f(string $typed, int $stock): bool {\n    return $typed <= $stock;\n}", "compares-text-with-number"),
+    ("php-string-number-comparison", "function f(string $typed, int $stock): bool {\n    return (int) $typed <= $stock;\n}", None),
+    ("php-string-number-comparison", "function f(array $codes): array {\n    sort($codes);\n    return $codes;\n}", "default-sort-of-mixed-values"),
+    ("php-string-number-comparison", "function f(array $codes): array {\n    usort($codes, fn($a, $b) => strcmp($a, $b));\n    return $codes;\n}", None),
+    ("php-foreach-snapshot-and-ref-edges", "foreach ($tasks as $task) {\n    foreach ($deps[$task] ?? [] as $need) {\n        $tasks[] = $need;\n    }\n}", "by-value-foreach-walks-a-snapshot"),
+    ("php-foreach-snapshot-and-ref-edges", "foreach ($prices as &$price) {\n    $prices[] = intdiv($price, 2);\n}", "by-ref-foreach-walks-the-live-array"),
+    ("php-foreach-snapshot-and-ref-edges", "foreach ($prices as $price) {\n    $total += $price;\n}", None),
+    ("php-copy-on-write-cost", "function f(array &$prices): int {\n    sort($prices);\n    return $prices[0];\n}", "reference-for-speed"),
+    ("php-copy-on-write-cost", "function f(array $prices): int {\n    sort($prices);\n    return $prices[0];\n}", None),
+    ("php-copy-on-write-cost", "$copy = [...$big];", "spread-makes-a-real-copy"),
+    ("php-copy-on-write-cost", "$copy = $big;", None),
+    ("php-copy-on-write-cost", "for ($i = 0; $i < $n; $i++) {\n    $out = array_merge($out, [$i]);\n}", "array-merge-accumulation"),
+    ("php-copy-on-write-cost", "for ($i = 0; $i < $n; $i++) {\n    $out[] = $i;\n}", None),
+    ("php-copy-on-write-cost", "function f(array $prices, int $i): int {\n    $prices[$i] -= 1;\n    return $prices[$i];\n}", "writes-a-by-value-parameter"),
+    ("php-copy-on-write-cost", "function f(array $prices, int $i): int {\n    return $prices[$i] - 1;\n}", None),
+    ("php-strict-types-boundaries", "function f(array $row): int {\n    return $row['qty'];\n}", "returns-the-raw-string"),
+    ("php-strict-types-boundaries", "function f(array $row): int {\n    return (int) $row['qty'];\n}", None),
+    ("php-strict-types-boundaries", "$t = total($form['qty'], $form['price']);", "passes-strings-from-a-strict-file"),
+    ("php-strict-types-boundaries", "$t = total((int) $form['qty'], (int) $form['price']);", None),
+    ("php-lazy-pipelines", "function lazy_map(callable $f, iterable $xs) {\n    return array_map($f, $xs);\n}", "eager-array-function"),
+    ("php-lazy-pipelines", "function lazy_map(callable $f, iterable $xs) {\n    foreach ($xs as $k => $x) {\n        yield $k => $f($x);\n    }\n}", None),
+    ("php-lazy-pipelines", "$all = iterator_to_array($lines);", "forces-the-stream"),
+    ("php-lazy-pipelines", "foreach ($lines as $line) {\n    $amounts[] = (int) $line;\n}", "collects-every-item"),
+    ("php-request-lifecycle-shared-nothing", "function f(string $path): int {\n    static $n = 0;\n    return ++$n;\n}", "static-counts-one-request"),
+    ("php-request-lifecycle-shared-nothing", "function f(string $path): int {\n    global $requests;\n    return ++$requests;\n}", "global-counts-one-request"),
+    ("php-request-lifecycle-shared-nothing", "function f(string $path): int {\n    $n = (int) file_get_contents($path) + 1;\n    file_put_contents($path, (string) $n);\n    return $n;\n}", None),
+    ("php-python-contrast-review", "function f(array $a, array $b): array {\n    return $a + $b;\n}", "plus-is-a-union"),
+    ("php-python-contrast-review", "function f(array $a, array $b): array {\n    return array_merge($a, $b);\n}", None),
+    ("php-python-contrast-review", "function f(string $field): bool {\n    return (bool) $field;\n}", "bool-cast-drops-zero"),
+    ("php-python-contrast-review", "function f(string $field): bool {\n    return $field !== '';\n}", None),
+    ("php-python-contrast-review", "function f(array $xs): array {\n    return sort($xs);\n}", "returns-what-sort-returns"),
+    ("php-python-contrast-review", "function f(array $xs): array {\n    sort($xs);\n    return $xs;\n}", None),
+    ("capstone-php-laravel-lazy-collection", "$mapped = array_map($callback, $this->all());", "eager-step-in-a-collection"),
+    ("capstone-php-laravel-lazy-collection", "foreach ($this as $key => $value) {\n    if ($count >= $limit) {\n        break;\n    }\n    yield $key => $value;\n    $count++;\n}", "count-then-break-pulls-one-more"),
+    ("capstone-php-laravel-lazy-collection", "$iterator = $this->getIterator();\nwhile ($limit--) {\n    if (!$iterator->valid()) {\n        break;\n    }\n    yield $iterator->key() => $iterator->current();\n    if ($limit) {\n        $iterator->next();\n    }\n}", None),
 ])
 def test_a_curriculum_habit_names_only_a_mistake_the_source_makes(concept, source, expected):
     habit = php.match_habit(source, HABITS[concept])

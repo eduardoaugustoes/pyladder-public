@@ -128,4 +128,33 @@ struct PhpContrastTests {
         let old = Data(#"{"id":"x","note":"n"}"#.utf8)
         #expect(try JSONDecoder().decode(FalseFriend.self, from: old) == FalseFriend(id: "x", note: "n"))
     }
+
+    @Test("concept_state's briefings decode in order, and an older reply has none")
+    func decodesBriefings() {
+        let opener: JSONValue = .object(["key": .string("hack-history"), "title": .string("Why Hack"),
+                                         "kind": .string("entry"), "headline": .string("Why")])
+        let state = SidecarClient.decodeConceptState(.object([
+            "entry": .object(["key": .string("hack-files"), "kind": .string("entry")]),
+            "briefings": .array([opener]),
+        ]))
+        #expect(state.briefings.map(\.key) == ["hack-history"])
+        #expect(state.briefings.first?.isEntry == true)
+        #expect(state.entry?.key == "hack-files")
+        #expect(SidecarClient.decodeConceptState(.object(["entry": .null])).briefings.isEmpty)
+    }
+
+    @Test("concept_state's pre_read decodes as a card with no answer, and null is none")
+    func decodesPreRead() {
+        let card: JSONValue = .object([
+            "card_key": .string("php-b15/gen-predict"), "deck": .string("php-b15"),
+            "shape": .string("distinction"), "front": .string("What prints?"),
+            "options": .array([.string("1"), .string("2"), .string("3")]),
+            "blank": .null, "tags": .array([]), "runs": .array([]),
+        ])
+        let state = SidecarClient.decodeConceptState(.object(["pre_read": card]))
+        #expect(state.preRead?.cardKey == "php-b15/gen-predict")
+        #expect(state.preRead?.options == ["1", "2", "3"])
+        #expect(SidecarClient.decodeConceptState(.object(["pre_read": .null])).preRead == nil)
+        #expect(SidecarClient.decodeConceptState(.object([:])).preRead == nil)
+    }
 }

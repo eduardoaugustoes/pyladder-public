@@ -78,11 +78,11 @@ from pyladder_sidecar.apply_verdict import (
     timeline,
     trend_points,
 )
-from pyladder_sidecar import plugins
+from pyladder_sidecar import hack, plugins
 from pyladder_sidecar.catalog import Catalog
-from pyladder_sidecar.concepts import ENTRY, ConceptStore, ConceptTracker, load_concepts
+from pyladder_sidecar.concepts import ENTRY, ConceptStore, ConceptTracker, habits_for, load_concepts
 from pyladder_sidecar.constellation import ConstellationBuilder
-from pyladder_sidecar.exercise_db import ExerciseDB, WrongLanguageDatabase
+from pyladder_sidecar.exercise_db import Atom, ExerciseDB, WrongLanguageDatabase
 from pyladder_sidecar.exercises import (
     default_workspaces_root,
     load_all_exercises,
@@ -92,7 +92,7 @@ from pyladder_sidecar.grader import Grader, GradeRequest, evaluate_scratch
 from pyladder_sidecar.ladder import LadderBuilder
 from pyladder_sidecar.languages import Language, RegistryError, resolve
 from pyladder_sidecar.lifetime import LifetimeStatsBuilder
-from pyladder_sidecar.plugins.base import LanguagePlugin
+from pyladder_sidecar.plugins.base import LanguagePlugin, RuntimeUnavailable
 from pyladder_sidecar.prompt_assembler import PromptAssembler
 from pyladder_sidecar.psl import metrics as psl_metrics
 from pyladder_sidecar.psl.hints import detect_layout as psl_detect_layout
@@ -101,12 +101,14 @@ from pyladder_sidecar.psl.hints import motor_cue as psl_motor_cue
 from pyladder_sidecar.psl.scheduler import PslScheduler
 from pyladder_sidecar.psl.store import PslStore
 from pyladder_sidecar.psl.symbols import load_config as load_psl_config
+from pyladder_sidecar.recall import three_way
 from pyladder_sidecar.recall.deck import Card as RecallCard
 from pyladder_sidecar.recall.deck import find_decks_dir, load_all_decks
 from pyladder_sidecar.undo import undo_last_attempt
 from pyladder_sidecar.recall.reveal import card_question, card_reveal
 from pyladder_sidecar.recall.schedule import memory_state_for, state_row_for
 from pyladder_sidecar.recall.selection import due_cards, ranked_due, twin_is_ready
+from pyladder_sidecar.rungs import RungGate
 from pyladder_sidecar.scheduler import Grade, Scheduler
 from pyladder_sidecar.stability import StabilityBuilder
 from pyladder_sidecar.stats import StatsBuilder
@@ -195,13 +197,17 @@ class Server:
         self.exercise_db = exercise_db
         self.clock: Callable[[], datetime] = clock or (lambda: datetime.now(UTC))
         self.scheduler = Scheduler()
-        self.catalog = Catalog(exercise_db, self.scheduler)
+        curriculum = exercise_db.curriculum
+        concepts = load_concepts(curriculum.concepts_path())
+        # A language on rungs holds a new r5 atom back until its r3 is stable (E13).
+        self.catalog = Catalog(
+            exercise_db, self.scheduler, RungGate(concepts) if curriculum.rungs else None
+        )
         self.prompt_assembler = PromptAssembler()
         self.grader = Grader(plugin)
         # APPLY. Problems are authored curriculum read once at construction, like
         # patterns above; the judge is the deterministic offline conformer, and
         # swapping it for an LLM one is a constructor change and nothing else.
-        curriculum = exercise_db.curriculum
         problems_path = curriculum.apply_problems_path()
         self.apply_problems = (
             load_problems(problems_path) if curriculum.expects("apply", problems_path) else []
@@ -243,9 +249,7 @@ class Server:
         self.ladder = LadderBuilder(exercise_db, self.scheduler)
         self.stability = StabilityBuilder(exercise_db, self.scheduler)
         self.concept_store = ConceptStore(exercise_db.connection)
-        self.concepts = ConceptTracker(
-            exercise_db, self.concept_store, load_concepts(curriculum.concepts_path())
-        )
+        self.concepts = ConceptTracker(exercise_db, self.concept_store, concepts)
         self.synthesis = SynthesisBuilder(exercise_db, self.concepts)
         # patterns/reference_structures are authored metadata living in the
         # curriculum file, not the DB — adding columns for them would need a
@@ -263,6 +267,13 @@ class Server:
         self._recall_cards = {
             card.card_key: card for deck in self.recall_decks for card in deck.cards
         }
+        # What each three-way card's programs print (E11), found on first reveal:
+        # the programs are fixed, and Hack runs in docker, so once is enough.
+        self._three_way_results: dict[str, dict[str, str]] = {}
+        # A briefing-only concept (E21) completes when its cards are seen.
+        for card in self._recall_cards.values():
+            if card.concept is not None:
+                self.concepts.cards_by_concept.setdefault(card.concept, []).append(card.card_key)
 
         # Authored exercises, validated here for the same reason the decks are:
         # a manifest naming a file that was renamed is a session that cannot
@@ -346,12 +357,12 @@ class Server:
         )
         payload = _grade_result_dict(result)
         if not result.passed:
-            false_friend = self._false_friend(atom.id, source)
+            false_friend = self._false_friend(atom, source)
             if false_friend is not None:
                 payload["false_friend"] = false_friend
         return payload
 
-    def _false_friend(self, atom_id: int, source: Any) -> dict[str, Any] | None:
+    def _false_friend(self, atom: Atom, source: Any) -> dict[str, Any] | None:
         """The Python habit a failed ``source`` shows, as ``{id, note}`` (spec §6 step 3).
 
         Called on a failed CODE grade only: a pass never names a habit, and the
@@ -359,10 +370,19 @@ class Server:
         but positions and verdicts. Additive, so ``PROTOCOL_VERSION`` stays 1.
         A concept with no habits (every Python concept) never reaches the plug-in.
         """
-        concept = self.concepts.concept_of(atom_id)
+        concept = self.concepts.concept_of(atom.id)
         if concept is None or not concept.habits or not isinstance(source, str):
             return None
-        habit = self.grader.plugin.match_habit(source, concept.habits)
+        habits = habits_for(concept.habits, atom.id)
+        if not habits:
+            return None
+        # A Hack answer is read by its PHP habits' parser node by node (E16):
+        # its own syntax is an error there, so the whole-tree rule never fires.
+        match_hack_habit = getattr(self.grader.plugin, "match_hack_habit", None)
+        if atom.grader_type in hack.GRADER_TYPES and match_hack_habit is not None:
+            habit = match_hack_habit(source, habits)
+        else:
+            habit = self.grader.plugin.match_habit(source, habits)
         if habit is None:
             return None
         named = {"id": habit["id"], "note": habit["note"]}
@@ -492,11 +512,27 @@ class Server:
         Firing is a side effect of asking. ``atom_id`` means "I am about to serve
         this" — the entry event is recorded then, so the same atom served twice
         briefs once. Omit ``atom_id`` to read state without firing anything.
+
+        ``briefings`` are the briefing-only concepts (E21) this atom's concept
+        leans on that were never shown: they fire with it, and the app shows
+        them before ``entry``.
+
+        ``pre_read`` is the predict card an F, N or X concept serves before its
+        first atom (E13), asked like ``recall_next``'s card and answered through
+        ``recall_reveal``/``recall_review``; the app shows it after ``entry``.
         """
         now = _require_datetime(params, "now")
         entry = None
+        briefings: list[dict[str, Any] | None] = []
+        pre_read = None
         raw_atom = params.get("atom_id")
         if isinstance(raw_atom, int):
+            pre_read = self._pre_read(raw_atom)
+            # Briefing-only concepts this atom leans on come first (E21).
+            briefings = [
+                self._concept_payload(event.concept_key, "entry")
+                for event in self.concepts.briefings_due(raw_atom, now=now)
+            ]
             fired = self.concepts.on_atom_served(raw_atom, now=now)
             if fired is not None:
                 entry = self._concept_payload(fired.concept_key, "entry")
@@ -509,6 +545,8 @@ class Server:
         progress = self.concepts.progress(now=now)
         return {
             "entry": entry,
+            "briefings": briefings,
+            "pre_read": pre_read,
             "synthesis": self._synthesis_payload(raw_atom, now),
             "awards": awards,
             "concepts": [
@@ -520,6 +558,7 @@ class Server:
                     "total": progress[concept.key].total,
                     "entry_seen": self.concept_store.has_fired(concept.key, "entry"),
                     "awarded": self.concept_store.has_fired(concept.key, "mastery"),
+                    "briefing_only": concept.briefing_only,
                     # The atom list travels too: the verdict needs to know which
                     # concept the atom just passed belongs to, and only the
                     # sidecar knows the membership.
@@ -567,6 +606,22 @@ class Server:
             "sentence": result.sentence,
             "structures": distinct,
         }
+
+    def _pre_read(self, atom_id: int) -> dict[str, Any] | None:
+        """The pre-read card owed before ``atom_id`` (E13), withholding its answer.
+
+        Found by id among the cards that declare the concept, the pairing
+        ``concept_graph`` checks; dropped once the card has a review.
+        """
+        concept = self.concepts.pre_read_due(atom_id)
+        if concept is None:
+            return None
+        for card in self._recall_cards.values():
+            if card.concept == concept.key and card.id == concept.pre_read:
+                if self.exercise_db.list_card_reviews(card.card_key):
+                    return None
+                return card_question(card)
+        return None
 
     def _concept_payload(self, key: str, kind: str) -> dict[str, Any] | None:
         """The authored content for one fired milestone, verbatim from the
@@ -1874,8 +1929,37 @@ class Server:
         return {atom.rule: atom.id for atom in self.exercise_db.list_atoms()}
 
     def _recall_reveal(self, params: dict[str, Any]) -> dict[str, Any]:
-        """The half ``recall_next`` withheld, once the learner has committed."""
-        return card_reveal(self._require_card(params.get("card_key")))
+        """The half ``recall_next`` withheld, once the learner has committed.
+
+        A three-way card (E11) adds ``results``, what each program printed,
+        and, given the learner's ``typed`` answers, ``field_correct``: the
+        verdicts are the sidecar's, so the app never compares text itself.
+        """
+        card = self._require_card(params.get("card_key"))
+        reveal = card_reveal(card)
+        if card.shape != three_way.SHAPE:
+            _refuse_typed(params, card)
+            return reveal
+        printed = self._three_way_printed(card)
+        reveal["results"] = printed
+        if params.get("typed") is not None:
+            reveal["field_correct"] = _graded_fields(params["typed"], printed)
+        return reveal
+
+    def _three_way_printed(self, card: RecallCard) -> dict[str, str]:
+        """What the card's programs print, run once per card (E11)."""
+        printed = self._three_way_results.get(card.card_key)
+        if printed is None:
+            try:
+                printed = three_way.results(dict(card.runs))
+            except three_way.BrokenCard as error:
+                raise InvalidParamsError(f"{card.card_key} is broken: {error}") from None
+            except RuntimeUnavailable as error:
+                raise InvalidParamsError(
+                    f"{card.card_key} cannot be checked: the Hack runtime is unavailable: {error}"
+                ) from None
+            self._three_way_results[card.card_key] = printed
+        return printed
 
     def _recall_review(self, params: dict[str, Any]) -> dict[str, Any]:
         """Grade a card, schedule it, and log that the review happened.
@@ -1907,6 +1991,15 @@ class Server:
         # Decided here, never by the client: the app shows the options shuffled
         # and is never sent the correct index, so it could not know.
         correct = None if chosen is None else chosen == card.answer
+        chosen_text = None if chosen is None else card.options[chosen]
+        # A three-way card (E11) is right only when all three typed results are.
+        field_correct = None
+        if card.shape == three_way.SHAPE and params.get("typed") is not None:
+            field_correct = _graded_fields(params["typed"], self._three_way_printed(card))
+            correct = all(field_correct.values())
+            chosen_text = three_way.as_text(params["typed"])
+        else:
+            _refuse_typed(params, card)
 
         review_id = f"{card.card_key}@{reviewed_at.isoformat()}"
         # A retry of the same review is not a second review. The log's key
@@ -1946,7 +2039,7 @@ class Server:
                 "ts": reviewed_at.isoformat(),
                 "grade": int(grade),
                 "seconds": seconds,
-                "chosen_option": None if chosen is None else card.options[chosen],
+                "chosen_option": chosen_text,
                 "correct": correct,
             }
         )
@@ -1961,6 +2054,7 @@ class Server:
             "difficulty": result.memory_state.difficulty,
             "due": result.memory_state.due,
             "correct": correct,
+            **({} if field_correct is None else {"field_correct": field_correct}),
         }
 
     def _recall_history(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -2142,6 +2236,20 @@ def _grade_result_dict(result: Any) -> dict[str, Any]:
             "caret_view": e.caret_view(),
         }
     return payload
+
+
+def _graded_fields(typed: Any, printed: dict[str, str]) -> dict[str, bool]:
+    """Each typed three-way field's verdict (E11), or a typed error."""
+    try:
+        return three_way.grade(typed, printed)
+    except ValueError as error:
+        raise InvalidParamsError(f"'typed': {error}") from None
+
+
+def _refuse_typed(params: dict[str, Any], card: RecallCard) -> None:
+    """Typed answers belong to a three-way card only."""
+    if params.get("typed") is not None:
+        raise InvalidParamsError(f"'typed' is for three-way cards; {card.card_key} is a {card.shape} card")
 
 
 def _optional_chosen(params: dict[str, Any], card: RecallCard) -> int | None:

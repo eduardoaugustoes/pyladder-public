@@ -51,6 +51,15 @@ public final class RecallSession {
     /// click, and nil for a card answered with "show answer".
     public private(set) var chosen: Int?
 
+    /// A three-way card's answers as the learner types them, by field
+    /// (`python`, `php`, `hack`; engine item E11). Settable because the view
+    /// binds its text fields here; cleared with each new card.
+    public var typed: [String: String] = [:]
+
+    /// The typed answers sent with `check()`, fixed from then on: the review
+    /// grades what was checked, not whatever the fields hold afterwards.
+    public private(set) var checked: [String: String]?
+
     /// How many cards remain due, including the one in view.
     public private(set) var remaining: Int = 0
 
@@ -66,6 +75,10 @@ public final class RecallSession {
     /// When the card in view was first shown, for reporting how long it took.
     private var shownAt: Date?
 
+    /// A pre-read session (engine item E13): one card `concept_state` handed
+    /// over before a concept's first atom. It never asks the queue for more.
+    public let isPreRead: Bool
+
     public init(
         recallService: any RecallService,
         clock: @escaping @Sendable () -> Date = { Date() },
@@ -78,13 +91,37 @@ public final class RecallSession {
         self.shuffle = shuffle
         self.deck = deck
         self.tag = tag
+        self.isPreRead = false
+    }
+
+    /// A session over one pre-read card, asking it at once.
+    public init(
+        recallService: any RecallService,
+        preRead card: RecallCard,
+        clock: @escaping @Sendable () -> Date = { Date() },
+        shuffle: @escaping @Sendable ([Int]) -> [Int] = { $0.shuffled() }
+    ) {
+        self.recallService = recallService
+        self.clock = clock
+        self.shuffle = shuffle
+        self.deck = nil
+        self.tag = nil
+        self.isPreRead = true
+        order = shuffle(Array(card.options.indices))
+        shownAt = clock()
+        remaining = 1
+        phase = .asking(card)
     }
 
     /// Pull the next due card, or settle into `.caughtUp` when none is owed.
     public func loadNext() async {
+        // A pre-read's one card is in hand; the queue is not this session's.
+        if isPreRead { return }
         phase = .loading
         reveal = nil
         chosen = nil
+        typed = [:]
+        checked = nil
         order = []
         do {
             let next = try await recallService.recallNext(deck: deck, tag: tag)
@@ -124,6 +161,25 @@ public final class RecallSession {
         await reveal()
     }
 
+    /// Answer a three-way card with one typed result per program, which
+    /// reveals it with each field marked by the sidecar.
+    ///
+    /// Ignored unless every field has an answer: a blank field is a guess
+    /// the learner did not make, and "show answer" is the honest way out.
+    public func check() async {
+        guard case .asking(let card) = phase, card.isThreeWay else { return }
+        let answers = Dictionary(uniqueKeysWithValues: card.runs.map { ($0.field, typed[$0.field] ?? "") })
+        guard answers.values.allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
+        else { return }
+        do {
+            reveal = try await recallService.recallReveal(cardKey: card.cardKey, typed: answers)
+            checked = answers
+            phase = .revealed(card)
+        } catch {
+            phase = .failed(String(describing: error))
+        }
+    }
+
     /// Grade the card from the learner's own sense of how it went, then advance.
     ///
     /// Ignored unless the answer is in view: a rating given before seeing the
@@ -136,9 +192,15 @@ public final class RecallSession {
                 cardKey: card.cardKey,
                 rating: rating,
                 seconds: shownAt.map { clock().timeIntervalSince($0) },
-                chosen: chosen
+                chosen: chosen,
+                typed: checked
             )
-            await loadNext()
+            if isPreRead {
+                remaining = 0
+                phase = .caughtUp
+            } else {
+                await loadNext()
+            }
         } catch {
             phase = .failed(String(describing: error))
         }

@@ -19,13 +19,22 @@ are the atoms of those concepts.
 2. Every atom belongs to exactly one concept, and every prerequisite of an
    atom is an existing atom inside its concept's allowed atoms. A concept with
    atoms has at least one that is not a ``predict`` atom: predicting output
-   does not count as writing code (owner decision Q5).
+   does not count as writing code (owner decision Q5). Only a
+   ``briefing_only`` concept (engine item E21) has no atoms; it is read, its
+   cards are seen, and it may be another concept's prerequisite.
 3. Every reference made by a concept's ``python_contrast`` (and a Hack
    concept's ``php_contrast``), its ``habits`` notes and its ``composes``
    list is an allowed concept.
 4. A RECALL card with ``twin_of`` declares the ``concept`` it belongs to, and
    ``twin_of`` names (by rule) an atom of THAT concept. Every reference the
    card makes is one of its concept's allowed concepts.
+5. Rungs and the pre-read (engine item E13). A ``transfer_class`` is ``T``,
+   ``F``, ``N`` or ``X``, and every atom of a concept that has one is on a
+   rung (``difficulty`` 1, 3, 5 or 7). An ``F``, ``N`` or ``X`` concept names
+   ``pre_read``, the id of a card whose ``concept`` is that concept: a
+   ``distinction`` card (a question with options to predict) that is not a
+   reading twin, because a twin waits for its atom to pass and a pre-read
+   comes before the first atom. No other concept names one.
 
 **How a reference is detected.** Two ways, both checked:
 
@@ -38,7 +47,8 @@ are the atoms of those concepts.
   count as naming ``string-interpolation``. The text scanned is
   ``python_contrast.python`` and ``.false_friend``; ``php_contrast.php``
   and ``.false_friend``; each habit's ``note``; and
-  a card's ``front``, ``back``, ``options``, ``why`` and ``note``.
+  a card's ``front``, ``back``, ``options``, ``why``, ``note`` and a
+  three-way card's ``runs`` programs.
 
 A single-word id (``arrays``) does match the plain English word, on purpose:
 a contrast for an early concept that says "arrays" is leaning on a later one,
@@ -65,11 +75,13 @@ sys.path.insert(0, str(REPO / "sidecar" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _language
 
+from pyladder_sidecar.rungs import PRE_READ_SHAPE, rung_problem, transfer_class_problems
+
 ATOMS = REPO / "curriculum" / "atoms-live.json"
 CONCEPTS = REPO / "curriculum" / "concepts.json"
 DECKS = REPO / "curriculum" / "decks"
 
-CARD_TEXT_FIELDS = ("front", "back", "options", "why", "note")
+CARD_TEXT_FIELDS = ("front", "back", "options", "why", "note", "runs")
 
 
 def _use(language: _language.Language) -> None:
@@ -111,6 +123,9 @@ def _texts(value: object) -> list[str]:
         return [value]
     if isinstance(value, list):
         return [item for item in value if isinstance(item, str)]
+    if isinstance(value, dict):
+        # A three-way card's programs (E11), one per language.
+        return [item for item in value.values() if isinstance(item, str)]
     return []
 
 
@@ -186,8 +201,11 @@ def check(atoms: list[dict], concepts: list[dict], cards: list[tuple[str, dict]]
                     f"prerequisite concepts {sorted(allowed[key] - {key})}"
                 )
 
-    # Rule 2b: predicting output is not writing code (owner decision Q5).
+    # Rule 2b: predicting output is not writing code (owner decision Q5). And
+    # only a briefing-only concept (E21) may have no atom at all.
     for concept in concepts:
+        if not concept.get("atoms") and not concept.get("briefing_only"):
+            problems.append(f"{concept['key']}: has no atoms; only a briefing_only concept may have none")
         owned = [by_id[i] for i in concept.get("atoms", []) if i in by_id]
         if owned and all(a.get("grader_type") == "predict" for a in owned):
             problems.append(
@@ -252,6 +270,43 @@ def check(atoms: list[dict], concepts: list[dict], cards: list[tuple[str, dict]]
                 f"{label}: refers to concept {referenced!r}, which is not {key} or one "
                 f"of its prerequisite concepts"
             )
+
+    # Rule 5: rungs and the pre-read (E13).
+    for concept in concepts:
+        problems += _rung_problems(concept, by_id, cards)
+    return problems
+
+
+def _rung_problems(
+    concept: dict, by_id: dict[int, dict], cards: list[tuple[str, dict]]
+) -> list[str]:
+    key = concept["key"]
+    shape = transfer_class_problems(concept, key)
+    if shape:
+        return shape
+    problems = []
+    if "transfer_class" in concept:
+        for atom_id in concept.get("atoms", []):
+            atom = by_id.get(atom_id)
+            if atom is None:
+                continue
+            problem = rung_problem(atom.get("difficulty"))
+            if problem:
+                problems.append(f"atom {atom_id} {atom.get('rule', '')} ({key}): {problem}")
+    pre_read = concept.get("pre_read")
+    if pre_read is None:
+        return problems
+    found = [c for _, c in cards if c.get("concept") == key and c.get("id") == pre_read]
+    if not found:
+        return [*problems, f"{key}: pre_read {pre_read!r} names no card whose concept is {key}"]
+    card = found[0]
+    if card.get("shape") != PRE_READ_SHAPE:
+        problems.append(f"{key}: pre_read {pre_read!r} is a {card.get('shape')} card; "
+                        f"a pre-read is a {PRE_READ_SHAPE} card with options")
+    if card.get("twin_of") is not None:
+        problems.append(f"{key}: pre_read {pre_read!r} is the reading twin of "
+                        f"{card['twin_of']!r}, held back until that atom passes; "
+                        "a pre-read comes before the first atom")
     return problems
 
 

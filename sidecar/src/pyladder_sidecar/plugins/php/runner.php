@@ -32,6 +32,14 @@
  * variable through $GLOBALS), so an atom that expects a Fatal can still require
  * a construct. The parent grades stderr and stdout.
  *
+ * With `"timing": {"new": "<php>", "old": "<php>"}` (engine item E17), once
+ * every check has passed, the runner times the two statements in turn, new
+ * then old, for Pyladder::ROUNDS rounds, where the checks run (the payload's
+ * namespace, the global scope), and adds each round's seconds to the verdict
+ * as `"timing": {"new": [...], "old": [...]}`. The parent grades the ratio
+ * (pyladder_sidecar/timing.py); nothing here compares times. A throw from
+ * `new` fails the answer; a throw from `old` is the atom's fault.
+ *
  * The verdict has the Python runner's shape and goes to <verdict-path>, never
  * to stdout: whatever the learner echoes stays on stdout, which the parent
  * returns as their output. So an `echo` can never corrupt the verdict.
@@ -41,6 +49,7 @@
  *     {"passed": false, "reason": "...", "parse_error": {kind, msg, lineno, offset, text}}
  *     {"passed": false, "results": [{"ordinal": 0, "passed": true}, ...]}   (collect_all)
  *     {"passed": false, "reason": "Fatal error: ...", "fatal": true}     (the program died)
+ *     {"passed": true, "timing": {"new": [0.0001, ...], "old": [0.12, ...]}}   (timing)
  *
  * `results` never carries a reason: on APPLY the check text is the constraint
  * being withheld.
@@ -58,9 +67,9 @@
  * first, and only a source that compiled reaches a construct check. The API,
  * for use inside a check:
  *
- *     Pyladder::uses(string $class, ?callable $where = null, $in = null): bool
- *     Pyladder::count(string $class, ?callable $where = null, $in = null): int
- *     Pyladder::nodes(string $class, ?callable $where = null, $in = null): array
+ *     Pyladder::uses(string $class, ?callable $where = null, $in = null, ?bool $live = null): bool
+ *     Pyladder::count(string $class, ?callable $where = null, $in = null, ?bool $live = null): int
+ *     Pyladder::nodes(string $class, ?callable $where = null, $in = null, ?bool $live = null): array
  *     Pyladder::ast(): array            the learner's statements (php-parser nodes)
  *     Pyladder::tokens(Node $node): array   a node's code tokens (PhpParser\Token),
  *                                       for a spelling the tree does not keep
@@ -79,6 +88,17 @@
  *     assert(Pyladder::count('Stmt') === 1);                      // one statement
  *     assert(Pyladder::uses('Expr\Match_', fn($m) => count($m->arms) === 2));
  *     assert(Pyladder::uses('Stmt\Break_', fn($b) => $b->num?->value === 2));
+ *
+ * `live: true` (opt-in) counts only nodes on reachable code, so a construct
+ * under `if (false)`, after a `return`, in a function nothing calls, or in a
+ * statement whose value is thrown away (`$unused = ...;`) does not satisfy the
+ * check. The analysis is static and its limits are listed in reachability.php:
+ *
+ *     assert(Pyladder::uses('Expr\YieldFrom', live: true));
+ *
+ * `Pyladder::$live` sets the default for checks that pass no `live` argument;
+ * it is for audits (tools/quality_audit.py sets it in setup), not for atoms,
+ * which name `live: true` in the check itself.
  */
 
 // Setup, source and checks run at the TOP LEVEL of this file, so they share the
@@ -97,8 +117,16 @@ final class Pyladder
     public static int $budget = self::OUTPUT_LIMIT;
     public static bool $written = false;
     public static bool $sourceRan = false;
+    /** The default for `live` when a check passes none (audits only; see the header). */
+    public static bool $live = false;
 
     public const PARSER = __DIR__ . '/vendor/nikic/php-parser/lib/';
+    public const ROUNDS = 3;
+
+    public static array $timing = ['new' => [], 'old' => []];
+    public static int $round = 0;
+    public static string $side = 'new';
+    public static int $started = 0;
 
     // Private, and filled before the learner's code runs, so an answer cannot
     // rewrite the source or the tree its construct checks read.
@@ -106,6 +134,7 @@ final class Pyladder
     private static array $tokens = [];
     private static ?string $astError = null;
     private static string $learnerSource = '';
+    private static ?SplObjectStorage $liveNodes = null;
 
     public static function begin(array $payload): void
     {
@@ -318,9 +347,10 @@ final class Pyladder
     }
 
     /** Every node of class `$class` (short names read under PhpParser\Node\). */
-    public static function nodes(string $class, ?callable $where = null, mixed $in = null): array
+    public static function nodes(string $class, ?callable $where = null, mixed $in = null, ?bool $live = null): array
     {
         $scope = $in ?? self::ast();
+        $alive = ($live ?? self::$live) ? self::liveNodes() : null;
         $class = str_starts_with(ltrim($class, '\\'), 'PhpParser\\')
             ? ltrim($class, '\\')
             : 'PhpParser\\Node\\' . $class;
@@ -331,19 +361,36 @@ final class Pyladder
             is_array($scope) ? $scope : [$scope],
             static fn ($node) => $node instanceof $class
                 && !$node instanceof PhpParser\Node\Stmt\Nop
+                && ($alive === null || isset($alive[$node]))
                 && ($where === null || $where($node))
         );
         return array_values($found);
     }
 
-    public static function uses(string $class, ?callable $where = null, mixed $in = null): bool
+    public static function uses(string $class, ?callable $where = null, mixed $in = null, ?bool $live = null): bool
     {
-        return self::nodes($class, $where, $in) !== [];
+        return self::nodes($class, $where, $in, $live) !== [];
     }
 
-    public static function count(string $class, ?callable $where = null, mixed $in = null): int
+    public static function count(string $class, ?callable $where = null, mixed $in = null, ?bool $live = null): int
     {
-        return count(self::nodes($class, $where, $in));
+        return count(self::nodes($class, $where, $in, $live));
+    }
+
+    /**
+     * The learner's reachable nodes (reachability.php), computed once. The
+     * roots are the top level and the functions the checks or setup name.
+     */
+    private static function liveNodes(): SplObjectStorage
+    {
+        if (self::$liveNodes === null) {
+            require_once __DIR__ . '/reachability.php';
+            self::$liveNodes = PyladderLiveness::of(
+                self::ast(),
+                self::setup() . "\n" . implode("\n", self::checks())
+            );
+        }
+        return self::$liveNodes;
     }
 
     /** A node's own tokens, without whitespace and comments. */
@@ -400,6 +447,38 @@ final class Pyladder
             }
         }
         return null;
+    }
+
+    /** Is this run timed (E17)? */
+    public static function timed(): bool
+    {
+        return is_array(self::$payload['timing'] ?? null);
+    }
+
+    /** Side `$side` of the timing as eval() code; starts its clock. */
+    public static function lap(string $side): string
+    {
+        self::$side = $side;
+        self::$budget = self::OUTPUT_LIMIT;
+        $code = rtrim((string) (self::$payload['timing'][$side] ?? ''));
+        $code = str_ends_with($code, ';') || str_ends_with($code, '}') ? $code : $code . ';';
+        $code = substr(self::namespaced('<?php ' . $code, true), strlen('<?php '));
+        self::$started = hrtime(true);
+        return $code;
+    }
+
+    /** Stop the clock of the side that just ran. */
+    public static function stop(): void
+    {
+        self::$timing[self::$side][] = (hrtime(true) - self::$started) / 1e9;
+    }
+
+    public static function failedTiming(Throwable $error): array
+    {
+        $reason = self::reason($error);
+        return self::$side === 'new'
+            ? ['passed' => false, 'reason' => 'error while timing your version: ' . $reason]
+            : ['passed' => false, 'reason' => 'the atom is broken: its old version threw ' . $reason];
     }
 
     public static function collected(): array
@@ -508,6 +587,21 @@ if (Pyladder::$verdict === null) {
             Pyladder::$verdict = Pyladder::failedCheck($__pyladder_error);
             break;
         }
+    }
+}
+
+if (Pyladder::$verdict === null && Pyladder::timed()) {
+    // Never on the APPLY path: collect_all set a verdict above.
+    try {
+        for (Pyladder::$round = 0; Pyladder::$round < Pyladder::ROUNDS; Pyladder::$round++) {
+            eval(Pyladder::lap('new'));
+            Pyladder::stop();
+            eval(Pyladder::lap('old'));
+            Pyladder::stop();
+        }
+        Pyladder::$verdict = ['passed' => true, 'timing' => Pyladder::$timing];
+    } catch (Throwable $__pyladder_error) {
+        Pyladder::$verdict = Pyladder::failedTiming($__pyladder_error);
     }
 }
 

@@ -1,0 +1,422 @@
+{
+  "schema_note": "RECALL deck: reading twins for the Hack stage H0, first half (why Hack exists, Hack files and the entry point, the typechecker beside the runtime, reading hh_client errors, use kinds and global calls, mandatory annotations, Hack's strict runtime; concepts 73-79 of the course design, slice B10). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card but the two of the briefing-only history concept is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the concept it belongs to. Every Hack snippet's stated output was run on HHVM 6.33.0-dev (hhvm/hhvm:nightly, sha256:54683d5c...8536), and every hh_client report with hh_server --check in the same image.",
+  "deck": "php-b10",
+  "title": "Hack H0: files, the typechecker and the strict runtime, predict the output",
+  "sources": [
+    "https://hhvm.com/blog/2019/02/11/hhvm-4.0.0.html",
+    "https://docs.hhvm.com/hack/getting-started/quick-start",
+    "https://docs.hhvm.com/hack/getting-started/tools",
+    "https://docs.hhvm.com/hack/source-code-fundamentals/namespaces",
+    "https://docs.hhvm.com/hack/getting-started/starting-a-real-project",
+    "https://docs.hhvm.com/hack/expressions-and-operators/equality",
+    "HHVM 6.33.0-dev (hhvm/hhvm:nightly), outputs and hh_client reports checked locally"
+  ],
+  "cards": [
+    {
+      "id": "h0-php-forms-gone-in-hack",
+      "shape": "distinction",
+      "concept": "meta-php-hack-history-briefing",
+      "front": "Which of these PHP forms still works in a modern .hack file?\n\n<?php as the first line\n$a = array(1, 2);\nfunction bump(int &$n): void {}",
+      "back": "None of them. <?php is Fatal error: Not a Hack file; array() is Call to undefined function array(); & is Encountered unexpected token `&`.",
+      "options": [
+        "none of them",
+        "only array()",
+        "only the &"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. All three are errors on HHVM 6.33.",
+        "array() is not a function in Hack.",
+        "& references no longer parse."
+      ]
+    },
+    {
+      "id": "h0-php-tag-not-a-hack-file",
+      "shape": "distinction",
+      "concept": "meta-php-hack-history-briefing",
+      "front": "What does hhvm print for a .hack file that starts like this?\n\n<?php\n<<__EntryPoint>>\nfunction main(): void {\n  echo \"hi\\n\";\n}",
+      "back": "Fatal error: Not a Hack file. A .hack file has no open tag; HHVM 4.0 (2019) stopped aiming to be compatible with PHP.",
+      "options": [
+        "hi + a Notice",
+        "a Fatal error",
+        "prints hi"
+      ],
+      "answer": 1,
+      "why": [
+        "It is a Fatal error, not a Notice.",
+        "Correct. Not a Hack file: the <?php line is refused.",
+        "The file never runs."
+      ]
+    },
+    {
+      "id": "h0-entrypoint-any-name",
+      "shape": "distinction",
+      "concept": "hack-files-and-entrypoint",
+      "twin_of": "hack-entrypoint-echo",
+      "front": "What does hhvm print for this .hack file?\n\nfunction tag(): string {\n  return 'a';\n}\n\n<<__EntryPoint>>\nfunction go(): void {\n  echo tag(), \"\\n\";\n}",
+      "back": "a. The <<__EntryPoint>> attribute, not the name main, marks where HHVM starts.",
+      "options": [
+        "nothing",
+        "Fatal",
+        "a"
+      ],
+      "answer": 2,
+      "why": [
+        "HHVM runs the marked function, whatever its name.",
+        "The file holds only declarations, so it runs.",
+        "Correct. go() is the entry point."
+      ]
+    },
+    {
+      "id": "h0-top-level-echo-fatal",
+      "shape": "distinction",
+      "concept": "hack-files-and-entrypoint",
+      "twin_of": "hack-move-top-level-into-main",
+      "front": "What does hhvm print for this .hack file?\n\nfunction sq(int $n): int {\n  return $n * $n;\n}\n\necho sq(3), \"\\n\";",
+      "back": "Fatal error: Found top-level code. Only declarations may sit at the top of a .hack file; the echo belongs in an <<__EntryPoint>> function.",
+      "options": [
+        "Fatal error",
+        "prints 9",
+        "Warning + 9"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Found top-level code.",
+        "Python would print 9; HHVM refuses the file.",
+        "It stops; nothing is printed."
+      ]
+    },
+    {
+      "id": "h0-hh-tag-in-php-files",
+      "shape": "distinction",
+      "concept": "hack-files-and-entrypoint",
+      "twin_of": "hack-entrypoint-echo",
+      "front": "hhvm runs a Hack file named tool.php, as fbthrift's thrift/lib/hack/src/TType.php is. Which first line must it have?",
+      "back": "<?hh. Hack code in a .php file starts with <?hh; a .hack file has no tag, and <?hh is refused there.",
+      "options": [
+        "no tag",
+        "<?hh",
+        "<?php"
+      ],
+      "answer": 1,
+      "why": [
+        "A tagless file is a .hack file.",
+        "Correct. <?hh marks a .php file as Hack.",
+        "HHVM no longer runs PHP files."
+      ]
+    },
+    {
+      "id": "h0-runs-but-4110",
+      "shape": "distinction",
+      "concept": "hack-typechecker-workflow",
+      "twin_of": "hack-fix-nullable-return",
+      "front": "hhvm runs this file and prints ana. What does hh_client report?\n\nfunction nick(?string $n): string {\n  return $n;\n}\n\n<<__EntryPoint>>\nfunction main(): void {\n  echo nick('ana'), \"\\n\";\n}",
+      "back": "Typing[4110] Invalid return type: Expected `string`, But got `?string`. No call passes null, so hhvm runs it; hh_client checks every path.",
+      "options": [
+        "No errors!",
+        "Naming[2049]",
+        "Typing[4110]"
+      ],
+      "answer": 2,
+      "why": [
+        "The run never took the null path; the checker does.",
+        "Every name resolves.",
+        "Correct. The null path returns null."
+      ]
+    },
+    {
+      "id": "h0-division-is-num",
+      "shape": "distinction",
+      "concept": "hack-typechecker-workflow",
+      "twin_of": "hack-runs-but-fails-typecheck",
+      "front": "What does hhvm print?\n\n<<__EntryPoint>>\nfunction main(): void {\n  var_dump(7 / 2);\n  var_dump(10 / 2);\n}",
+      "back": "float(3.5) then int(5). / gives a float or an int depending on the values, so hh_client types it num.",
+      "options": [
+        "float(3.5) float(5)",
+        "float(3.5) int(5)",
+        "int(3) int(5)"
+      ],
+      "answer": 1,
+      "why": [
+        "10 / 2 is exact, so it is an int.",
+        "Correct. Exact division stays an int.",
+        "/ never rounds; intdiv does."
+      ]
+    },
+    {
+      "id": "h0-ci-runs-both",
+      "shape": "distinction",
+      "concept": "hack-typechecker-workflow",
+      "twin_of": "hack-fix-nullable-return",
+      "front": "CI runs hhvm on the test files and every test passes. What does it still not know?",
+      "back": "Whether the code type checks. hhvm checks types only on the calls that ran; hh_client reads every path, so CI runs both.",
+      "options": [
+        "if it typechecks",
+        "if it runs at all",
+        "if the tests pass"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Run hh_client too.",
+        "The tests ran it.",
+        "They passed."
+      ]
+    },
+    {
+      "id": "h0-reason-origin-line",
+      "shape": "distinction",
+      "concept": "hack-typechecker-error-anatomy",
+      "twin_of": "hack-fix-at-reason-origin",
+      "front": "hh_client reports:\n\nFile \"a.hack\", line 6, characters 10-20:\nInvalid return type (Typing[4110])\n  File \"a.hack\", line 5, characters 27-29:\n  Expected `int`\n  File \"a.hack\", line 1, characters 30-35:\n  But got `string`\n\nWhich line did the string come from?",
+      "back": "Line 1: the last reason names the origin. Line 6 is where the types met, and line 5 is what expected an int.",
+      "options": [
+        "line 6",
+        "line 1",
+        "line 5"
+      ],
+      "answer": 1,
+      "why": [
+        "Line 6 is only where the clash was noticed.",
+        "Correct. Fix the declaration there.",
+        "Line 5 wanted the int."
+      ]
+    },
+    {
+      "id": "h0-naming-before-typing",
+      "shape": "distinction",
+      "concept": "hack-typechecker-error-anatomy",
+      "twin_of": "hack-fix-unbound-name",
+      "front": "hh_client reports Typing[4107] Unbound name (typing) and Naming[2049] Unbound name: `strtouper`, both at line 2. Which do you fix first?",
+      "back": "The Naming error. The Typing twin exists only because the name does not resolve; spell strtoupper and both go.",
+      "options": [
+        "the Typing one",
+        "neither: cast it",
+        "the Naming one"
+      ],
+      "answer": 2,
+      "why": [
+        "It goes away with the name.",
+        "A cast cannot make a function exist.",
+        "Correct. Names come before types."
+      ]
+    },
+    {
+      "id": "h0-parsing-phase",
+      "shape": "distinction",
+      "concept": "hack-typechecker-error-anatomy",
+      "twin_of": "hack-fix-unbound-name",
+      "front": "What does the phase in Parsing[1002] tell you?",
+      "back": "The file does not parse, such as a & parameter in Hack. Naming[2xxx] means a name does not resolve; Typing[4xxx] that types disagree.",
+      "options": [
+        "it does not parse",
+        "a name is unbound",
+        "types disagree"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The parser stopped.",
+        "That is Naming[2xxx].",
+        "That is Typing[4xxx]."
+      ]
+    },
+    {
+      "id": "h0-no-global-fallback",
+      "shape": "distinction",
+      "concept": "hack-use-kinds-and-global-calls",
+      "twin_of": "hack-global-call-in-namespace",
+      "front": "What does hhvm print?\n\nnamespace App;\n\n<<__EntryPoint>>\nfunction main(): void {\n  echo strlen('abc'), \"\\n\";\n}",
+      "back": "Fatal error: Call to undefined function App\\strlen(). Hack has no fallback to global functions; write \\strlen.",
+      "options": [
+        "0",
+        "Fatal",
+        "3"
+      ],
+      "answer": 1,
+      "why": [
+        "Nothing is printed.",
+        "Correct. App\\strlen does not exist.",
+        "That is PHP's fallback."
+      ]
+    },
+    {
+      "id": "h0-plain-use-imports-no-function",
+      "shape": "distinction",
+      "concept": "hack-use-kinds-and-global-calls",
+      "twin_of": "hack-use-namespace-hsl",
+      "front": "What does hhvm print?\n\nnamespace App;\n\nuse HH\\Lib\\Str\\length;\n\n<<__EntryPoint>>\nfunction main(): void {\n  echo length('abc'), \"\\n\";\n}",
+      "back": "Fatal error: Call to undefined function App\\length(). A use with no kind never imports a function; write use function HH\\Lib\\Str\\length;.",
+      "options": [
+        "3",
+        "0",
+        "Fatal"
+      ],
+      "answer": 2,
+      "why": [
+        "That needs use function.",
+        "Nothing is printed.",
+        "Correct. length() is still App\\length."
+      ]
+    },
+    {
+      "id": "h0-plain-use-of-namespace",
+      "shape": "distinction",
+      "concept": "hack-use-kinds-and-global-calls",
+      "twin_of": "hack-use-namespace-hsl",
+      "front": "What does hhvm print?\n\nnamespace App;\n\nuse HH\\Lib\\Str;\n\n<<__EntryPoint>>\nfunction main(): void {\n  echo Str\\length('abcd'), \"\\n\";\n}",
+      "back": "4. A use with no kind imports a namespace name as well as a type, so Str\\length is HH\\Lib\\Str\\length; hh_client also reports No errors! on HHVM 6.33. Hack's docs write use namespace for it.",
+      "options": [
+        "4",
+        "Fatal",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The plain use names the namespace.",
+        "Only a function name needs use function.",
+        "The call runs and returns 4."
+      ]
+    },
+    {
+      "id": "h0-backslash-works-in-both",
+      "shape": "distinction",
+      "concept": "hack-use-kinds-and-global-calls",
+      "twin_of": "hack-global-call-in-namespace",
+      "front": "Inside namespace App, which call reaches the global strlen in both PHP and Hack?",
+      "back": "\\strlen($s). PHP also falls back from strlen($s) to the global function; Hack does not.",
+      "options": [
+        "App\\strlen($s)",
+        "\\strlen($s)",
+        "strlen($s)"
+      ],
+      "answer": 1,
+      "why": [
+        "That names a function in App.",
+        "Correct. The leading backslash names the global function.",
+        "Only PHP falls back."
+      ]
+    },
+    {
+      "id": "h0-missing-return-type-code",
+      "shape": "cloze",
+      "concept": "hack-mandatory-annotations",
+      "twin_of": "hack-add-signature-types",
+      "front": "hh_client reports a function with no return type as Was expecting a return type hint (Typing[____]).",
+      "back": "Typing[4030]. A parameter with no type is Typing[4032], an untyped property Naming[2001].",
+      "blank": "4030"
+    },
+    {
+      "id": "h0-property-not-set-3015",
+      "shape": "distinction",
+      "concept": "hack-mandatory-annotations",
+      "twin_of": "hack-typed-property-in-constructor",
+      "front": "What does hh_client report?\n\nfinal class Box {\n  public int $size;\n\n  public function __construct() {}\n}",
+      "back": "NastCheck[3015]: Class `Box` has properties that cannot be null and aren't always set in `__construct`. Set $this->size in the constructor, or give it a default.",
+      "options": [
+        "Naming[2001]",
+        "NastCheck[3015]",
+        "No errors!"
+      ],
+      "answer": 1,
+      "why": [
+        "2001 is for a property with no type.",
+        "Correct. The int property is never set.",
+        "A typed property still needs a value."
+      ]
+    },
+    {
+      "id": "h0-untyped-property-2001",
+      "shape": "distinction",
+      "concept": "hack-mandatory-annotations",
+      "twin_of": "hack-typed-property-in-constructor",
+      "front": "What does hh_client report for this property?\n\nfinal class Box {\n  public $size = 0;\n}",
+      "back": "Naming[2001] Please add a type hint `public SomeType $size`. A default value does not stand in for a type.",
+      "options": [
+        "No errors!",
+        "Typing[4030]",
+        "Naming[2001]"
+      ],
+      "answer": 2,
+      "why": [
+        "The default does not type it.",
+        "4030 is a missing return type.",
+        "Correct. Every property needs a type."
+      ]
+    },
+    {
+      "id": "h0-numeric-strings-as-text",
+      "shape": "distinction",
+      "concept": "hack-runtime-strictness",
+      "twin_of": "hack-compare-int-to-numeric-string",
+      "front": "What does Hack print for var_dump('1' == '01');? (PHP prints bool(true), and Python says '1' == '01' is False.)",
+      "back": "bool(false). Hack compares two strings as text, as Python does; PHP compares numeric strings as numbers.",
+      "options": [
+        "bool(false)",
+        "bool(true)",
+        "it throws"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The texts differ.",
+        "That is PHP's answer.",
+        "Comparison does not throw."
+      ]
+    },
+    {
+      "id": "h0-convert-then-compare",
+      "shape": "distinction",
+      "concept": "hack-runtime-strictness",
+      "twin_of": "hack-compare-int-to-numeric-string",
+      "front": "What does hhvm print?\n\n<<__EntryPoint>>\nfunction main(): void {\n  var_dump(0 == '');\n  var_dump(1 === (int)'1');\n}",
+      "back": "bool(false) then bool(true). Different types are never equal under ==; convert first, then compare with ===.",
+      "options": [
+        "false, false",
+        "false, true",
+        "true, true"
+      ],
+      "answer": 1,
+      "why": [
+        "(int)'1' is the int 1.",
+        "Correct. Convert, then compare.",
+        "0 == '' is true only in PHP 7 and older."
+      ]
+    },
+    {
+      "id": "h0-int-max-plus-one",
+      "shape": "distinction",
+      "concept": "hack-runtime-strictness",
+      "twin_of": "hack-detect-int-wrap",
+      "front": "What does hhvm print?\n\n<<__EntryPoint>>\nfunction main(): void {\n  var_dump(PHP_INT_MAX + 1 < 0);\n}",
+      "back": "bool(true): the sum wraps to PHP_INT_MIN. PHP gives float(9.223372036854776E+18), Python 9223372036854775808.",
+      "options": [
+        "bool(false)",
+        "it throws",
+        "bool(true)"
+      ],
+      "answer": 2,
+      "why": [
+        "That holds in PHP (a float) and Python (a big int).",
+        "Overflow does not throw.",
+        "Correct. 64-bit ints wrap."
+      ]
+    },
+    {
+      "id": "h0-string-plus-int-throws",
+      "shape": "distinction",
+      "concept": "hack-runtime-strictness",
+      "twin_of": "hack-compare-int-to-numeric-string",
+      "front": "What does Hack do with '5' + 3?",
+      "back": "It throws InvalidOperationException: Cannot perform mathematical operation on string and int. PHP gives int(8); Python raises TypeError.",
+      "options": [
+        "it throws",
+        "returns 8",
+        "returns 53"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Arithmetic never converts a string.",
+        "That is PHP's answer.",
+        "+ never concatenates."
+      ]
+    }
+  ]
+}

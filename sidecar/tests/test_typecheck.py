@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from pyladder_sidecar import parallel
 from pyladder_sidecar.typecheck import assemble, check, worth_checking
 
 REPO = Path(__file__).resolve().parents[2]
@@ -108,7 +109,7 @@ class DescribeTheLiveCurriculum:
     def it_type_checks_every_known_correct_run_answer(self, corpus):
         from pyladder_sidecar.grader import build_run_payload
 
-        failures = []
+        claims = []
         for atom in corpus:
             if atom.get("grader_type") != "run" or not atom.get("run_spec"):
                 continue
@@ -125,10 +126,16 @@ class DescribeTheLiveCurriculum:
             if not worth_checking(source):
                 continue
             payload = build_run_payload(atom["run_spec"], source, bindings)
-            verdict = check(assemble(payload["source"], payload["preamble"],
-                                     payload["asserts"]))
-            if verdict.ran and not verdict.ok and atom["id"] not in self.KNOWN_UNANNOTATED:
-                failures.append(f"A{atom['id']} {atom['rule']}: {verdict.summary[:60]}")
+            claims.append((atom, assemble(payload["source"], payload["preamble"],
+                                          payload["asserts"])))
+
+        # Each check is a mypy process: run them on parallel threads, report in order.
+        verdicts = parallel.ordered_map(check, [program for _, program in claims])
+        failures = [
+            f"A{atom['id']} {atom['rule']}: {verdict.summary[:60]}"
+            for (atom, _), verdict in zip(claims, verdicts)
+            if verdict.ran and not verdict.ok and atom["id"] not in self.KNOWN_UNANNOTATED
+        ]
 
         assert not failures, (
             f"{len(failures)} known-correct answers fail the type check. Either the "

@@ -29,7 +29,11 @@ interpreter, exactly as before the plug-ins existed: the briefing ratchets
 were measured that way, and the Python plug-in's sandbox caps CPU at 2 s, so
 moving them would change verdicts with nothing to check the change against.
 Every other language runs through its plug-in's runner (``run_checks``): for
-PHP that is real ``php`` under the same limits an answer gets.
+PHP that is real ``php`` under the same limits an answer gets. A section with
+``"runtime": "hhvm"`` is Hack, taught inside the PHP language: it runs as a
+``.hack`` answer through the plug-in's ``run_hack`` (engine item E7), its
+``setup`` as a declaration file beside it, and it proves itself with
+``invariant(...)`` (Hack has no ``assert``).
 
 Usage:
     verify_briefings.py                 # summary; exit 1 if any block is broken
@@ -57,8 +61,11 @@ PLUGIN = "python"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _language
 
-from pyladder_sidecar import plugins
-from pyladder_sidecar.plugins.base import RunPayload
+from pyladder_sidecar import parallel, plugins
+from pyladder_sidecar.plugins.base import HackRun, RunPayload, RuntimeUnavailable
+
+#: The ``runtime`` a briefing section names when its code is Hack.
+HHVM = "hhvm"
 
 
 def _use(language: _language.Language) -> None:
@@ -73,8 +80,10 @@ def _load() -> list[dict]:
     return data if isinstance(data, list) else data.get("concepts", data)
 
 
-def grade_block(code: str, setup: str = "") -> tuple[str, str]:
+def grade_block(code: str, setup: str = "", runtime: str | None = None) -> tuple[str, str]:
     """Run one block (after its ``setup``) in the current language. Returns (grade, detail)."""
+    if runtime == HHVM:
+        return _grade_hack(code, setup)
     if PLUGIN != "python":
         return _grade_with_plugin(code, setup)
     code = f"{setup}\n{code}" if setup else code
@@ -113,6 +122,28 @@ def _grade_with_plugin(code: str, setup: str) -> tuple[str, str]:
     return "verified", ""
 
 
+def _grade_hack(code: str, setup: str) -> tuple[str, str]:
+    """Run one Hack block on hhvm: its entry point runs, and its invariants are the claim."""
+    run_hack = getattr(plugins.get(PLUGIN), "run_hack", None)
+    if run_hack is None:
+        return "broken", f"no Hack runtime for {PLUGIN}"
+    files = (("setup.hack", setup),) if setup else ()
+    try:
+        verdict = run_hack(HackRun(RunPayload(setup=(), checks=(), source=code, files=files)))
+    except RuntimeUnavailable as error:
+        return "broken", f"the Hack runtime is unavailable: {error}"
+    run = verdict.run
+    if run is None or run.timed_out:
+        return "broken", "did not finish within the runner's limits"
+    result = run.verdict or {}
+    if not result.get("passed"):
+        reason = str(result.get("reason") or f"runner exited {run.exit_code} with no verdict")
+        return "broken", (reason.strip().splitlines() or [""])[-1]
+    if "invariant(" not in code:
+        return "inert", "runs but asserts nothing"
+    return "verified", ""
+
+
 def _claims_something(code: str) -> bool:
     """Whether the block proves anything, not merely whether it says ``assert``.
 
@@ -147,28 +178,35 @@ def _sections(concept: dict):
 
 
 def verify() -> dict:
-    blocks = []
+    found = []
     for concept in _load():
         for screen, section in _sections(concept):
-            code = section.get("code")
-            if not code:
-                continue
-            # ``setup`` holds the fakes and imports a block needs to RUN but the
-            # learner does not need to READ: a stub HTTP session teaches nothing
-            # about status triage, yet without one the block cannot execute
-            # offline. Running setup+code keeps the assertion honest while
-            # ``code`` stays the barely-necessary example.
-            setup = section.get("setup", "")
-            grade, detail = grade_block(code, setup)
-            blocks.append({
-                "concept": concept["key"],
-                "screen": screen,
-                "heading": section.get("heading", ""),
-                "grade": grade,
-                "detail": detail,
-                "shown_lines": len(code.strip().splitlines()),
-                "setup_lines": len(setup.strip().splitlines()) if setup else 0,
-            })
+            if section.get("code"):
+                found.append((concept["key"], screen, section))
+
+    def grade(entry: tuple[str, str, dict]) -> tuple[str, str]:
+        section = entry[2]
+        # ``setup`` holds the fakes and imports a block needs to RUN but the
+        # learner does not need to READ: a stub HTTP session teaches nothing
+        # about status triage, yet without one the block cannot execute
+        # offline. Running setup+code keeps the assertion honest while
+        # ``code`` stays the barely-necessary example.
+        return grade_block(section["code"], section.get("setup", ""), section.get("runtime"))
+
+    # Each block is its own process; they run on parallel threads and come
+    # back in curriculum order.
+    blocks = []
+    for (key, screen, section), (verdict, detail) in zip(found, parallel.ordered_map(grade, found)):
+        code, setup = section["code"], section.get("setup", "")
+        blocks.append({
+            "concept": key,
+            "screen": screen,
+            "heading": section.get("heading", ""),
+            "grade": verdict,
+            "detail": detail,
+            "shown_lines": len(code.strip().splitlines()),
+            "setup_lines": len(setup.strip().splitlines()) if setup else 0,
+        })
     counts = {g: sum(1 for b in blocks if b["grade"] == g)
               for g in ("verified", "inert", "broken")}
     return {"blocks": blocks, "counts": counts, "total": len(blocks)}

@@ -1,0 +1,665 @@
+{
+  "schema_note": "RECALL deck: reading twins for the Hack stage H3, generics, function types and Traversable, classname, typechecker queries, Ref, run-time type enforcement and contexts (concepts 123-129 of the course design, slice B17). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. A card with `twin_of` is a reading twin of the write atom (by rule) it names; the six without it are their concepts' pre-reads (E13). Every Hack snippet's stated output was run on HHVM 6.33.0-dev (hhvm/hhvm:nightly, sha256:54683d5c...8536), every hh_client report with hh_server --check, and every --type-at-pos, --find-refs and --refactor output with hh_client in the same image.",
+  "deck": "php-b17",
+  "title": "Hack H3: generics, function types, classname, typechecker queries, Ref, run-time checks and contexts",
+  "sources": [
+    "https://docs.hhvm.com/hack/generics/introduction",
+    "https://docs.hhvm.com/hack/functions/function-types",
+    "https://docs.hhvm.com/hack/built-in-types/classname",
+    "https://docs.hhvm.com/hack/getting-started/tools",
+    "https://docs.hhvm.com/hsl/Classes/HH.Lib/Ref/",
+    "https://docs.hhvm.com/hack/types/soft-types",
+    "https://docs.hhvm.com/hack/contexts-and-capabilities/introduction",
+    "HHVM 6.33.0-dev (hhvm/hhvm:nightly), outputs and hh_client reports checked locally"
+  ],
+  "cards": [
+    {
+      "id": "h3-generic-return-follows-argument",
+      "shape": "distinction",
+      "concept": "hack-generics",
+      "twin_of": "hack-generic-first-item",
+      "front": "What does hh_client --type-at-pos print for $got?\n\nfunction first<T>(vec<T> $v): ?T {\n  return $v[0] ?? null;\n}\n\n$got = first(vec[3, 4]);",
+      "back": "?int. The call fills T in with int, so the result is a ?int. A function typed mixed would give mixed.",
+      "options": [
+        "?T",
+        "?int",
+        "mixed"
+      ],
+      "answer": 1,
+      "why": [
+        "T is the parameter; each call fills it in.",
+        "Correct. T is int for this call.",
+        "That is what a mixed return gives; the generic one keeps the type."
+      ]
+    },
+    {
+      "id": "h3-mixed-return-loses-type",
+      "shape": "distinction",
+      "concept": "hack-generics",
+      "twin_of": "hack-generic-first-item",
+      "front": "What does hh_client report?\n\nfunction first(vec<mixed> $v): mixed {\n  return $v[0];\n}\n\nfunction n(): int {\n  return first(vec[3]) ?? 0;\n}",
+      "back": "Typing[4110], Invalid return type: n returns what first returns, and first returns mixed, not int. A type parameter, first<T>(vec<T> $v): ?T, keeps the int.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "mixed does not become int on the way out.",
+        "Correct. Expected int, got mixed (shown as nonnull).",
+        "Every name here is defined."
+      ]
+    },
+    {
+      "id": "h3-template-is-a-comment",
+      "shape": "distinction",
+      "concept": "hack-generics",
+      "twin_of": "hack-generic-first-item",
+      "front": "Which signature gives hh_client a type parameter it checks?",
+      "back": "function first<T>(vec<T> $v): ?T. A @template docblock is a comment that hh_client ignores, and using T without <T> is Unbound name: T (Naming[2049]).",
+      "options": [
+        "f<T>(vec<T> $v): ?T",
+        "/** @template T */ f",
+        "f(vec<T> $v): ?T"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The type parameter is in the syntax.",
+        "A docblock is a comment; the mixed types stay mixed.",
+        "T is never declared: Naming[2049]."
+      ]
+    },
+    {
+      "id": "h3-method-on-unconstrained-t",
+      "shape": "distinction",
+      "concept": "hack-generics",
+      "twin_of": "hack-generic-class-with-constraint",
+      "front": "What does hh_client report?\n\nfinal class Shelf<T> {\n  private vec<T> $items = vec[];\n  public function names(): vec<string> {\n    $out = vec[];\n    foreach ($this->items as $item) {\n      $out[] = $item->name();\n    }\n    return $out;\n  }\n}",
+      "back": "Typing[4062]: you are trying to access the method name but this is a value of generic type T. Constrain it: class Shelf<T as HasName>.",
+      "options": [
+        "No errors!",
+        "Typing[4062]",
+        "Typing[4323]"
+      ],
+      "answer": 1,
+      "why": [
+        "T could be int, which has no name().",
+        "Correct. Add a constraint with as.",
+        "4323 is a type argument that breaks a constraint."
+      ]
+    },
+    {
+      "id": "h3-constraint-violated",
+      "shape": "distinction",
+      "concept": "hack-generics",
+      "twin_of": "hack-generic-class-with-constraint",
+      "front": "class Shelf<T as HasName> { ... }\n\nWhat does hh_client report for this parameter?\n\nfunction f(Shelf<int> $s): void {}",
+      "back": "Typing[4323]: some type arguments violate their constraints. Expected HasName, got int.",
+      "options": [
+        "No errors!",
+        "Typing[4062]",
+        "Typing[4323]"
+      ],
+      "answer": 2,
+      "why": [
+        "The constraint is checked wherever Shelf<...> is written.",
+        "4062 is a method called on an unconstrained T.",
+        "Correct. int does not implement HasName."
+      ]
+    },
+    {
+      "id": "h3-callable-is-unbound",
+      "shape": "distinction",
+      "concept": "hack-function-types-and-traversable",
+      "front": "A PHP habit in a .hack file. What does hh_client report?\n\nfunction apply(callable $f): void {}",
+      "back": "Unbound name: callable (Naming[2049]). Hack has no callable type: write a function type, such as (function(int): string) $f.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 2,
+      "why": [
+        "callable is PHP only.",
+        "It fails before any argument is checked: the type name is unknown.",
+        "Correct. Write (function(...): ...)."
+      ]
+    },
+    {
+      "id": "h3-function-type-cloze",
+      "shape": "cloze",
+      "concept": "hack-function-types-and-traversable",
+      "twin_of": "hack-generic-map-with-function-type",
+      "front": "Fill in the type of $f, so that map_all($words, strlen<>) returns a vec<int>:\n\nfunction map_all<Tin, Tout>(vec<Tin> $items, (____) $f): vec<Tout>",
+      "back": "function(Tin): Tout. Written in full: (function(Tin): Tout) $f. Given strlen<>, Tin is string and Tout is int.",
+      "blank": "function(Tin): Tout"
+    },
+    {
+      "id": "h3-type-parameter-named-u",
+      "shape": "distinction",
+      "concept": "hack-function-types-and-traversable",
+      "twin_of": "hack-generic-map-with-function-type",
+      "front": "What does hh_client report?\n\nfunction map_all<T, U>(vec<T> $xs, (function(T): U) $f): vec<U> {\n  $out = vec[];\n  foreach ($xs as $x) {\n    $out[] = $f($x);\n  }\n  return $out;\n}",
+      "back": "Naming[2042]: please make your type parameter start with the letter T. Name them T and Tout, or Tin and Tout.",
+      "options": [
+        "No errors!",
+        "Naming[2042]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "Python's U is fine in Python, not in Hack.",
+        "Correct. Every type parameter starts with T.",
+        "U is declared; its name is the problem."
+      ]
+    },
+    {
+      "id": "h3-iterable-is-unbound",
+      "shape": "distinction",
+      "concept": "hack-function-types-and-traversable",
+      "twin_of": "hack-keyed-traversable-dict-or-map",
+      "front": "A PHP habit in a .hack file. What does hh_client report?\n\nfunction at_least(iterable $scores, int $min): vec<string> {\n  return vec[];\n}",
+      "back": "Unbound name: iterable (Naming[2049]). Write KeyedTraversable<string, int>, which both dict and Map are.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 2,
+      "why": [
+        "iterable is PHP only.",
+        "The type name itself is unknown, before any call.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h3-vec-is-keyed-by-int",
+      "shape": "distinction",
+      "concept": "hack-function-types-and-traversable",
+      "twin_of": "hack-keyed-traversable-dict-or-map",
+      "front": "function at_least(KeyedTraversable<string, int> $s, int $min): vec<string>\n\nWhat does hh_client report for at_least(vec[1, 2], 1)?",
+      "back": "Typing[4110]: a vec is a KeyedTraversable, but with int keys, and string keys were asked for. HHVM would still run it.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "The keys of a vec are ints.",
+        "Correct. Expected string, got int (the key).",
+        "Every name is known."
+      ]
+    },
+    {
+      "id": "h3-count-of-a-generator",
+      "shape": "distinction",
+      "concept": "hack-function-types-and-traversable",
+      "twin_of": "hack-keyed-traversable-dict-or-map",
+      "front": "function numbers(): Generator<int, int, void> {\n  yield 5;\n  yield 6;\n  yield 7;\n}\n\nWhat does count(numbers()) return on HHVM 6.33?",
+      "back": "1. A generator is a Traversable, not a Container: it holds no items to count. hh_client lets count() take any value on 6.33, so type the parameter Container<T> when the function counts it.",
+      "options": [
+        "1",
+        "3",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. count() of an object that is not countable is 1.",
+        "Only a Container (vec, keyset, Vector, ...) is counted by its items.",
+        "count() gives 0 only for null or an empty container."
+      ]
+    },
+    {
+      "id": "h3-classname-is-a-string",
+      "shape": "distinction",
+      "concept": "hack-classname-and-nameof",
+      "front": "final class Square {}\n\nWhat does var_dump(Square::class); print?",
+      "back": "string(6) \"Square\". At run time a classname is just the class's name; only hh_client knows it is a classname<Square>.",
+      "options": [
+        "object(Square)#1 (0) {}",
+        "classname<Square>",
+        "string(6) \"Square\""
+      ],
+      "answer": 2,
+      "why": [
+        "::class names the class; it does not make an object.",
+        "That is its type for hh_client, not its value.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h3-new-needs-consistent-construct",
+      "shape": "distinction",
+      "concept": "hack-classname-and-nameof",
+      "twin_of": "hack-classname-consistent-construct",
+      "front": "abstract class Plugin {\n  public function __construct() {}\n}\n\nfunction build(classname<Plugin> $cls): Plugin {\n  return new $cls();\n}\n\nWhat does hh_client report?",
+      "back": "Typing[4060]: can't use new on classname<Plugin>; __construct arguments are not guaranteed to be consistent in child classes. Mark Plugin <<__ConsistentConstruct>>.",
+      "options": [
+        "No errors!",
+        "Typing[4060]",
+        "Typing[4026]"
+      ],
+      "answer": 1,
+      "why": [
+        "A child may change the constructor's parameters.",
+        "Correct.",
+        "4026 is new on a plain string."
+      ]
+    },
+    {
+      "id": "h3-string-class-name",
+      "shape": "distinction",
+      "concept": "hack-classname-and-nameof",
+      "twin_of": "hack-classname-consistent-construct",
+      "front": "function build(classname<Plugin> $cls): Plugin\n\nbuild('Hello') is called, and Hello extends Plugin. What happens?",
+      "back": "HHVM runs it (a classname is a string at run time), but hh_client reports Typing[4110]: expected classname<Plugin>, got string. Write build(Hello::class).",
+      "options": [
+        "runs; No errors!",
+        "runs; Typing[4110]",
+        "TypeError at run"
+      ],
+      "answer": 1,
+      "why": [
+        "hh_client sees a string.",
+        "Correct.",
+        "HHVM does not check classnames at run time."
+      ]
+    },
+    {
+      "id": "h3-new-on-string",
+      "shape": "distinction",
+      "concept": "hack-classname-and-nameof",
+      "twin_of": "hack-classname-factory",
+      "front": "What does hh_client report?\n\nfunction make(string $cls): Shape {\n  return new $cls();\n}",
+      "back": "Typing[4026]: was expecting a class, but got a string. Type the parameter classname<Shape>.",
+      "options": [
+        "No errors!",
+        "Typing[4060]",
+        "Typing[4026]"
+      ],
+      "answer": 2,
+      "why": [
+        "PHP accepts it; hh_client does not.",
+        "4060 is new on a classname without a consistent constructor.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h3-nameof-does-not-parse",
+      "shape": "distinction",
+      "concept": "hack-classname-and-nameof",
+      "twin_of": "hack-classname-factory",
+      "front": "Newer exported Hack writes nameof Foo. What does hh_client 6.33 report?\n\nfunction f(): string {\n  return nameof Foo;\n}",
+      "back": "Parsing[1002]: encountered unexpected token Foo. nameof is newer than 6.33; here, write Foo::class.",
+      "options": [
+        "No errors!",
+        "Parsing[1002]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "6.33 predates nameof.",
+        "Correct. Read it, but write Foo::class on 6.33.",
+        "It fails earlier, while parsing."
+      ]
+    },
+    {
+      "id": "h3-grep-vs-find-refs",
+      "shape": "distinction",
+      "concept": "hack-typechecker-queries",
+      "front": "b.hack:\n\nfunction total(vec<int> $xs): int {\n  return count($xs);\n}\n\nfunction report(): int {\n  // total of both lists\n  $total = total(vec[1]);\n  return $total + total(vec[2]) + apply(total<>);\n}\n\ngrep -c total b.hack prints 4. What does hh_client --find-refs total end with?",
+      "back": "3 total results: the two calls and the reference total<>. grep counts lines of text, so it counts the definition, the comment and $total; a search for total( matches the definition and the two calls, and misses total<>.",
+      "options": [
+        "3 total results",
+        "4 total results",
+        "2 total results"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Calls and the reference, nothing else.",
+        "That is grep's count of lines.",
+        "The reference total<> is a use too."
+      ]
+    },
+    {
+      "id": "h3-type-at-pos-off-the-expression",
+      "shape": "distinction",
+      "concept": "hack-typechecker-queries",
+      "twin_of": "hack-query-type-at-pos",
+      "front": "Line 11 of a.hack is\n\n  $tags = vec[1];\n\nWhat does hh_client --type-at-pos a.hack:11:1 print?",
+      "back": "(unknown). Column 1 is a space, not an expression. $tags starts at column 3: a.hack:11:3 prints vec<int>.",
+      "options": [
+        "(unknown)",
+        "vec<int>",
+        "int"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Columns count from 1, and the line is indented.",
+        "That is column 3.",
+        "Nothing at column 1 has a type."
+      ]
+    },
+    {
+      "id": "h3-hh-show-on-633",
+      "shape": "distinction",
+      "concept": "hack-typechecker-queries",
+      "twin_of": "hack-query-type-at-pos",
+      "front": "function f(): void {\n  $x = vec[1];\n  hh_show($x);\n}\n\nWhat does hh_client report on 6.33?",
+      "back": "Only errors: hh_show is an Unbound name (Naming[2049], and Typing[4107]), and hh_client does not print the type. To see a type without editing the file, ask hh_client --type-at-pos.",
+      "options": [
+        "Naming[2049], Typing[4107]",
+        "vec<int> and Naming[2049]",
+        "vec<int>, and No errors!"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The report holds the errors and no type.",
+        "hh_client does not print the type on 6.33; it only reports the errors.",
+        "hh_show is not defined on 6.33, so it is an error."
+      ]
+    },
+    {
+      "id": "h3-refactor-output",
+      "shape": "distinction",
+      "concept": "hack-typechecker-queries",
+      "twin_of": "hack-query-refactor-rename",
+      "front": "total is called in a.hack and passed as total<> in b.hack. What does hh_client --refactor Function total sum_all print?",
+      "back": "Rewrote 2 files. Both the call and the reference are renamed. A name that does not exist prints Rewrote 0 files.",
+      "options": [
+        "No errors!",
+        "Rewrote 2 files.",
+        "Rewrote 0 files."
+      ],
+      "answer": 1,
+      "why": [
+        "That is a type check's report.",
+        "Correct.",
+        "That is what an unknown name prints."
+      ]
+    },
+    {
+      "id": "h3-find-refs-lists-reference",
+      "shape": "distinction",
+      "concept": "hack-typechecker-queries",
+      "twin_of": "hack-query-find-refs",
+      "front": "Which of these does hh_client --find-refs total list?",
+      "back": "The reference total<>: it is a use of the function. A comment and a variable named $total are text, not uses.",
+      "options": [
+        "apply_to($xs, total<>)",
+        "// total of the prices",
+        "$total = $sum + 5;"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "A comment is not code.",
+        "A variable is a different name."
+      ]
+    },
+    {
+      "id": "h3-captured-counter-stays-one",
+      "shape": "distinction",
+      "concept": "hack-ref-class",
+      "front": "What does this print?\n\n$n = 0;\n$c = () ==> {\n  $n++;\n  return $n;\n};\n$c();\n$c();\necho $c();",
+      "back": "1. The lambda captured a copy of $n (0), and each call increments a fresh copy. Python with nonlocal would print 3.",
+      "options": [
+        "1",
+        "3",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That needs shared state, such as a Ref.",
+        "The copy is incremented before it is returned."
+      ]
+    },
+    {
+      "id": "h3-ref-counter",
+      "shape": "distinction",
+      "concept": "hack-ref-class",
+      "twin_of": "hack-ref-counter-lambda",
+      "front": "What does this print?\n\nuse type HH\\Lib\\Ref;\n\n$n = new Ref(0);\n$c = () ==> {\n  $n->set($n->get() + 1);\n  return $n->get();\n};\n$c();\n$c();\necho $c();",
+      "back": "3. The lambda's copy of $n is a copy of the handle, so all three calls change the same Ref.",
+      "options": [
+        "1",
+        "3",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "That is a captured int.",
+        "Correct.",
+        "Each call adds 1 to the shared value."
+      ]
+    },
+    {
+      "id": "h3-ref-needs-import",
+      "shape": "distinction",
+      "concept": "hack-ref-class",
+      "twin_of": "hack-ref-counter-lambda",
+      "front": "The file has no use line. What does hh_client report?\n\nfunction make(): int {\n  $n = new Ref(0);\n  return $n->get();\n}",
+      "back": "Unbound name: Ref (Naming[2049]); HHVM fails too (Failure to resolve undefined class Ref). Add use type HH\\Lib\\Ref;.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 2,
+      "why": [
+        "Ref lives in the namespace HH\\Lib.",
+        "The name is unknown before any type is checked.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h3-ref-is-a-handle",
+      "shape": "distinction",
+      "concept": "hack-ref-class",
+      "twin_of": "hack-ref-shared-vec",
+      "front": "What does this print?\n\nuse type HH\\Lib\\Ref;\n\n$r = new Ref(vec[]);\n$f = () ==> {\n  $r->value[] = 1;\n};\n$f();\n$f();\necho count($r->get());",
+      "back": "2. ->value is the Ref's public property; both calls append to the same Ref, because the lambda holds a handle to it.",
+      "options": [
+        "0",
+        "1",
+        "2"
+      ],
+      "answer": 2,
+      "why": [
+        "A Ref is shared, unlike a captured vec.",
+        "Each call appends one more.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h3-use-by-ref-is-php",
+      "shape": "distinction",
+      "concept": "hack-ref-class",
+      "twin_of": "hack-ref-shared-vec",
+      "front": "What does hh_client report?\n\n$acc = vec[];\n$add = function(int $x): void use (&$acc) {\n  $acc[] = $x;\n};",
+      "back": "Parsing[1002]: Hack has no reference capture. Keep the vec in a Ref and change it through the Ref.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 2,
+      "why": [
+        "use (&$acc) is PHP only.",
+        "It fails before typing.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h3-vec-of-strings-runs",
+      "shape": "distinction",
+      "concept": "hack-runtime-type-enforcement",
+      "front": "function f(vec<int> $xs): int {\n  return count($xs);\n}\n\nWhat does echo f(vec['a']); do on HHVM?",
+      "back": "It prints 1. HHVM checks that the argument is a vec, not what it holds. hh_client reports Typing[4110] at the call.",
+      "options": [
+        "TypeError",
+        "a Warning",
+        "prints 1"
+      ],
+      "answer": 2,
+      "why": [
+        "Only a non-vec, such as 'a' or a dict, throws.",
+        "Nothing is reported at run time.",
+        "Correct. The generic argument is erased at run time."
+      ]
+    },
+    {
+      "id": "h3-string-for-vec-throws",
+      "shape": "distinction",
+      "concept": "hack-runtime-type-enforcement",
+      "twin_of": "hack-call-runs-but-fails-typecheck",
+      "front": "function count_items(vec<int> $xs): int {\n  return count($xs);\n}\n\nWhat does count_items('abc') do on HHVM?",
+      "back": "TypeError: Argument 1 passed to count_items() must be an instance of HH\\vec, string given. HHVM checks the outer type; Python would not check at all.",
+      "options": [
+        "returns 3",
+        "TypeError",
+        "returns 1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's len('abc').",
+        "Correct.",
+        "The call never runs the body."
+      ]
+    },
+    {
+      "id": "h3-is-any-vec-cloze",
+      "shape": "cloze",
+      "concept": "hack-runtime-type-enforcement",
+      "twin_of": "hack-annotate-so-typechecker-rejects",
+      "front": "Make this test true for any vec, whatever its items (writing vec<int> here is Typing[4195]):\n\nfunction is_list(mixed $x): bool {\n  return $x is ____;\n}",
+      "back": "vec<_>. The is operator cannot test an erased generic argument, so the item type is written _: $x is vec<_>.",
+      "blank": "vec<_>"
+    },
+    {
+      "id": "h3-loose-element-type",
+      "shape": "distinction",
+      "concept": "hack-runtime-type-enforcement",
+      "twin_of": "hack-annotate-so-typechecker-rejects",
+      "front": "function count_ids(vec<mixed> $ids): int {\n  return count($ids);\n}\n\nWhat does hh_client report for count_ids(vec['4'])?",
+      "back": "No errors!: vec<mixed> accepts any element. To have hh_client reject string ids, declare vec<int>.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Typing[4195]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A loose type has nothing to reject.",
+        "That needs vec<int>.",
+        "4195 is an is test on vec<int>."
+      ]
+    },
+    {
+      "id": "h3-soft-warns",
+      "shape": "distinction",
+      "concept": "hack-runtime-type-enforcement",
+      "twin_of": "hack-call-runs-but-fails-typecheck",
+      "front": "function soft(<<__Soft>> int $n): int {\n  return 1;\n}\n\nWhat does soft('x') do on HHVM?",
+      "back": "It prints a Warning (Argument 1 to soft() must be of type @int, string given) and returns 1. Without <<__Soft>> it would be a TypeError.",
+      "options": [
+        "returns 1, silent",
+        "Warning, returns 1",
+        "throws a TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "A soft mismatch is reported.",
+        "Correct. Soft types warn instead of throwing.",
+        "That is the hard type's behaviour."
+      ]
+    },
+    {
+      "id": "h3-echo-in-pure-function",
+      "shape": "distinction",
+      "concept": "hack-contexts-basics",
+      "front": "What does hh_client report?\n\nfunction g()[]: void {\n  echo 'x';\n}",
+      "back": "Typing[4401]: echo requires the capability IO, which the pure context [] does not provide.",
+      "options": [
+        "No errors!",
+        "Typing[4401]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "[] means no I/O.",
+        "Correct.",
+        "It parses; the context check fails."
+      ]
+    },
+    {
+      "id": "h3-pure-calls-defaults-cloze",
+      "shape": "cloze",
+      "concept": "hack-contexts-basics",
+      "twin_of": "hack-pure-helper-moves-io-out",
+      "front": "A function marked [] calls one with no context list, which means [defaults]. hh_client reports Typing[____]: this call is not allowed because its capabilities are incompatible with the context.",
+      "back": "4390. Move the call out of the pure function, into a caller with [defaults].",
+      "blank": "4390"
+    },
+    {
+      "id": "h3-contexts-not-run-time",
+      "shape": "distinction",
+      "concept": "hack-contexts-basics",
+      "twin_of": "hack-pure-helper-moves-io-out",
+      "front": "function log_line(string $s): void {\n  echo $s;\n}\n\nfunction tax(int $c)[]: int {\n  log_line('tax');\n  return $c;\n}\n\nWhat does calling tax(100) do on HHVM 6.33, with default settings?",
+      "back": "It prints tax and returns 100. hh_client reports Typing[4390], but HHVM does not enforce contexts at run time by default.",
+      "options": [
+        "prints tax",
+        "Fatal error",
+        "prints nothing"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Only hh_client checks the call.",
+        "Not by default on 6.33.",
+        "The call runs."
+      ]
+    },
+    {
+      "id": "h3-write-prop-in-pure-method",
+      "shape": "distinction",
+      "concept": "hack-contexts-basics",
+      "twin_of": "hack-write-props-context",
+      "front": "What does hh_client report?\n\nfinal class C {\n  private int $n = 0;\n  public function bump()[]: void {\n    $this->n++;\n  }\n}",
+      "back": "Parsing[1002]: writing to object properties requires the capability WriteProperty. Mark the method [write_props].",
+      "options": [
+        "No errors!",
+        "Typing[4390]",
+        "Parsing[1002]"
+      ],
+      "answer": 2,
+      "why": [
+        "A pure method may not write properties.",
+        "4390 is a call; this is a property write.",
+        "Correct. It is reported before typing."
+      ]
+    },
+    {
+      "id": "h3-pure-constructor-sets-props",
+      "shape": "distinction",
+      "concept": "hack-contexts-basics",
+      "twin_of": "hack-write-props-context",
+      "front": "What does hh_client report?\n\nfinal class P {\n  public int $x = 0;\n  public function __construct(int $x)[] {\n    $this->x = $x;\n  }\n}",
+      "back": "No errors!. A constructor may set the new object's own properties even when it is pure, so it can be called from a [] function.",
+      "options": [
+        "No errors!",
+        "Parsing[1002]",
+        "Typing[4390]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Only methods are refused property writes under [].",
+        "Nothing is called here."
+      ]
+    }
+  ]
+}

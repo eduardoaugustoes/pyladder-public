@@ -12,7 +12,10 @@ for a slice before it ships, and by the full sweep in
 * the wrong answer fails on every draw, and it fails **its route**: a failure
   that comes from the engine (a broken atom, a route the language lacks, a
   verdict nobody could read) proves nothing about the answer, so it does not
-  count as failing.
+  count as failing;
+* every ``example.alternatives`` answer (another correct answer, optional)
+  passes on every draw too, so a check cannot quietly refuse an idiomatic
+  variant.
 """
 
 from __future__ import annotations
@@ -25,11 +28,13 @@ from pyladder_sidecar.grader import Grader, GradeRequest
 from pyladder_sidecar.prompt_assembler import PromptAssembler
 
 #: How a grade starts when the engine, not the answer, decided it. Each is a
-#: reason the grader itself writes (``grader.py``, ``suites.py``).
+#: reason the grader itself writes (``grader.py``, ``suites.py``, ``hack.py``).
 ENGINE_FAILURES = (
     "the atom is broken",
     "no grading strategy for grader_type",
     "no test-suite route for",
+    "no Hack route for",
+    "the Hack runtime is unavailable",
     "atom has no run_spec",
     "grader could not read the sandbox verdict",
     "the atom's snippet did not run",
@@ -54,6 +59,31 @@ def pair_problems(correct: str, wrong: str) -> list[str]:
     if wrong.strip() == correct.strip():
         return ["the known-wrong answer is the reference answer"]
     return []
+
+
+def alternative_problems(correct: str, wrong: str, alternatives: Any) -> list[str]:
+    """What is wrong with ``example.alternatives`` itself, before anything runs.
+
+    Alternatives are other correct answers (an idiomatic variant the checks
+    must not refuse, class E of ``tools/quality_audit.py``): each is a
+    non-empty string, differs from the reference and is not the wrong answer.
+    """
+    if alternatives is None:
+        return []
+    if not isinstance(alternatives, list):
+        return ["alternatives must be a list of answers"]
+    problems = []
+    seen = {correct.strip()}
+    for index, alternative in enumerate(alternatives, start=1):
+        if not isinstance(alternative, str) or not alternative.strip():
+            problems.append(f"alternative {index} is empty")
+        elif alternative.strip() == wrong.strip():
+            problems.append(f"alternative {index} is the known-wrong answer")
+        elif alternative.strip() in seen:
+            problems.append(f"alternative {index} repeats the reference or another alternative")
+        else:
+            seen.add(alternative.strip())
+    return problems
 
 
 def verdict_problems(correct_passed: bool, correct_reason: str,
@@ -84,9 +114,10 @@ def replay(grader: Grader, atom: Atom, example: dict[str, Any],
     process, so a pair already judged is not judged again.
     """
     correct, wrong = str(example.get("correct") or ""), str(example.get("wrong") or "")
-    problems = pair_problems(correct, wrong)
+    problems = pair_problems(correct, wrong) or alternative_problems(correct, wrong, example.get("alternatives"))
     if problems:
         return problems[0]
+    alternatives = [str(a) for a in example.get("alternatives") or []]
     assembler = PromptAssembler()
     judged: set[tuple[str, str]] = set()
     for seed in seeds:
@@ -99,6 +130,12 @@ def replay(grader: Grader, atom: Atom, example: dict[str, Any],
         right = grader.grade(GradeRequest(atom=atom, source=pair[0], bindings=bindings))
         bad = grader.grade(GradeRequest(atom=atom, source=pair[1], bindings=bindings))
         problems = verdict_problems(right.passed, right.reason, bad.passed, bad.reason)
+        for index, alternative in enumerate(alternatives, start=1):
+            other = grader.grade(GradeRequest(atom=atom, source=fill(alternative, prompt.name, prompt.value),
+                                              bindings=bindings))
+            if not other.passed:
+                problems.append(f"alternative {index} was REJECTED ({other.reason}) "
+                                "— a correct answer the checks refuse")
         if problems:
             return f"seed={seed} name={prompt.name!r} value={prompt.value!r}: {problems[0]}"
     return None

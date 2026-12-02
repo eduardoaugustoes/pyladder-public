@@ -1,0 +1,679 @@
+{
+  "schema_note": "RECALL deck: reading twins for the Hack stage H1, Hack arrays (vec, dict, keyset, comparing Hack arrays, Vector/Map/Set, tuples, varray and darray, Hack arrays as values; concepts 87-94 of the course design, slice B12). Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. Every card is a reading twin: `twin_of` names the write atom (by rule) it follows, and `concept` the concept it belongs to. Every Hack snippet's stated output was run on HHVM 6.33.0-dev (hhvm/hhvm:nightly, sha256:54683d5c...8536), and every hh_client report with hh_server --check in the same image.",
+  "deck": "php-b12",
+  "title": "Hack H1: vec, dict, keyset, tuples and the older containers, predict the output",
+  "sources": [
+    "https://docs.hhvm.com/hack/arrays-and-collections/vec-keyset-and-dict",
+    "https://docs.hhvm.com/hack/arrays-and-collections/object-collections",
+    "https://docs.hhvm.com/hack/arrays-and-collections/varray-and-darray",
+    "https://docs.hhvm.com/hack/arrays-and-collections/mutating-values",
+    "https://docs.hhvm.com/hack/expressions-and-operators/comparisons",
+    "https://docs.hhvm.com/hack/built-in-types/tuples",
+    "HHVM 6.33.0-dev (hhvm/hhvm:nightly), outputs and hh_client reports checked locally"
+  ],
+  "cards": [
+    {
+      "id": "h1-vec-no-bracket-literal",
+      "shape": "distinction",
+      "concept": "hack-vec",
+      "twin_of": "hack-vec-build-and-append",
+      "front": "A PHP habit in a .hack file. What does hh_client report?\n\nfunction ids(): vec<int> {\n  $v = [1, 2];\n  return $v;\n}",
+      "back": "An expression is expected here (Parsing[1002]). Hack has no [ ] array literal: write vec[1, 2].",
+      "options": [
+        "No errors!",
+        "Parsing[1002]",
+        "Typing[4110]"
+      ],
+      "answer": 1,
+      "why": [
+        "[ ] is not a Hack literal.",
+        "Correct. Write vec[1, 2].",
+        "It fails before typing: the line does not parse."
+      ]
+    },
+    {
+      "id": "h1-vec-copy-on-assign",
+      "shape": "distinction",
+      "concept": "hack-vec",
+      "twin_of": "hack-vec-build-and-append",
+      "front": "What is \\count($a)?\n\n$a = vec[1];\n$b = $a;\n$b[] = 2;",
+      "back": "1. A vec is a value: $b = $a gives $b its own copy (made on the first write), so appending to $b leaves $a alone. A Python list would be shared and give 2.",
+      "options": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. $b got a copy.",
+        "That is Python's shared list.",
+        "$a still holds its one item."
+      ]
+    },
+    {
+      "id": "h1-vec-read-past-end",
+      "shape": "distinction",
+      "concept": "hack-vec",
+      "twin_of": "hack-vec-idx-safe-read",
+      "front": "What does hhvm do?\n\n$v = vec[10, 20];\n$x = $v[2];",
+      "back": "It throws OutOfBoundsException: Out of bounds vec access: invalid index 2. PHP would warn and give null. idx($v, 2) gives null without throwing.",
+      "options": [
+        "OutOfBoundsException",
+        "Warning and NULL",
+        "gives NULL silently"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Use idx() or ?? for a safe read.",
+        "That is a PHP array.",
+        "Only idx($v, 2) gives null."
+      ]
+    },
+    {
+      "id": "h1-idx-with-default",
+      "shape": "cloze",
+      "concept": "hack-vec",
+      "twin_of": "hack-vec-idx-safe-read",
+      "front": "Return the score of $round, or 0 when the vec has no such index:\n\nfunction score(vec<int> $s, int $round): int {\n  return ____($s, $round, 0);\n}",
+      "back": "idx. idx($s, $round, 0) gives the value, or the default 0 when the index is missing; with two arguments the default is null.",
+      "blank": "idx"
+    },
+    {
+      "id": "h1-unset-vec-middle",
+      "shape": "distinction",
+      "concept": "hack-vec",
+      "twin_of": "hack-vec-remove-without-unset",
+      "front": "What does hhvm do with this (hh_client aside)?\n\n$v = vec['a', 'b', 'c'];\nunset($v[0]);",
+      "back": "It throws InvalidOperationException: Vecs do not support unsetting non-end elements. A vec never has holes; unsetting the last element is the only unset hhvm allows.",
+      "options": [
+        "it throws an exception",
+        "it leaves keys 1 and 2",
+        "it gives vec['b', 'c']"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. InvalidOperationException.",
+        "That is a PHP array with a hole.",
+        "hhvm does not shift the items."
+      ]
+    },
+    {
+      "id": "h1-unset-vec-typecheck",
+      "shape": "distinction",
+      "concept": "hack-vec",
+      "twin_of": "hack-vec-remove-without-unset",
+      "front": "unset on the LAST element of a vec runs on hhvm. What does hh_client report?\n\nfunction pop_last(vec<int> $v): vec<int> {\n  unset($v[2]);\n  return $v;\n}",
+      "back": "Typing[4135]: in strict mode unset is banned except on dynamic, darray, keyset or dict indexing. hh_client bans it on any vec index, so build a new vec instead.",
+      "options": [
+        "No errors!",
+        "Typing[4135]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "hhvm allows it; hh_client does not.",
+        "Correct. unset is banned on a vec.",
+        "Every name here is bound."
+      ]
+    },
+    {
+      "id": "h1-dict-increment-missing",
+      "shape": "distinction",
+      "concept": "hack-dict",
+      "twin_of": "hack-dict-word-count",
+      "front": "What does hhvm do?\n\n$d = dict['a' => 1];\n$d['b']++;",
+      "back": "It throws OutOfBoundsException: Out of bounds dict access: invalid index \"b\". The ++ reads the missing key first. hh_client reports nothing. Write $d['b'] = idx($d, 'b', 0) + 1.",
+      "options": [
+        "OutOfBoundsException",
+        "a Warning, then 1",
+        "$d['b'] becomes 1"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Read with idx($d, 'b', 0).",
+        "That is a PHP array.",
+        "Hack never creates the key here."
+      ]
+    },
+    {
+      "id": "h1-dict-interpolate-int-key",
+      "shape": "cloze",
+      "concept": "hack-dict",
+      "twin_of": "hack-dict-word-count",
+      "front": "$d = dict[0 => 'int', '0' => 'str'];\n\necho \"$d[0]\"; prints str: the bare form reads the key as the string '0'. Write the interpolation that prints int:\n\necho \"____\";",
+      "back": "{$d[0]}. Inside braces the index is an expression, so 0 is the int 0. The bare form always uses the string '0', so on a vec it throws: in Hack, always write the braces.",
+      "blank": "{$d[0]}"
+    },
+    {
+      "id": "h1-dict-string-and-int-key",
+      "shape": "distinction",
+      "concept": "hack-dict",
+      "twin_of": "hack-dict-int-key-from-string",
+      "front": "What is \\count($d)?\n\n$d = dict['1' => 'a', 1 => 'b'];",
+      "back": "2. A dict never casts its keys: '1' and 1 are two entries. PHP turns '1' into 1, so the same array literal has 1 entry there.",
+      "options": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "That is PHP, which casts '1' to 1.",
+        "Correct. Two distinct keys.",
+        "Both entries are stored."
+      ]
+    },
+    {
+      "id": "h1-dict-string-index-int-keys",
+      "shape": "distinction",
+      "concept": "hack-dict",
+      "twin_of": "hack-dict-int-key-from-string",
+      "front": "What does hh_client report?\n\nfunction find(dict<int, string> $o, string $id): string {\n  return $o[$id] ?? 'missing';\n}",
+      "back": "Typing[4449]: Invalid index type for this dict; the key type is int and you index with a string. At run time it would also miss: '7' is not the key 7. Write idx($o, (int)$id, 'missing').",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Typing[4449]"
+      ],
+      "answer": 2,
+      "why": [
+        "The index type is checked.",
+        "Close, but the code is the dict index error.",
+        "Correct. Cast the id with (int)."
+      ]
+    },
+    {
+      "id": "h1-keyset-first-seen-order",
+      "shape": "distinction",
+      "concept": "hack-keyset",
+      "twin_of": "hack-keyset-dedupe-in-order",
+      "front": "What is keyset(vec['b', 'a', 'b'])?",
+      "back": "keyset['b', 'a']. A keyset drops repeats and keeps the order of first appearance. A Python set has no order.",
+      "options": [
+        "keyset['b', 'a']",
+        "keyset['a', 'b']",
+        "keyset['b', 'a', 'b']"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. First-seen order.",
+        "A keyset does not sort.",
+        "Each value is kept once."
+      ]
+    },
+    {
+      "id": "h1-keyset-int-and-string",
+      "shape": "distinction",
+      "concept": "hack-keyset",
+      "twin_of": "hack-keyset-dedupe-in-order",
+      "front": "What is \\count($k)?\n\n$k = keyset[1, '1'];",
+      "back": "2. A keyset holds arraykeys, and like a dict it never turns '1' into 1, so the int and the string are two elements.",
+      "options": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 1,
+      "why": [
+        "That would need key casting, which Hack never does.",
+        "Correct. 1 and '1' are different.",
+        "Both are kept."
+      ]
+    },
+    {
+      "id": "h1-keyset-add-twice",
+      "shape": "distinction",
+      "concept": "hack-keyset",
+      "twin_of": "hack-keyset-membership-isset",
+      "front": "What is \\count($k)?\n\n$k = keyset[];\n$k[] = 'a';\n$k[] = 'a';",
+      "back": "1. Adding a value the keyset already holds changes nothing.",
+      "options": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A set holds each value once.",
+        "That would be a vec.",
+        "The first add put 'a' in."
+      ]
+    },
+    {
+      "id": "h1-keyset-has-no-methods",
+      "shape": "distinction",
+      "concept": "hack-keyset",
+      "twin_of": "hack-keyset-membership-isset",
+      "front": "What does hh_client report?\n\nfunction seen(keyset<string> $k): bool {\n  return $k->contains('a');\n}",
+      "back": "Typing[4053]: No instance method contains in keyset. A keyset is a value, not an object; test membership with isset($k['a']).",
+      "options": [
+        "Typing[4053]",
+        "Naming[2049]",
+        "No errors!"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Use isset($k['a']).",
+        "The function name is bound; the method is the problem.",
+        "A keyset has no methods."
+      ]
+    },
+    {
+      "id": "h1-dict-identical-needs-order",
+      "shape": "distinction",
+      "concept": "hack-array-equality-and-order",
+      "twin_of": "hack-dict-equal-any-order",
+      "front": "dict['a' => 1, 'b' => 2] === dict['b' => 2, 'a' => 1] is",
+      "back": "false. === compares the entries and their order. With == it is true: == ignores order for dicts and keysets.",
+      "options": [
+        "true",
+        "false",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "== would say true.",
+        "Correct. === also compares order.",
+        "Comparing two dicts is allowed."
+      ]
+    },
+    {
+      "id": "h1-dict-equal-no-juggling",
+      "shape": "distinction",
+      "concept": "hack-array-equality-and-order",
+      "twin_of": "hack-dict-equal-any-order",
+      "front": "dict['a' => 1] == dict['a' => '1'] is",
+      "back": "false. Hack's == does not convert values: the int 1 and the string '1' differ. PHP's == on arrays says true.",
+      "options": [
+        "false",
+        "true",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. No type juggling.",
+        "That is PHP's ==.",
+        "It compares, and says false."
+      ]
+    },
+    {
+      "id": "h1-vec-order-is-content",
+      "shape": "distinction",
+      "concept": "hack-array-equality-and-order",
+      "twin_of": "hack-same-tags-any-order",
+      "front": "vec[1, 2] == vec[2, 1] is",
+      "back": "false. A vec's keys are its positions, so the order is part of its value even for ==. To compare two lists as sets, compare keyset($a) == keyset($b).",
+      "options": [
+        "TypeError",
+        "true",
+        "false"
+      ],
+      "answer": 2,
+      "why": [
+        "Comparing two vecs is allowed.",
+        "That would be a keyset or dict.",
+        "Correct. Position counts."
+      ]
+    },
+    {
+      "id": "h1-vec-never-equals-dict",
+      "shape": "distinction",
+      "concept": "hack-array-equality-and-order",
+      "twin_of": "hack-same-tags-any-order",
+      "front": "vec[1, 2] == dict[0 => 1, 1 => 2] is",
+      "back": "false. A vec and a dict are never equal, even with the same keys and values. hh_client allows the comparison.",
+      "options": [
+        "true",
+        "false",
+        "TypeError"
+      ],
+      "answer": 1,
+      "why": [
+        "Same keys, but different kinds.",
+        "Correct. Different array kinds.",
+        "It runs and gives false."
+      ]
+    },
+    {
+      "id": "h1-map-is-a-handle",
+      "shape": "distinction",
+      "concept": "hack-legacy-collections",
+      "twin_of": "hack-map-to-dict-copy",
+      "front": "What is \\count($m)?\n\n$m = Map {};\n$m2 = $m;\n$m2['x'] = 1;",
+      "back": "1. A Map is an object: $m2 = $m copies the handle, so the write shows through $m. With a dict, \\count($m) would be 0.",
+      "options": [
+        "0",
+        "1",
+        "2"
+      ],
+      "answer": 1,
+      "why": [
+        "That is a dict, copied on write.",
+        "Correct. One Map, two names.",
+        "Only one key was written."
+      ]
+    },
+    {
+      "id": "h1-dict-of-map-copies",
+      "shape": "distinction",
+      "concept": "hack-legacy-collections",
+      "twin_of": "hack-map-to-dict-copy",
+      "front": "Does $m change?\n\n$m = Map {'a' => 1};\n$d = dict($m);\n$d['b'] = 2;",
+      "back": "No. dict($m) copies the entries into a new dict, which is a value. $m still has one entry.",
+      "options": [
+        "no, it is a copy",
+        "yes, it is shared",
+        "it throws an error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. dict() copies.",
+        "dict() returns a new value.",
+        "Writing a new dict key is allowed."
+      ]
+    },
+    {
+      "id": "h1-vector-argument-shared",
+      "shape": "distinction",
+      "concept": "hack-legacy-collections",
+      "twin_of": "hack-vector-param-to-vec",
+      "front": "What is \\count($v)?\n\nfunction add_one(Vector<int> $xs): void {\n  $xs[] = 1;\n}\n\n$v = Vector {1, 2};\nadd_one($v);",
+      "back": "3. The function got the same Vector object and appended to it. With vec<int> it would get a copy and $v would keep 2 items.",
+      "options": [
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is what a vec parameter gives.",
+        "Correct. The Vector is shared.",
+        "Nothing was removed."
+      ]
+    },
+    {
+      "id": "h1-vec-argument-copied",
+      "shape": "distinction",
+      "concept": "hack-legacy-collections",
+      "twin_of": "hack-vector-param-to-vec",
+      "front": "What is \\count($v)?\n\nfunction add_one(vec<int> $xs): void {\n  $xs[] = 1;\n}\n\n$v = vec[1, 2];\nadd_one($v);",
+      "back": "2. A vec argument is a copy: the append inside add_one is lost. Return the new vec instead, and assign it.",
+      "options": [
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. The function changed its own copy.",
+        "That is a Vector, shared.",
+        "Nothing was removed."
+      ]
+    },
+    {
+      "id": "h1-tuple-type-spelling",
+      "shape": "distinction",
+      "concept": "hack-tuples",
+      "twin_of": "hack-tuple-return-min-max",
+      "front": "Which return type does hh_client accept for return tuple(7, 'ann');?",
+      "back": "(int, string). For tuple<int, string> hh_client reports Naming[2049] Unbound name: tuple, then Typing[4100] (\"Try (X,Y), not tuple<X,Y>\"); Python's Tuple[int, str] does not parse.",
+      "options": [
+        "(int, string)",
+        "tuple<int, string>",
+        "Tuple[int, str]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "hh_client: try (X,Y), not tuple<X,Y>.",
+        "Python's form: Parsing[1002]."
+      ]
+    },
+    {
+      "id": "h1-tuple-is-vec-at-run-time",
+      "shape": "distinction",
+      "concept": "hack-tuples",
+      "twin_of": "hack-tuple-return-min-max",
+      "front": "At run time, tuple(1, 9) === vec[1, 9] is",
+      "back": "true. hhvm stores a tuple as a vec. Only hh_client knows it as (int, int), with a fixed length and a type per position.",
+      "options": [
+        "true",
+        "false",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. A tuple is a vec at run time.",
+        "Same values, same kind at run time.",
+        "The comparison runs."
+      ]
+    },
+    {
+      "id": "h1-tuple-list-destructure",
+      "shape": "cloze",
+      "concept": "hack-tuples",
+      "twin_of": "hack-tuple-destructure-list",
+      "front": "Hack has no [$a, $b] = form. Complete the line that puts row()'s two values into $id and $name:\n\n____($id, $name) = row();",
+      "back": "list. list($id, $name) = row(); assigns each position. [$id, $name] = row(); is Parsing[1002] in Hack.",
+      "blank": "list"
+    },
+    {
+      "id": "h1-bracket-destructure-parse",
+      "shape": "distinction",
+      "concept": "hack-tuples",
+      "twin_of": "hack-tuple-destructure-list",
+      "front": "A PHP 7.1 habit in a .hack file. What does hh_client report?\n\nfunction label(): string {\n  [$id, $name] = tuple(7, 'ann');\n  return $name;\n}",
+      "back": "Parsing[1002]: An expression is expected here. Hack destructures only with list($id, $name) = ...",
+      "options": [
+        "Typing[4110]",
+        "No errors!",
+        "Parsing[1002]"
+      ],
+      "answer": 2,
+      "why": [
+        "It fails before typing.",
+        "The [ ] form does not parse.",
+        "Correct. Write list($id, $name) =."
+      ]
+    },
+    {
+      "id": "h1-date-array-era",
+      "shape": "distinction",
+      "concept": "hack-legacy-array-types",
+      "twin_of": "hack-modernize-varray-darray",
+      "front": "Date the file by its container types:\n\nfunction ages(array<int> $ids): array<string, int>",
+      "back": "The PHP array era, the oldest. On HHVM 6.33 the name array is unbound (Naming[2049]), so the file no longer type checks.",
+      "options": [
+        "PHP array era",
+        "varray era",
+        "vec era"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. array<...> is the oldest.",
+        "That era wrote varray and darray.",
+        "That era writes vec and dict."
+      ]
+    },
+    {
+      "id": "h1-date-varray-era",
+      "shape": "distinction",
+      "concept": "hack-legacy-array-types",
+      "twin_of": "hack-modernize-varray-darray",
+      "front": "Date the file by its container types:\n\nfunction ages(varray<int> $ids): darray<string, int>",
+      "back": "The varray era, between the PHP array and vec. On 6.33 varray and darray still type check, and at run time they are a vec and a dict.",
+      "options": [
+        "PHP array era",
+        "varray era",
+        "vec era"
+      ],
+      "answer": 1,
+      "why": [
+        "That era wrote array<...>.",
+        "Correct. Modernize to vec and dict.",
+        "That era writes vec and dict."
+      ]
+    },
+    {
+      "id": "h1-date-vec-era",
+      "shape": "distinction",
+      "concept": "hack-legacy-array-types",
+      "twin_of": "hack-modernize-varray-darray",
+      "front": "Date the file by its container types:\n\nfunction ages(vec<int> $ids): dict<string, int>",
+      "back": "The current era: vec and dict, with keyset for sets.",
+      "options": [
+        "PHP array era",
+        "varray era",
+        "vec era"
+      ],
+      "answer": 2,
+      "why": [
+        "That era wrote array<...>.",
+        "That era wrote varray and darray.",
+        "Correct. This is today's Hack."
+      ]
+    },
+    {
+      "id": "h1-date-either-era",
+      "shape": "distinction",
+      "concept": "hack-legacy-array-types",
+      "twin_of": "hack-modernize-varray-darray",
+      "front": "Date the file by its container types:\n\nfunction size(varray_or_darray<int> $x): int",
+      "back": "The varray era. varray_or_darray<int> accepted either kind while code moved from the PHP array; today a parameter takes vec or dict, or a shared interface type.",
+      "options": [
+        "varray era",
+        "vec era",
+        "PHP array era"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. It names both varray and darray.",
+        "Today's code names vec or dict.",
+        "That era wrote array<...>."
+      ]
+    },
+    {
+      "id": "h1-array-call-undefined",
+      "shape": "distinction",
+      "concept": "hack-legacy-array-types",
+      "twin_of": "hack-modernize-varray-darray",
+      "front": "What does hh_client report on HHVM 6.33?\n\nfunction ids(): void {\n  $a = array(1, 2);\n}",
+      "back": "Naming[2049]: Unbound name array (a global function); also Typing[4107]. array() is undefined in current Hack: write vec[1, 2].",
+      "options": [
+        "No errors!",
+        "Naming[2049]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "array() is gone from current Hack.",
+        "Correct. Write vec[1, 2].",
+        "It parses as a call to an unknown function."
+      ]
+    },
+    {
+      "id": "h1-partial-mode-is-strict",
+      "shape": "distinction",
+      "concept": "hack-legacy-array-types",
+      "twin_of": "hack-modernize-varray-darray",
+      "front": "A .php file from the era of modes. What does hh_client 6.33 report?\n\n<?hh // partial\nfunction g($y) {\n  return $y;\n}",
+      "back": "Typing[4030] and Typing[4032]: missing return and parameter types. HHVM 6.33 ignores the mode header, so a // partial file is checked as strict.",
+      "options": [
+        "No errors!",
+        "Typing[4030]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "// partial no longer relaxes anything.",
+        "Correct. It is checked as strict.",
+        "The header still parses."
+      ]
+    },
+    {
+      "id": "h1-varray-is-vec-at-run-time",
+      "shape": "distinction",
+      "concept": "hack-legacy-array-types",
+      "twin_of": "hack-modernize-varray-darray",
+      "front": "On HHVM 6.33, varray[1, 2] is vec<_> is",
+      "back": "true. At run time a varray is a vec and a darray is a dict, so modernizing the types changes no behaviour.",
+      "options": [
+        "true",
+        "false",
+        "TypeError"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Same value at run time.",
+        "6.33 makes them the same kind.",
+        "is works on any value."
+      ]
+    },
+    {
+      "id": "h1-inner-is-a-copy",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-of-arrays",
+      "twin_of": "hack-nested-write-copies",
+      "front": "Does $teams change?\n\n$teams = dict['red' => vec['x']];\n$members = $teams['red'];\n$members[] = 'ana';",
+      "back": "No. $members is a copy of the vec; the append goes into the copy. Python would share the list. Write $teams['red'][] = 'ana' to change $teams.",
+      "options": [
+        "no, it is a copy",
+        "yes, it is shared",
+        "it throws an error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Write through $teams['red'][].",
+        "That is Python's list.",
+        "Appending to a vec is fine."
+      ]
+    },
+    {
+      "id": "h1-handles-vs-values",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-of-arrays",
+      "twin_of": "hack-nested-write-copies",
+      "front": "Which two are shared when assigned, like objects?",
+      "back": "Vector and Map, the object collections (with Set). vec, dict and keyset are values, copied on write, like PHP arrays.",
+      "options": [
+        "vec and dict",
+        "Vector and Map",
+        "dict and keyset"
+      ],
+      "answer": 1,
+      "why": [
+        "Values: copied on write.",
+        "Correct. They are objects.",
+        "Values: copied on write."
+      ]
+    },
+    {
+      "id": "h1-no-auto-created-key",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-of-arrays",
+      "twin_of": "hack-nested-append-missing-key",
+      "front": "What does hhvm do?\n\n$d = dict[];\n$d['new'][] = 'x';",
+      "back": "It throws OutOfBoundsException: Out of bounds dict access: invalid index \"new\". PHP would create the key. hh_client reports nothing.",
+      "options": [
+        "it throws an exception",
+        "it creates $d['new']",
+        "hh_client rejects it"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct. Create the key first.",
+        "That is PHP's auto-created key.",
+        "hh_client reports No errors!"
+      ]
+    },
+    {
+      "id": "h1-coalesce-assign-new-key",
+      "shape": "cloze",
+      "concept": "hack-value-semantics-of-arrays",
+      "twin_of": "hack-nested-append-missing-key",
+      "front": "Start an empty vec under $k only when it is missing, then append:\n\n$d[$k] ____ vec[];\n$d[$k][] = $t;",
+      "back": "??=. $d[$k] ??= vec[] writes the empty vec only when $d[$k] is missing or null, and does not throw.",
+      "blank": "??="
+    }
+  ]
+}

@@ -74,3 +74,33 @@ class DescribeReplace:
         out = capsys.readouterr().out
         assert "not replaceable: rule" in out and "unknown id" in out
         assert atoms_json.read_text() == before
+
+
+class DescribeAlternatives:
+    def it_keeps_the_stored_alternatives_when_only_checks_change(self, tmp_path, monkeypatch):
+        atoms_json = seed(tmp_path, monkeypatch, an_atom(1, example={**EXAMPLE, "alternatives": ["alt"]}))
+        monkeypatch.setattr(atomctl, "gate", lambda *a: (True, []))
+        graded = []
+        monkeypatch.setattr(atomctl, "_run_grader", lambda atom, source: (graded.append(source), (True, ""))[1])
+        assert atomctl.main(["replace", "--batch", batch(tmp_path, [{"id": 1, "run_spec": {"checks": ["new"]}}])]) == 0
+        saved = json.loads(atoms_json.read_text())[0]
+        assert saved["example"] == {**EXAMPLE, "alternatives": ["alt"]}
+        assert graded == ["alt"]
+
+    def it_adds_alternatives_once_each_passes(self, tmp_path, monkeypatch):
+        atoms_json = seed(tmp_path, monkeypatch, an_atom(1))
+        monkeypatch.setattr(atomctl, "gate", lambda *a: (True, []))
+        monkeypatch.setattr(atomctl, "_run_grader", lambda atom, source: (True, ""))
+        entry = {"id": 1, "example": {"alternatives": ["alt 1", "alt 2"]}}
+        assert atomctl.main(["replace", "--batch", batch(tmp_path, [entry])]) == 0
+        assert json.loads(atoms_json.read_text())[0]["example"] == {**EXAMPLE, "alternatives": ["alt 1", "alt 2"]}
+
+    def it_writes_nothing_when_an_alternative_is_rejected(self, tmp_path, monkeypatch, capsys):
+        atoms_json = seed(tmp_path, monkeypatch, an_atom(1))
+        before = atoms_json.read_text()
+        monkeypatch.setattr(atomctl, "gate", lambda *a: (True, []))
+        monkeypatch.setattr(atomctl, "_run_grader", lambda atom, source: (source != "tight", "no"))
+        entry = {"id": 1, "example": {"alternatives": ["fine", "tight"]}}
+        assert atomctl.main(["replace", "--batch", batch(tmp_path, [entry])]) == 1
+        assert atoms_json.read_text() == before
+        assert "alternative 2 was REJECTED (no)" in capsys.readouterr().out

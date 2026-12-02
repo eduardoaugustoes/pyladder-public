@@ -14,6 +14,7 @@ decks under test are swapped in, so no curriculum file is touched.
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import json
 from datetime import datetime, timedelta
@@ -24,7 +25,7 @@ from typing import Any
 import pytest
 
 from pyladder_sidecar.apply_question_judge import KeywordQuestionJudge
-from pyladder_sidecar.concepts import Concept, ConceptTracker, load_concepts
+from pyladder_sidecar.concepts import Concept, ConceptTracker, habits_for, load_concepts
 from pyladder_sidecar.curriculum_root import default_root
 from pyladder_sidecar.exercise_db import ExerciseDB
 from pyladder_sidecar.recall.deck import Card, Deck
@@ -150,6 +151,30 @@ class DescribeTheFalseFriend:
         assert "false_friend" not in json.dumps(run)
 
 
+class DescribeAHabitScopedToSomeAtoms:
+    """A habit with ``atoms`` is named only on those atoms' failed answers."""
+
+    @pytest.fixture
+    def scoped(self, tmp_path: Path):
+        database = ExerciseDB(tmp_path / "scoped.sqlite3")
+        database.migrate()
+        instance = Server(database, question_judge=KeywordQuestionJudge(), clock=lambda: NOW)
+        concept = dataclasses.replace(HABIT_CONCEPT, habits=[{**ANY_ASSIGNMENT, "atoms": [68]}, ANY_FUNCTION])
+        instance.concepts = ConceptTracker(database, instance.concept_store, [concept, PLAIN_CONCEPT])
+        yield instance
+        database.close()
+
+    def it_keeps_the_habit_off_another_atom_of_the_concept(self, scoped):
+        reply = grade(scoped, 1, 'age = "42"\n', name="age", value="42")
+        assert reply["passed"] is False
+        assert "false_friend" not in reply
+
+    def it_picks_the_scoped_habits_by_atom(self):
+        habits = [{**ANY_ASSIGNMENT, "atoms": [68]}, ANY_FUNCTION]
+        assert habits_for(habits, 1) == [ANY_FUNCTION]
+        assert habits_for(habits, 68) == habits
+
+
 class DescribeTheConceptValidator:
     @pytest.fixture
     def check(self):
@@ -172,6 +197,15 @@ class DescribeTheConceptValidator:
             "k: habit 2 matcher must be a parse spec object",
             "k: habit 2 note missing or empty",
         ]
+
+    def it_holds_a_habit_scope_to_the_concepts_own_atoms(self, check):
+        concept = {"atoms": [1, 2], "habits": [{**ANY_ASSIGNMENT, "atoms": [2, 9]},
+                                               {**ANY_FUNCTION, "atoms": []}]}
+        assert check(concept, "k") == [
+            "k: habit 0 atoms [9] are not atoms of this concept",
+            "k: habit 1 atoms must be a non-empty list of atom ids",
+        ]
+        assert check({"atoms": [1, 2], "habits": [{**ANY_ASSIGNMENT, "atoms": [2]}]}, "k") == []
 
 
 def twin(card_id: str, twin_of: str | None) -> Card:

@@ -33,7 +33,7 @@ from typing import Any, Callable
 
 import pytest
 
-from pyladder_sidecar import answer_gate, plugins
+from pyladder_sidecar import answer_gate, parallel, plugins
 from pyladder_sidecar.exercise_db import DEFAULT_LANGUAGE, ExerciseDB
 from pyladder_sidecar.grader import GradeRequest, Grader
 from pyladder_sidecar.languages import load_registry, resolve
@@ -601,44 +601,49 @@ def _correct_and_wrong(atom: Any, name: str, value: Any) -> tuple[str, str]:
 SEED_SWEEP = range(30)
 
 
-@pytest.fixture(scope="module")
-def verification_report(atoms_by_rule) -> dict[str, Any]:
+def _verify(atom: Any) -> tuple[str, str | None]:
+    """One atom across the seed sweep: ("passing"|"failing"|"unverified", why)."""
     assembler = PromptAssembler()
-    passing: list[str] = []
-    failing: dict[str, str] = {}
-    unverified: list[str] = []
-    for rule, atom in atoms_by_rule.items():
-        atom_failure: str | None = None
-        no_reference = False
-        for seed in SEED_SWEEP:
-            prompt = assembler.assemble(atom, seed)
-            bindings = {"name": prompt.name, "value": prompt.value}
-            try:
-                correct, wrong = _correct_and_wrong(atom, prompt.name, prompt.value)
-            except KeyError:
-                no_reference = True
-                break
-            correct_result = _grade(atom, correct, bindings)
-            wrong_result = _grade(atom, wrong, bindings)
-            if not (correct_result.passed and not wrong_result.passed):
-                atom_failure = (
-                    f"seed={seed} value={prompt.value!r}: "
-                    f"correct_passed={correct_result.passed} "
-                    f"({correct_result.reason!r}) "
-                    f"wrong_failed={not wrong_result.passed} "
-                    f"({wrong_result.reason!r})"
-                )
-                break
-        if no_reference:
+    for seed in SEED_SWEEP:
+        prompt = assembler.assemble(atom, seed)
+        bindings = {"name": prompt.name, "value": prompt.value}
+        try:
+            correct, wrong = _correct_and_wrong(atom, prompt.name, prompt.value)
+        except KeyError:
             # Atoms authored through `atomctl` carry no reference pair in this
             # in-test table; their correct-passes/wrong-fails gate is enforced at
             # authoring time (atomctl's gradeability gate refuses to write an
             # ungradeable atom). Recorded and counted here, never silently passed.
+            return "unverified", None
+        correct_result = _grade(atom, correct, bindings)
+        wrong_result = _grade(atom, wrong, bindings)
+        if not (correct_result.passed and not wrong_result.passed):
+            return "failing", (
+                f"seed={seed} value={prompt.value!r}: "
+                f"correct_passed={correct_result.passed} "
+                f"({correct_result.reason!r}) "
+                f"wrong_failed={not wrong_result.passed} "
+                f"({wrong_result.reason!r})"
+            )
+    return "passing", None
+
+
+@pytest.fixture(scope="module")
+def verification_report(atoms_by_rule) -> dict[str, Any]:
+    # Atoms are judged on parallel threads; the buckets are then filled in the
+    # atoms' own order, so the report is the same as a serial run's.
+    outcomes = parallel.ordered_map(_verify, atoms_by_rule.values())
+    passing: list[str] = []
+    failing: dict[str, str] = {}
+    unverified: list[str] = []
+    for rule, (bucket, why) in zip(atoms_by_rule, outcomes):
+        if bucket == "unverified":
             unverified.append(rule)
-        elif atom_failure is None:
+        elif bucket == "passing":
             passing.append(rule)
         else:
-            failing[rule] = atom_failure
+            assert why is not None
+            failing[rule] = why
     return {
         "total": len(atoms_by_rule),
         "passing": passing,
@@ -681,16 +686,23 @@ def test_every_stored_example_discriminates_across_the_seed_sweep(language_id, t
 
     grader = Grader(plugins.get(language.plugin))
     missing: list[str] = []
-    failing: dict[str, str] = {}
+    paired: list[tuple[Any, dict[str, Any]]] = []
     for record in records:
         atom = seeded[record["rule"]]
         example = record.get("example") or {}
         if not (example.get("correct") and example.get("wrong")):
             missing.append(f"A{atom.id} {atom.rule}")
             continue
+        paired.append((atom, example))
+
+    def replay(pair: tuple[Any, dict[str, Any]]) -> str | None:
         # The wrong-answer gate (E24): the pair is checked, the reference must
         # pass and the wrong answer fail its route on every draw.
-        problem = answer_gate.replay(grader, atom, example, (*SEED_SWEEP, AUTHORING_SEED))
+        atom, example = pair
+        return answer_gate.replay(grader, atom, example, (*SEED_SWEEP, AUTHORING_SEED))
+
+    failing: dict[str, str] = {}
+    for (atom, _), problem in zip(paired, parallel.ordered_map(replay, paired)):
         if problem is not None:
             failing[f"A{atom.id} {atom.rule}"] = problem
     assert not missing, f"{language.id} atoms with no stored example: {missing}"

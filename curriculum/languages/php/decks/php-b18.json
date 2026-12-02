@@ -1,0 +1,1012 @@
+{
+  "schema_note": "RECALL deck: reading twins for the Hack stage H4, the Hack Standard Library and the cost of values (concepts 130-137 of the course design, slice B18), plus capstone H-C1 over hhvm/hsl's src/vec/transform.php. Same shapes and gates as php-p0-p2.json; see sidecar/tools/validate_decks.py. A card with `twin_of` is a reading twin of the write atom (by rule) it names; the six distinction cards without it whose concept names them as `pre_read` are pre-reads (E13); the name cards are the design's one-card-per-namespace-and-suffix set for concept 130. Every stated HHVM output was run on HHVM 6.33.0-dev (hhvm/hhvm:nightly, sha256:54683d5c...8536), every hh_client report with hh_server --check in the same image, PHP outputs on php 8.6.0 and Python outputs on python3.",
+  "deck": "php-b18",
+  "title": "Hack H4: the Hack Standard Library, value costs, the pipe, and capstone H-C1",
+  "sources": [
+    "https://docs.hhvm.com/hsl/overview",
+    "https://docs.hhvm.com/hsl/Functions/HH.Lib.C/contains_key/",
+    "https://docs.hhvm.com/hsl/Functions/HH.Lib.Str/join/",
+    "https://docs.hhvm.com/hack/functions/format-strings",
+    "https://docs.hhvm.com/hsl/Functions/HH.Lib.Math/int_div/",
+    "https://docs.hhvm.com/hsl/Functions/HH.Lib.Vec/filter/",
+    "https://docs.hhvm.com/hack/arrays-and-collections/introduction",
+    "https://docs.hhvm.com/hack/expressions-and-operators/pipe",
+    "https://docs.hhvm.com/hack/expressions-and-operators/nullsafe-pipe",
+    "https://github.com/hhvm/hsl",
+    "HHVM 6.33.0-dev (hhvm/hhvm:nightly), outputs and hh_client reports checked locally"
+  ],
+  "cards": [
+    {
+      "id": "h4-hsl-container-first",
+      "shape": "distinction",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "In an HSL call such as Vec\\map or Vec\\filter, which argument comes first?",
+      "back": "The container: Vec\\map($v, $f), Vec\\filter($v, $f). Every HSL function takes the container first and the function second.",
+      "options": [
+        "the function",
+        "it varies",
+        "the container"
+      ],
+      "answer": 2,
+      "why": [
+        "That is Python's map and PHP's array_map.",
+        "That is PHP: array_map and array_filter disagree.",
+        "Correct. Always the container."
+      ]
+    },
+    {
+      "id": "h4-use-namespace-missing",
+      "shape": "distinction",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "twin_of": "hack-hsl-three-namespaces",
+      "front": "The file has no use namespace line:\n\nfunction f(vec<int> $v): int {\n  return C\\count($v);\n}\n\nWhat does hh_client report?",
+      "back": "Unbound name: C\\count (Naming[2049]), with Typing[4107] beside it. Add use namespace HH\\Lib\\C; at the top of the file.",
+      "options": [
+        "No errors!",
+        "Unbound name",
+        "Typing[4110]"
+      ],
+      "answer": 1,
+      "why": [
+        "Hack does not import the HSL for you.",
+        "Correct. Naming[2049].",
+        "The name is not found at all, so no type is compared."
+      ]
+    },
+    {
+      "id": "h4-use-namespace-kind",
+      "shape": "distinction",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "twin_of": "hack-hsl-three-namespaces",
+      "front": "Which line imports the HSL namespaces C, Str and Vec?",
+      "back": "use namespace HH\\Lib\\{C, Str, Vec};. C, Str and Vec are namespaces; use function imports functions and use type imports types.",
+      "options": [
+        "use function HH\\Lib\\{C, Str, Vec};",
+        "use type HH\\Lib\\{C, Str, Vec};",
+        "use namespace HH\\Lib\\{C, Str, Vec};"
+      ],
+      "answer": 2,
+      "why": [
+        "That imports functions named C, Str and Vec.",
+        "That imports types named C, Str and Vec.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h4-array-filter-is-dict",
+      "shape": "distinction",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "twin_of": "hack-hsl-filter-not-array-filter",
+      "front": "What does HHVM print?\n\n$v = vec[3, -1, 4];\nvar_dump(array_filter($v, $x ==> $x > 0) is vec<_>);",
+      "back": "bool(false). array_filter keeps the old keys, so on a vec it returns dict[0 => 3, 2 => 4]. Vec\\filter returns vec[3, 4].",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Fatal error"
+      ],
+      "answer": 1,
+      "why": [
+        "It is a dict, not a vec.",
+        "Correct. A dict with keys 0 and 2.",
+        "array_filter accepts a vec."
+      ]
+    },
+    {
+      "id": "h4-array-filter-type",
+      "shape": "distinction",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "twin_of": "hack-hsl-filter-not-array-filter",
+      "front": "What does hh_client report?\n\nfunction f(vec<int> $v): vec<int> {\n  return array_filter($v, $x ==> $x > 0);\n}",
+      "back": "Typing[4110], Invalid return type: expected vec<int>, got KeyedContainer. Vec\\filter($v, $x ==> $x > 0) type checks.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "array_filter is not typed to return a vec.",
+        "Correct.",
+        "array_filter is a known name."
+      ]
+    },
+    {
+      "id": "h4-name-c",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: C",
+      "back": "Questions about any container that build nothing new: C\\count, C\\contains, C\\contains_key, C\\first, C\\find, C\\is_empty."
+    },
+    {
+      "id": "h4-name-vec",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: Vec",
+      "back": "Functions that return a vec: Vec\\map, Vec\\filter, Vec\\sort, Vec\\concat, Vec\\range."
+    },
+    {
+      "id": "h4-name-dict",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: Dict",
+      "back": "Functions that return a dict: Dict\\map, Dict\\filter, Dict\\from_keys, Dict\\group_by, Dict\\merge."
+    },
+    {
+      "id": "h4-name-keyset",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: Keyset",
+      "back": "Functions that return a keyset, such as Keyset\\union(keyset[1, 2], keyset[2, 3]), which is keyset[1, 2, 3]."
+    },
+    {
+      "id": "h4-name-str",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: Str",
+      "back": "String functions, the string first: Str\\join($pieces, $glue), Str\\split, Str\\format, Str\\length (bytes)."
+    },
+    {
+      "id": "h4-name-math",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: Math",
+      "back": "Number functions: Math\\int_div, Math\\sum, Math\\round, Math\\max, and constants such as Math\\INT64_MAX."
+    },
+    {
+      "id": "h4-name-regex",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: Regex",
+      "back": "Regular expressions, such as Regex\\matches, which tests whether a string matches a pattern."
+    },
+    {
+      "id": "h4-name-io",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL namespace: IO",
+      "back": "Input and output handles, such as IO\\request_output(). Their read and write methods are asynchronous, which comes in a later stage."
+    },
+    {
+      "id": "h4-name-suffix-x",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL name ending in x (C\\firstx, C\\onlyx)",
+      "back": "It throws where its plain twin returns null: C\\first(vec[]) is null, C\\firstx(vec[]) throws."
+    },
+    {
+      "id": "h4-name-suffix-with-key",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL name ending in _with_key",
+      "back": "The function receives the key as well as the value: Vec\\map_with_key($d, ($k, $v) ==> ...)."
+    },
+    {
+      "id": "h4-name-filter-nulls",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL name: filter_nulls",
+      "back": "Drops the nulls: Vec\\filter_nulls(vec[1, null, 2]) is vec[1, 2], and its type goes from vec<?int> to vec<int>."
+    },
+    {
+      "id": "h4-name-suffix-async",
+      "shape": "name",
+      "concept": "hack-hsl-namespaces-and-conventions",
+      "front": "HSL name ending in _async (Vec\\map_async)",
+      "back": "The asynchronous twin of a function. Asynchronous code comes in a later stage."
+    },
+    {
+      "id": "h4-isset-null-value",
+      "shape": "distinction",
+      "concept": "hack-hsl-c",
+      "twin_of": "hack-c-contains-key-null-value",
+      "front": "What does HHVM print?\n\nuse namespace HH\\Lib\\C;\n\n$d = dict['mode' => null];\nvar_dump(isset($d['mode']));\nvar_dump(C\\contains_key($d, 'mode'));",
+      "back": "bool(false), then bool(true). isset looks at the value, which is null; C\\contains_key asks about the key.",
+      "options": [
+        "false, then true",
+        "true, then true",
+        "false, then false"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "isset is false for a null value.",
+        "The key is there."
+      ]
+    },
+    {
+      "id": "h4-contains-vs-contains-key",
+      "shape": "distinction",
+      "concept": "hack-hsl-c",
+      "twin_of": "hack-c-contains-key-null-value",
+      "front": "$v = vec[10, 20]; Which of these is true?",
+      "back": "C\\contains_key($v, 1): index 1 exists. C\\contains looks for a value, and neither 1 nor 0 is in the vec.",
+      "options": [
+        "C\\contains($v, 1)",
+        "C\\contains_key($v, 1)",
+        "C\\contains($v, 0)"
+      ],
+      "answer": 1,
+      "why": [
+        "1 is a key here, not a value.",
+        "Correct.",
+        "0 is not a value of the vec."
+      ]
+    },
+    {
+      "id": "h4-firstx-throws",
+      "shape": "cloze",
+      "concept": "hack-hsl-c",
+      "twin_of": "hack-c-first-and-firstx",
+      "front": "C\\firstx(vec[]) throws an ____ with the message HH\\Lib\\C\\firstx: Expected at least one element.",
+      "back": "InvariantException (HH\\InvariantException). C\\first(vec[]) returns null instead.",
+      "blank": "InvariantException"
+    },
+    {
+      "id": "h4-first-made-up-default",
+      "shape": "distinction",
+      "concept": "hack-hsl-c",
+      "twin_of": "hack-c-first-and-firstx",
+      "front": "A function returns the first price of $v, and an empty $v is a bug upstream. Which expression fits?",
+      "back": "C\\firstx($v): it throws on an empty vec, so the bug shows where it happens. A ?? default makes up a price that callers cannot tell from a real one.",
+      "options": [
+        "C\\first($v) ?? 0",
+        "C\\first($v) ?? -1",
+        "C\\firstx($v)"
+      ],
+      "answer": 2,
+      "why": [
+        "0 looks like a real price.",
+        "-1 travels on as if it were a price.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h4-str-length-bytes",
+      "shape": "distinction",
+      "concept": "hack-hsl-str",
+      "front": "What is Str\\length('héllo')?",
+      "back": "6. Str\\length counts bytes, and é takes two bytes in UTF-8.",
+      "options": [
+        "5",
+        "6",
+        "10"
+      ],
+      "answer": 1,
+      "why": [
+        "That counts characters.",
+        "Correct. é is two bytes.",
+        "Only é takes two bytes."
+      ]
+    },
+    {
+      "id": "h4-join-in-implode-order",
+      "shape": "distinction",
+      "concept": "hack-hsl-str",
+      "twin_of": "hack-str-join-container-first",
+      "front": "$tags is a vec<string>. What does hh_client report for Str\\join(', ', $tags)?",
+      "back": "Typing[4110], twice: the first argument must be a Traversable and the second a string. Str\\join($tags, ', ') type checks.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Naming[2049]"
+      ],
+      "answer": 1,
+      "why": [
+        "The order is checked.",
+        "Correct.",
+        "Str\\join exists."
+      ]
+    },
+    {
+      "id": "h4-join-empty",
+      "shape": "distinction",
+      "concept": "hack-hsl-str",
+      "twin_of": "hack-str-join-container-first",
+      "front": "What does Str\\join(vec[], ', ') return?",
+      "back": "The empty string ''. With no pieces there is nothing to put the glue between.",
+      "options": [
+        "''",
+        "', '",
+        "null"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "The glue goes only between pieces.",
+        "It always returns a string."
+      ]
+    },
+    {
+      "id": "h4-format-mismatch",
+      "shape": "distinction",
+      "concept": "hack-hsl-str",
+      "twin_of": "hack-str-format-checked",
+      "front": "$label is a string. What does hh_client report for Str\\format('%d items', $label)?",
+      "back": "Typing[4110]: Expected int because of the %d format specifier, but got string. Use %s, or pass an int.",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "Str\\format's placeholders are checked.",
+        "Correct.",
+        "It parses."
+      ]
+    },
+    {
+      "id": "h4-sprintf-unchecked",
+      "shape": "distinction",
+      "concept": "hack-hsl-str",
+      "twin_of": "hack-str-format-checked",
+      "front": "$label is a string. What does hh_client 6.33 report for sprintf('%d items', $label)?",
+      "back": "No errors!: hh_client does not check sprintf's placeholders. Str\\format with the same format string is Typing[4110].",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Parsing[1002]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is what Str\\format gets.",
+        "It parses."
+      ]
+    },
+    {
+      "id": "h4-int-div-negative",
+      "shape": "distinction",
+      "concept": "hack-hsl-math",
+      "twin_of": "hack-math-int-div-toward-zero",
+      "front": "What is Math\\int_div(-9, 2)?",
+      "back": "-4. Math\\int_div cuts toward zero, like PHP's intdiv. Python's -9 // 2 is -5.",
+      "options": [
+        "-5",
+        "-4",
+        "-4.5"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Python's floor division.",
+        "Correct.",
+        "int_div returns an int."
+      ]
+    },
+    {
+      "id": "h4-double-slash-comment",
+      "shape": "distinction",
+      "concept": "hack-hsl-math",
+      "twin_of": "hack-math-int-div-toward-zero",
+      "front": "What does // start in Hack?",
+      "back": "A comment, as in PHP: everything after it on the line is ignored. So return $a // 2; does not even parse, because the ; is inside the comment (Parsing[1002]). Write Math\\int_div($a, 2).",
+      "options": [
+        "a comment",
+        "floor division",
+        "int division"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is Python's //.",
+        "That is Math\\int_div."
+      ]
+    },
+    {
+      "id": "h4-round-half",
+      "shape": "distinction",
+      "concept": "hack-hsl-math",
+      "twin_of": "hack-math-sum-and-round",
+      "front": "What is Math\\round(4.5)?",
+      "back": "5.0. A half goes away from zero, and the result is a float. Python's round(4.5) is 4.",
+      "options": [
+        "4.0",
+        "5.0",
+        "4"
+      ],
+      "answer": 1,
+      "why": [
+        "That is rounding to even.",
+        "Correct.",
+        "Math\\round returns a float."
+      ]
+    },
+    {
+      "id": "h4-round-returns-float",
+      "shape": "distinction",
+      "concept": "hack-hsl-math",
+      "twin_of": "hack-math-sum-and-round",
+      "front": "What does hh_client report?\n\nuse namespace HH\\Lib\\{C, Math};\n\nfunction mean(vec<int> $v): int {\n  return Math\\round(Math\\sum($v) / C\\count($v));\n}",
+      "back": "Typing[4110], Invalid return type: Math\\round returns a float. Cast it: (int)Math\\round(...).",
+      "options": [
+        "No errors!",
+        "Typing[4110]",
+        "Typing[4390]"
+      ],
+      "answer": 1,
+      "why": [
+        "A float is not an int.",
+        "Correct.",
+        "Nothing here has a context."
+      ]
+    },
+    {
+      "id": "h4-max-empty",
+      "shape": "distinction",
+      "concept": "hack-hsl-math",
+      "front": "What is Math\\max(vec[])?",
+      "back": "null. Python's max([]) raises ValueError; Math\\max returns null for an empty container.",
+      "options": [
+        "zero",
+        "an error",
+        "null"
+      ],
+      "answer": 2,
+      "why": [
+        "No default is made up.",
+        "That is Python.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h4-vec-sort-returns-vec",
+      "shape": "distinction",
+      "concept": "hack-hsl-vec-dict-keyset",
+      "front": "$v = vec[3, 1];\n$s = Vec\\sort($v);\n\nWhat is $v now?",
+      "back": "vec[3, 1]. Vec\\sort returns a new sorted vec, vec[1, 3], and leaves its argument alone.",
+      "options": [
+        "vec[3, 1]",
+        "vec[1, 3]",
+        "true"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is $s.",
+        "That is what PHP's sort() returns."
+      ]
+    },
+    {
+      "id": "h4-dict-filter-keeps-keys",
+      "shape": "distinction",
+      "concept": "hack-hsl-vec-dict-keyset",
+      "twin_of": "hack-vec-filter-reindexes",
+      "front": "What is Dict\\filter(dict[0 => 5, 1 => -2, 2 => 7], $x ==> $x > 0)?",
+      "back": "dict[0 => 5, 2 => 7]. Dict\\filter keeps each kept item's key; Vec\\filter would number them again.",
+      "options": [
+        "dict[0 => 5, 2 => 7]",
+        "dict[0 => 5, 1 => 7]",
+        "dict[5 => 0, 7 => 2]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That renumbers, as Vec\\filter does.",
+        "Keys and values are not swapped."
+      ]
+    },
+    {
+      "id": "h4-vec-filter-renumbers",
+      "shape": "distinction",
+      "concept": "hack-hsl-vec-dict-keyset",
+      "twin_of": "hack-vec-filter-reindexes",
+      "front": "What is Vec\\filter(vec[5, -2, 7], $x ==> $x > 0)?",
+      "back": "vec[5, 7], with keys 0 and 1. No array_values is needed.",
+      "options": [
+        "vec[5, 7]",
+        "vec[5, 0, 7]",
+        "vec[5, -2]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Rejected items are dropped.",
+        "The test keeps the positive items."
+      ]
+    },
+    {
+      "id": "h4-group-by-unsorted",
+      "shape": "distinction",
+      "concept": "hack-hsl-vec-dict-keyset",
+      "twin_of": "hack-dict-group-by",
+      "front": "What is Dict\\group_by(vec['ab', 'c', 'de'], $s ==> strlen($s))?",
+      "back": "dict[2 => vec['ab', 'de'], 1 => vec['c']]. Every item joins its group, and keys come in the order first seen.",
+      "options": [
+        "dict[2 => vec['ab', 'de'], 1 => vec['c']]",
+        "dict[1 => vec['c'], 2 => vec['ab', 'de']]",
+        "dict[2 => vec['de'], 1 => vec['c']]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Keys are not sorted.",
+        "'ab' is not lost."
+      ]
+    },
+    {
+      "id": "h4-itertools-groupby-neighbours",
+      "shape": "distinction",
+      "concept": "hack-hsl-vec-dict-keyset",
+      "twin_of": "hack-dict-group-by",
+      "front": "Python: how many groups does itertools.groupby(['ab', 'c', 'de'], key=len) give?",
+      "back": "3: ab, then c, then de. groupby only groups neighbours, so it needs sorted input. Dict\\group_by gives 2 groups.",
+      "options": [
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 1,
+      "why": [
+        "That is Dict\\group_by.",
+        "Correct.",
+        "There are two different lengths."
+      ]
+    },
+    {
+      "id": "h4-php-sort-returns-true",
+      "shape": "distinction",
+      "concept": "hack-hsl-vec-dict-keyset",
+      "front": "PHP:\n\n$a = [3, 1];\nvar_dump(sort($a));\n\nWhat does it print?",
+      "back": "bool(true). PHP's sort changes $a in place and returns true. Vec\\sort returns the sorted vec.",
+      "options": [
+        "bool(true)",
+        "array(2)",
+        "NULL"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is $a after the call, not the result.",
+        "It returns a bool."
+      ]
+    },
+    {
+      "id": "h4-concat-in-loop-flag",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-cost",
+      "front": "A foreach runs $out = Vec\\concat($out, vec[$x]) for 20000 items. What is wrong with it?",
+      "back": "It is quadratic: every step copies the whole vec so far. $out[] = $x appends in place.",
+      "options": [
+        "it is quadratic",
+        "it is a type error",
+        "it drops keys"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "It type checks.",
+        "A vec has no keys to lose."
+      ]
+    },
+    {
+      "id": "h4-concat-vs-append-ratio",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-cost",
+      "twin_of": "hack-append-not-concat-in-loop",
+      "front": "14000 items on HHVM 6.33 with the JIT off: how did Vec\\concat in a loop compare with $out[] = in one run?",
+      "back": "About 140 times slower: about 159 ms against 1.1 ms. Only the ratio means anything; the times change from machine to machine.",
+      "options": [
+        "about 140x slower",
+        "about the same",
+        "about 2x slower"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Every concat copies the vec.",
+        "The gap grows with the size."
+      ]
+    },
+    {
+      "id": "h4-array-merge-vec",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-cost",
+      "twin_of": "hack-append-not-concat-in-loop",
+      "front": "What does HHVM print?\n\nvar_dump(array_merge(vec[1], vec[2]) is vec<_>);",
+      "back": "bool(false): array_merge returns a dict here. In a function declared to return vec<int>, that is a TypeError at run time.",
+      "options": [
+        "bool(true)",
+        "bool(false)",
+        "Fatal error"
+      ],
+      "answer": 1,
+      "why": [
+        "It is not a vec.",
+        "Correct.",
+        "array_merge accepts vecs."
+      ]
+    },
+    {
+      "id": "h4-contains-scans",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-cost",
+      "twin_of": "hack-keyset-lookup-not-scan",
+      "front": "C\\contains($vec, $x) on a vec of n items: how much work?",
+      "back": "Up to n steps: it compares $x with each item in turn. C\\contains_key on a keyset is one hash lookup.",
+      "options": [
+        "one lookup",
+        "up to n steps",
+        "log n steps"
+      ],
+      "answer": 1,
+      "why": [
+        "That is C\\contains_key on a keyset.",
+        "Correct.",
+        "A vec is not sorted or searched by halves."
+      ]
+    },
+    {
+      "id": "h4-keyset-build-once",
+      "shape": "distinction",
+      "concept": "hack-value-semantics-cost",
+      "twin_of": "hack-keyset-lookup-not-scan",
+      "front": "A function checks each order against $blocked. Where does $set = keyset($blocked) go?",
+      "back": "Before the loop. Building a keyset is one pass over $blocked; built inside the loop, it costs that pass for every order.",
+      "options": [
+        "inside the loop",
+        "in each check",
+        "before the loop"
+      ],
+      "answer": 2,
+      "why": [
+        "Then it is rebuilt for every order.",
+        "Same as inside the loop.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h4-merge-in-foreach-review",
+      "shape": "steer",
+      "concept": "hack-value-semantics-cost",
+      "front": "Code review: a Dict\\merge inside a foreach. What do you say?",
+      "back": "It copies the whole dict on every step, which is quadratic. Write into the dict in place with $d[$k] = $v, or collect the parts and merge once after the loop."
+    },
+    {
+      "id": "h4-pipe-dollar-dollar",
+      "shape": "distinction",
+      "concept": "hack-pipe-operator",
+      "front": "In $v |> C\\count($$), what does $$ hold?",
+      "back": "$v, the value on the left of |>. $$ may stand in any argument position of the right side.",
+      "options": [
+        "$v",
+        "C\\count",
+        "null"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is the function called.",
+        "$$ is never empty."
+      ]
+    },
+    {
+      "id": "h4-pipe-sort-first",
+      "shape": "distinction",
+      "concept": "hack-pipe-operator",
+      "twin_of": "hack-pipe-rewrite-nested",
+      "front": "What is vec[3, 1, 2] |> Vec\\sort($$) |> C\\first($$)?",
+      "back": "1. The pipe runs left to right: sort gives vec[1, 2, 3], and C\\first takes its first item.",
+      "options": [
+        "1",
+        "3",
+        "2"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is the first item before sorting.",
+        "That is the middle item."
+      ]
+    },
+    {
+      "id": "h4-pipe-placeholder",
+      "shape": "cloze",
+      "concept": "hack-pipe-operator",
+      "twin_of": "hack-pipe-rewrite-nested",
+      "front": "In Hack, ____ stands for the value on the left of |>.",
+      "back": "$$. It may appear in any argument position: Vec\\map($$, $f), Str\\join($$, ', ').",
+      "blank": "$$"
+    },
+    {
+      "id": "h4-pipe-three-stages",
+      "shape": "distinction",
+      "concept": "hack-pipe-operator",
+      "twin_of": "hack-pipe-filter-map-sum",
+      "front": "What is this?\n\nvec['a', 'abcd', 'abc']\n  |> Vec\\filter($$, $w ==> strlen($w) >= 3)\n  |> Vec\\map($$, $w ==> strlen($w))\n  |> Math\\sum($$)",
+      "back": "7: the filter keeps 'abcd' and 'abc', the map gives vec[4, 3], and the sum is 7.",
+      "options": [
+        "7",
+        "8",
+        "2"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "'a' is filtered out first.",
+        "That is the count, not the sum."
+      ]
+    },
+    {
+      "id": "h4-nested-inside-out",
+      "shape": "distinction",
+      "concept": "hack-pipe-operator",
+      "twin_of": "hack-pipe-filter-map-sum",
+      "front": "In Math\\sum(Vec\\map(Vec\\filter($w, $f), $g)), which call runs first?",
+      "back": "Vec\\filter, the innermost: arguments are evaluated before the call. A pipe writes the calls in that order, top to bottom.",
+      "options": [
+        "Math\\sum",
+        "Vec\\map",
+        "Vec\\filter"
+      ],
+      "answer": 2,
+      "why": [
+        "It runs last.",
+        "It needs the filter's result.",
+        "Correct."
+      ]
+    },
+    {
+      "id": "h4-nullsafe-pipe-skips",
+      "shape": "distinction",
+      "concept": "hack-nullsafe-pipe",
+      "front": "In newer Hack, what is $x |?> f($$) when $x is null?",
+      "back": "null, and f is not called. When $x is not null it is f($x).",
+      "options": [
+        "null",
+        "f(null)",
+        "an error"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "f is skipped.",
+        "Skipping is the point of |?>."
+      ]
+    },
+    {
+      "id": "h4-nullsafe-on-633",
+      "shape": "distinction",
+      "concept": "hack-nullsafe-pipe",
+      "twin_of": "hack-nullsafe-pipe-by-hand",
+      "front": "What does hh_client 6.33 report for return $x |?> f($$);?",
+      "back": "Parsing[1002], An expression is expected here: |?> is newer than HHVM 6.33. Write $x is null ? null : f($x).",
+      "options": [
+        "No errors!",
+        "Parsing[1002]",
+        "Typing[4110]"
+      ],
+      "answer": 1,
+      "why": [
+        "6.33 does not know |?>.",
+        "Correct.",
+        "It fails before typing."
+      ]
+    },
+    {
+      "id": "h4-null-test-not-zero",
+      "shape": "distinction",
+      "concept": "hack-nullsafe-pipe",
+      "twin_of": "hack-nullsafe-pipe-by-hand",
+      "front": "Which condition is true when $x is null and false when $x is 0?",
+      "back": "$x is null. A truthy test such as $x ? ... : null treats 0 like null, as Python's x and f(x) does.",
+      "options": [
+        "$x is null",
+        "$x is int",
+        "$x === 0"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is false for null and true for 0.",
+        "That is true only for 0."
+      ]
+    },
+    {
+      "id": "h4-nullsafe-cloze",
+      "shape": "cloze",
+      "concept": "hack-nullsafe-pipe",
+      "front": "In newer Hack, $x |?> f($$) skips the call to f when $x is ____.",
+      "back": "null. Any other value, 0 included, is passed to f.",
+      "blank": "null"
+    },
+    {
+      "id": "hc1-chunk-last-shorter",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "twin_of": "predict-hsl-vec-chunk",
+      "front": "What does chunk(vec[1, 2, 3, 4, 5], 3) return?",
+      "back": "vec[vec[1, 2, 3], vec[4, 5]]. A new chunk starts every 3 items; the last one holds what is left.",
+      "options": [
+        "vec[vec[1, 2, 3], vec[4, 5]]",
+        "vec[vec[1, 2], vec[3, 4, 5]]",
+        "vec[vec[1, 2, 3], vec[4, 5, 0]]"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "Chunks fill from the front.",
+        "Nothing is padded."
+      ],
+      "snapshot": {
+        "id": "hhvm-hsl-vec-transform",
+        "lines": [
+          24,
+          42
+        ]
+      }
+    },
+    {
+      "id": "hc1-chunk-size-zero",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "twin_of": "predict-hsl-vec-chunk",
+      "front": "What does chunk($v, 0) do?",
+      "back": "It throws: invariant($size > 0, ...) fails with Expected positive chunk size, got 0.",
+      "options": [
+        "returns an empty vec",
+        "loops without end",
+        "throws an exception"
+      ],
+      "answer": 2,
+      "why": [
+        "The invariant runs before the loop.",
+        "The invariant stops it first.",
+        "Correct. invariant fails at once."
+      ],
+      "snapshot": {
+        "id": "hhvm-hsl-vec-transform",
+        "lines": [
+          24,
+          28
+        ]
+      }
+    },
+    {
+      "id": "hc1-ctx-follows-function",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "twin_of": "hsl-vec-map-add-contexts",
+      "front": "Vec\\map is declared )[ctx $value_func]: vec<Tv2>. What context does a call to it have?",
+      "back": "The context of the function passed as $value_func: a call with a pure lambda is pure, and a call with a lambda that prints has [defaults].",
+      "options": [
+        "pure when $value_func is pure",
+        "always pure, whatever it gets",
+        "always [defaults], like PHP"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "A printing lambda could not be passed then.",
+        "Then pure callers could not call it."
+      ],
+      "snapshot": {
+        "id": "hhvm-hsl-vec-transform",
+        "lines": [
+          98,
+          107
+        ]
+      }
+    },
+    {
+      "id": "hc1-map-without-contexts",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "twin_of": "hsl-vec-map-add-contexts",
+      "front": "A copy of map has no context list. A function marked [] calls it. What does hh_client report?",
+      "back": "Typing[4390]: the call is not allowed because its capabilities are incompatible with the context. No context list means [defaults].",
+      "options": [
+        "No errors!",
+        "Typing[4390]",
+        "Typing[4110]"
+      ],
+      "answer": 1,
+      "why": [
+        "[defaults] is more than [] allows.",
+        "Correct.",
+        "The types match; the contexts do not."
+      ]
+    },
+    {
+      "id": "hc1-map-with-key-type-params",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "twin_of": "hsl-write-vec-map-with-key",
+      "front": "How many type parameters does Vec\\map_with_key have?",
+      "back": "3: Tk for the key, Tv1 for the value that comes in, Tv2 for the value that goes out.",
+      "options": [
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "That is Vec\\map, which has no key.",
+        "Input and output types differ."
+      ],
+      "snapshot": {
+        "id": "hhvm-hsl-vec-transform",
+        "lines": [
+          116,
+          125
+        ]
+      }
+    },
+    {
+      "id": "hc1-keyed-traversable",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "twin_of": "hsl-write-vec-map-with-key",
+      "front": "Why does map_with_key take a KeyedTraversable, not a Traversable?",
+      "back": "It needs the keys: its foreach reads $key => $value, and a Traversable promises only values.",
+      "options": [
+        "it needs the keys",
+        "it needs a count",
+        "it sorts the keys"
+      ],
+      "answer": 0,
+      "why": [
+        "Correct.",
+        "It never counts.",
+        "It keeps the iteration order."
+      ],
+      "snapshot": {
+        "id": "hhvm-hsl-vec-transform",
+        "lines": [
+          116,
+          125
+        ]
+      }
+    },
+    {
+      "id": "hc1-noautolikes-633",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "front": "chunk carries <<__NoAutoLikes>>. What does hh_client 6.33 say about that attribute?",
+      "back": "Naming[2049]: Unrecognized user attribute. It is newer than HHVM 6.33, so the course's copies leave it out.",
+      "options": [
+        "No errors!",
+        "Naming[2049]",
+        "Parsing[1002]"
+      ],
+      "answer": 1,
+      "why": [
+        "6.33 does not know it.",
+        "Correct.",
+        "It parses as an attribute."
+      ],
+      "snapshot": {
+        "id": "hhvm-hsl-vec-transform",
+        "lines": [
+          23,
+          27
+        ]
+      }
+    },
+    {
+      "id": "hc1-fill",
+      "shape": "distinction",
+      "concept": "capstone-hack-hsl-vec-map",
+      "front": "What does fill(3, 'x') return?",
+      "back": "vec['x', 'x', 'x']: a vec of $size copies of $value.",
+      "options": [
+        "vec[3 => 'x']",
+        "dict[3 => 'x']",
+        "vec['x', 'x', 'x']"
+      ],
+      "answer": 2,
+      "why": [
+        "fill builds a vec of 3 items.",
+        "fill returns a vec.",
+        "Correct."
+      ],
+      "snapshot": {
+        "id": "hhvm-hsl-vec-transform",
+        "lines": [
+          53,
+          63
+        ]
+      }
+    }
+  ]
+}
